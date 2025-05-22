@@ -70,3 +70,5 @@ deploy-job:      # This job runs in the deploy stage.
     - docker build -t "$IMAGE_NAME:$VERSION_TAG" .
     - echo "Pushing Docker Image..."
     - docker push "$IMAGE_NAME:$VERSION_TAG" 
+  only:
+    - main
