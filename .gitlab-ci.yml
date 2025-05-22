@@ -60,10 +60,12 @@ unit-test-job:
 
 deploy-job:      # This job runs in the deploy stage.
   stage: deploy  # It only runs when *both* jobs in the test stage complete successfully.
-  image: gitlab/dind
+  image: docker:24.0.5
   services:
-    - docker:dind
+    - docker:24.0.5-dind
   environment: production
+  before_script:
+    - docker info
   script:
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
     - echo "Building Docker Image..."
