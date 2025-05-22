@@ -49,7 +49,7 @@ build-job:
 unit-test-job:   
   stage: test
   script:
-    - ./gralew test 
+    - ./gradlew test 
   artifacts:
     when: always
     reports:
