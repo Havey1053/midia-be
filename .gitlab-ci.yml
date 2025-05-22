@@ -33,18 +33,8 @@ before_script:
   - chmod +x gradlew
 
 stages:         
-  - build
   - test
   - deploy
-
-build-job:       
-  stage: build
-  script:
-    - ./gradlew clean build -x test
-  artifacts:
-    paths:
-      - build/libs/
-    expire_in: 1 hour
 
 unit-test-job:   
   stage: test
@@ -65,9 +55,17 @@ deploy-job:      # This job runs in the deploy stage.
     - docker:24.0.5-dind
   environment: production
   before_script:
+    - echo "Checking if tag is on main branch..."
+    - |
+      if git merge-base --is-ancestor origin/main HEAD; then
+        echo "Tag is from main branch ✅"
+      else
+        echo "❌ Tag is not from main branch. Skipping build."
+        exit 0
+      fi
     - docker info
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
-    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
     - echo "Building Docker Image..."
     - docker build -t "$IMAGE_NAME:$VERSION_TAG" .
     - echo "Pushing Docker Image..."
