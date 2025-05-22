@@ -48,7 +48,7 @@ build-job:
     expire_in: 1 hour
 
 unit-test-job:   
-  stage: test    .
+  stage: test
   script:
     - ./gralew test 
   artifacts:
