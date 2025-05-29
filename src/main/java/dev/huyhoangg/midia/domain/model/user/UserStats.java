@@ -1,0 +1,23 @@
+package dev.huyhoangg.midia.domain.model.user;
+
+import dev.huyhoangg.midia.annotation.DgraphNode;
+import dev.huyhoangg.midia.annotation.DgraphPredicate;
+import lombok.*;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@DgraphNode
+public class UserStats {
+    @DgraphPredicate("user_stats.total_posts")
+    @Builder.Default
+    private Long totalPosts = 0L;
+    @DgraphPredicate("user_stats.total_followers")
+    @Builder.Default
+    private Long totalFollowers = 0L;
+    @DgraphPredicate("user_stats.total_followings")
+    @Builder.Default
+    private Long totalFollowings = 0L;
+}
