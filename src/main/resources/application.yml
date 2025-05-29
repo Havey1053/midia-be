@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: midia_be
+
+server:
+  port: 8000
+
+dgraph:
+  address: ${DGRAPH_ADDRESS:localhost}
+  port: ${DGRAPH_PORT:9080}
