@@ -1,5 +1,6 @@
 package dev.huyhoangg.midia.domain.model.user;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import dev.huyhoangg.midia.annotation.DgraphNode;
 import dev.huyhoangg.midia.annotation.DgraphPredicate;
 import lombok.*;
@@ -10,6 +11,7 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 @DgraphNode
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class UserStats {
     @DgraphPredicate("user_stats.total_posts")
     @Builder.Default

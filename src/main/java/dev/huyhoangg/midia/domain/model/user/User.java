@@ -1,8 +1,8 @@
 package dev.huyhoangg.midia.domain.model.user;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import dev.huyhoangg.midia.annotation.DgraphNode;
 import dev.huyhoangg.midia.annotation.DgraphPredicate;
-import dev.huyhoangg.midia.annotation.Relationship;
 import lombok.*;
 
 import java.time.Instant;
@@ -15,22 +15,23 @@ import java.util.Set;
 @Builder
 @ToString
 @DgraphNode
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class User {
     @DgraphPredicate("id")
     private String id; // uuid
     @DgraphPredicate("user.user_name")
     private String userName;
 
-    @Relationship("HAVE")
+    @DgraphPredicate("user.profile")
     private UserProfile profile;
-    @Relationship("HAVE")
+    @DgraphPredicate("user.credential")
     private UserCredential credential;
-    @Relationship("HAVE")
+    @DgraphPredicate("user.stats")
     private UserStats stats;
 
-    @Relationship(value = "FOLLOWING", bidirectional = true)
+    @DgraphPredicate("user.followings")
     private Set<User> followings;
-    @Relationship(value = "FOLLOWED", bidirectional = true)
+    @DgraphPredicate("user.followers")
     private Set<User> followers;
 
     @DgraphPredicate("created_at")
@@ -39,5 +40,4 @@ public class User {
     private Instant updatedAt;
     @DgraphPredicate("deleted_at")
     private Instant deletedAt;
-
 }
