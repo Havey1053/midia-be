@@ -1,0 +1,71 @@
+type Mutation {
+    # Common
+    registerUser(input: RegisterUserInput!): RegisterUserResp
+    # Auth
+    login(input: LoginInput!): LoginResp
+}
+
+type Query {
+    me: User
+    userProfile(id: String!): UserProfile
+    users: [User]
+}
+
+type User {
+    id: ID!
+    userName: String!
+    profile: UserProfile
+    credential: UserCredential
+    stats: UserStats
+    followers: [User!]
+    followings: [User!]
+    createdAt: String!
+    updatedAt: String!
+    deletedAt: String
+}
+
+type UserProfile {
+    userID: ID!
+    fullName: String!
+    phoneNumber: String
+    birthDate: String
+    bio: String
+    avatarUrl: String
+}
+
+type UserCredential {
+    userID: ID!
+    email: String!
+    password: String!
+}
+
+type UserStats {
+    userID: ID!
+    followingCount: Int!
+    followerCount: Int!
+    postCount: Int!
+}
+
+input RegisterUserInput {
+    userName: String!
+    firstName: String!
+    lastName: String!
+    email: String!
+    password: String!
+    dob: String!
+}
+
+type RegisterUserResp {
+    id: String!
+    message: String
+}
+
+input LoginInput {
+    email: String!
+    password: String!
+}
+
+type LoginResp {
+    accessToken: String!
+    refreshToken: String!
+}

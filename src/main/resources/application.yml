@@ -2,8 +2,14 @@ spring:
   application:
     name: midia_be
 
+dgs:
+  graphql:
+    virtualthreads:
+      enabled: true
+    schema-locations: classpath*:graphql-client/*.graphql*
+
 server:
-  port: 8000
+  port: 8000 # for avoid port conflict with dgraph standalone container which run in port 8080
 
 dgraph:
   address: ${DGRAPH_ADDRESS:localhost}
