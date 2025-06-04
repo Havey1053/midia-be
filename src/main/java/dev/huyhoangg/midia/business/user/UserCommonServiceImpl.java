@@ -38,4 +38,9 @@ public class UserCommonServiceImpl implements UserCommonService {
         userRepository.save(user);
         return RegisterUserResp.newBuilder().id(user.getId()).message("User registered successfully").build();
     }
+
+    @Override
+    public dev.huyhoangg.midia.codegen.types.UserProfile getUserProfile(String userId) {
+        return null;
+    }
 }

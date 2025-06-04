@@ -1,8 +1,8 @@
 package dev.huyhoangg.midia.domain.model.user;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import dev.huyhoangg.midia.annotation.DgraphNode;
-import dev.huyhoangg.midia.annotation.DgraphPredicate;
+import dev.huyhoangg.midia.dgraph.annotation.DgraphNode;
+import dev.huyhoangg.midia.dgraph.annotation.DgraphPredicate;
 import lombok.*;
 
 import java.time.LocalDate;
@@ -15,14 +15,18 @@ import java.time.LocalDate;
 @DgraphNode
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class UserProfile {
-    @DgraphPredicate("user_profile.user_name")
+    @DgraphPredicate("user_profile.full_name")
     private String fullName;
+
     @DgraphPredicate("user_profile.phone_number")
     private String phoneNumber;
+
     @DgraphPredicate("user_profile.dob")
     private LocalDate birthDate;
+
     @DgraphPredicate("user_profile.bio")
     private String bio;
+
     @DgraphPredicate("user_profile.avatar_url")
     private String avatarUrl;
 }

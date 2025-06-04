@@ -1,8 +1,8 @@
 package dev.huyhoangg.midia.domain.model.user;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import dev.huyhoangg.midia.annotation.DgraphNode;
-import dev.huyhoangg.midia.annotation.DgraphPredicate;
+import dev.huyhoangg.midia.dgraph.annotation.DgraphNode;
+import dev.huyhoangg.midia.dgraph.annotation.DgraphPredicate;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
