@@ -2,9 +2,13 @@ package dev.huyhoangg.midia.infrastructure.db.repo;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.google.protobuf.ByteString;
+import dev.huyhoangg.midia.dgraph.processor.DgraphMappingProcessor;
+import dev.huyhoangg.midia.dgraph.query.QueryBuilder;
+import dev.huyhoangg.midia.dgraph.query.QueryParamType;
+import dev.huyhoangg.midia.dgraph.query.QueryParams;
 import dev.huyhoangg.midia.domain.model.user.User;
+import dev.huyhoangg.midia.domain.model.user.UserCredential;
 import dev.huyhoangg.midia.domain.repository.UserRepository;
-import dev.huyhoangg.midia.processor.DgraphMappingProcessor;
 import io.dgraph.DgraphClient;
 import io.dgraph.DgraphProto;
 import io.dgraph.TxnException;
@@ -34,7 +38,7 @@ public class DgraphUserRepositoryImpl implements UserRepository {
     public Optional<User> findById(String id) {
         var query = """
                     query find_user_by_id($id: string) {
-                        users(func: type(User) @filter(eq(id, $id)) {
+                        users(func: type(User)) @filter(eq(id, $id)) {
                             id
                             uid
                             user.user_name
@@ -54,6 +58,25 @@ public class DgraphUserRepositoryImpl implements UserRepository {
 
     @Override
     public Optional<User> findByEmail(String email) {
+        var query = QueryBuilder.builder()
+                .queryName("find_user_by_email")
+                .queryParams(new QueryParams("email", QueryParamType.STRING))
+                .forType(User.class)
+                .filterEquals("user.email", "$email")
+                .limit(1)
+                .build();
+        try (var txn = dgraphClient.newReadOnlyTransaction()) {
+            var vars = Collections.singletonMap("$email", email);
+            var response = txn.queryWithVars(query, vars);
+            var user = mappingProcessor.fromDgraphNode(response.getJson().toStringUtf8(), User.class);
+            return Optional.of(user);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public Optional<User> findByUsername(String username) {
         return Optional.empty();
     }
 
@@ -74,5 +97,10 @@ public class DgraphUserRepositoryImpl implements UserRepository {
                 txn.discard();
             }
         }
+    }
+
+    @Override
+    public UserCredential findUserCredential(String id) {
+        return null;
     }
 }

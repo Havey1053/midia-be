@@ -1,10 +1,10 @@
-package dev.huyhoangg.midia.processor;
+package dev.huyhoangg.midia.dgraph.processor;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import dev.huyhoangg.midia.annotation.DgraphNode;
+import dev.huyhoangg.midia.dgraph.annotation.DgraphNode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
