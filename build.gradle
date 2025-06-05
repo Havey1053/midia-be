@@ -30,6 +30,7 @@ ext {
     set('dgraph4jVersion', "24.2.0")
     set('grpcVersion', "1.71.0")
     set('googleAutoServiceVersion', "1.1.1")
+    set('springdocVersion', "2.8.8")
 }
 
 
@@ -43,6 +44,8 @@ dependencies {
     implementation("io.grpc:grpc-protobuf:${grpcVersion}")
     implementation("io.grpc:grpc-stub:${grpcVersion}")
     implementation "io.dgraph:dgraph4j:${dgraph4jVersion}"
+    implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:${springdocVersion}"
+    implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation('org.springframework.boot:spring-boot-starter-web') {
