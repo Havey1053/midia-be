@@ -12,6 +12,9 @@ management:
       exposure:
         include: "*"
 
+cors:
+  allowed-origins: "http://localhost:5173"
+
 dgs:
   graphql:
     virtualthreads:

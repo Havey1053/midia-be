@@ -1,4 +1,4 @@
-package dev.huyhoangg.midia.infrastructure.db.repo;
+package dev.huyhoangg.midia.infrastructure.db.persistence;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.google.protobuf.ByteString;
@@ -8,7 +8,7 @@ import dev.huyhoangg.midia.dgraph.query.QueryParamType;
 import dev.huyhoangg.midia.dgraph.query.QueryParams;
 import dev.huyhoangg.midia.domain.model.user.User;
 import dev.huyhoangg.midia.domain.model.user.UserCredential;
-import dev.huyhoangg.midia.domain.repository.UserRepository;
+import dev.huyhoangg.midia.domain.repository.user.UserRepository;
 import io.dgraph.DgraphClient;
 import io.dgraph.DgraphProto;
 import io.dgraph.TxnException;
@@ -20,7 +20,7 @@ import java.util.Optional;
 
 @Repository
 @RequiredArgsConstructor
-public class DgraphUserRepositoryImpl implements UserRepository {
+public class DgraphUserRepository implements UserRepository {
     private final DgraphClient dgraphClient;
     private final DgraphMappingProcessor mappingProcessor;
 

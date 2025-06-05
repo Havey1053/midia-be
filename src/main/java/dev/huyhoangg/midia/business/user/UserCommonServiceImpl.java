@@ -6,7 +6,7 @@ import dev.huyhoangg.midia.domain.model.user.User;
 import dev.huyhoangg.midia.domain.model.user.UserCredential;
 import dev.huyhoangg.midia.domain.model.user.UserProfile;
 import dev.huyhoangg.midia.domain.model.user.UserStats;
-import dev.huyhoangg.midia.domain.repository.UserRepository;
+import dev.huyhoangg.midia.domain.repository.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;

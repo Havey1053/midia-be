@@ -14,13 +14,14 @@ type Query {
 type User {
     id: ID!
     userName: String!
+    role: String!
     profile: UserProfile
     credential: UserCredential
     stats: UserStats
     followers: [User!]
     followings: [User!]
-    createdAt: String!
-    updatedAt: String!
+    createdAt: String
+    updatedAt: String
     deletedAt: String
 }
 
@@ -61,11 +62,12 @@ type RegisterUserResp {
 }
 
 input LoginInput {
-    email: String!
+    emailOrUsername: String!
     password: String!
 }
 
 type LoginResp {
     accessToken: String!
     refreshToken: String!
+    message: String
 }

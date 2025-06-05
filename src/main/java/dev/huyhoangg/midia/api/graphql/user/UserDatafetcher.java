@@ -7,7 +7,8 @@ import dev.huyhoangg.midia.business.user.UserCommonService;
 import dev.huyhoangg.midia.codegen.types.User;
 import dev.huyhoangg.midia.codegen.types.UserProfile;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.access.annotation.Secured;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.List;
 
@@ -17,19 +18,19 @@ public class UserDatafetcher {
     private final UserCommonService userCommonService;
 
     @DgsQuery
-    @Secured({"ROLE_USER", "ROLE_ADMIN"})
+    @PreAuthorize("isAuthenticated()")
     public User me() {
-        return null;
+        return (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     }
 
     @DgsQuery
-    @Secured({"ROLE_USER", "ROLE_ADMIN"})
+    @PreAuthorize("hasRole('ADMIN') or #id == authentication.principal.id")
     public UserProfile userProfile(@InputArgument String id) {
         return userCommonService.getUserProfile(id);
     }
 
     @DgsQuery
-    @Secured("ROLE_ADMIN")
+    @PreAuthorize("hasRole('ADMIN')")
     public List<User> users() {
         return null;
     }
