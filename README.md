@@ -39,7 +39,7 @@ var query = QueryBuilder.builder()
                 .offset(0)
                 .build();
 // Equivalent to:
-// query test {
+// query test($email: string, $total_posts: int) {
 //  q(func: type(User), first: 1, offset: 0) @filter(eq(user_credential.email, $email) AND gt(user_stats.total_posts, $total_posts)) {
 //      uid
 //      id
