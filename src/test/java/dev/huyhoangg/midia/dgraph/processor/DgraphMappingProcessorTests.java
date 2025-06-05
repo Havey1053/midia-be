@@ -30,7 +30,7 @@ class DgraphMappingProcessorTests {
     }
 
     @Test
-    void testMappingFromDgraphNode_Successful() throws JsonProcessingException, InvocationTargetException, NoSuchMethodException, InstantiationException, IllegalAccessException {
+    void testMappingFromDgraphNode_Successful() throws JsonProcessingException {
         var now = Instant.now();
         var testUser = "{ \"dgraph.type\": [\"User\"], \"id\": \"1\", \"user.user_name\": \"test_user\", \"created_at\": \"" + now + "\", \"updated_at\": \"" + now + "\" }";
         var expected = User.builder()
