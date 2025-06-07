@@ -1,11 +1,20 @@
 ## Document Endpoint
 - For Graphql: /graphiql
-- For RESTful: 
+- For RESTful: /swagger-ui/index.html 
 
 ## Run Docker infrastructure
 
 ```bash
 docker-compose -f docker-compose.dev.yml up -d
+```
+
+To run a specific container from docker-compose file use
+
+`docker-compose -f docker-compose.dev.yml up -d <container_name>`
+
+e.g:
+```bash
+docker-compose -f docker-compose.dev.yml up -d dgraph
 ```
 
 ## Stop Docker infrastructure

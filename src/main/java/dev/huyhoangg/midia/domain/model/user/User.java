@@ -24,16 +24,21 @@ public class User {
     private String userName;
 
     @DgraphPredicate("user.profile")
-    @Relationship(eagerFetch = true)
     private UserProfile profile;
 
-    @DgraphPredicate("user.credential")
-    @Relationship
-    private UserCredential credential;
+    @DgraphPredicate("user.email")
+    private String email;
+
+    @DgraphPredicate("user.password")
+    private String password;
 
     @DgraphPredicate("user.stats")
     @Relationship(eagerFetch = true)
     private UserStats stats;
+
+    @DgraphPredicate("user.role")
+    @Relationship(eagerFetch = true)
+    private Role role;
 
     @DgraphPredicate("user.followings")
     @Relationship
@@ -42,6 +47,10 @@ public class User {
     @DgraphPredicate("user.followers")
     @Relationship
     private Set<User> followers;
+
+    @DgraphPredicate("user.is_locked")
+    @Builder.Default
+    private Boolean isLocked = false;
 
     @DgraphPredicate("created_at")
     private Instant createdAt;
