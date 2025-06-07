@@ -4,11 +4,12 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import dev.huyhoangg.midia.dgraph.annotation.DgraphNode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import java.util.Map;
+import java.util.*;
 
 @Component
 @RequiredArgsConstructor
@@ -36,6 +37,33 @@ public class DgraphMappingProcessor {
             throw new IllegalArgumentException("Class is not annotated with @DgraphNode");
         }
         return objectMapper.readValue(json, clazz);
+    }
+
+    public <T> Collection<? extends T> fromDefaultQueryResponse(String json, Class<T> clazz) throws JsonProcessingException {
+        var rootNode = objectMapper.readTree(json);
+        if (!rootNode.isObject()) {
+           throw new IllegalArgumentException("Excepted a JSON response from Dgraph, but received a non-object JSON.");
+        }
+        var dataNode = rootNode.get("q");
+            if (dataNode == null) {
+                return null;
+            }
+            if (!dataNode.isArray()) {
+                throw new IllegalArgumentException("Expected a JSON array for Dgraph node mapping, but received a non-array JSON.");
+            }
+            var arrayNode = (ArrayNode) dataNode;
+            if (arrayNode.isEmpty()) {
+                return Collections.emptyList();
+            }
+            List<T> resultList = new ArrayList<>(arrayNode.size());
+            for (var node : arrayNode) {
+                if (node.isObject()) {
+                    resultList.add(fromDgraphNode(node.toString(), clazz));
+                } else {
+                    throw new IllegalArgumentException("Array contains non-object elements that cannot be mapped as Dgraph nodes.");
+                }
+            }
+            return resultList;
     }
 
     private <T> T fromDgraphRelationship(JsonNode jsonNode, Class<T> clazz) {

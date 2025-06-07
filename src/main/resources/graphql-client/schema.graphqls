@@ -14,13 +14,15 @@ type Query {
 type User {
     id: ID!
     userName: String!
+    role: String!
     profile: UserProfile
-    credential: UserCredential
+    email: String
+    password: String
     stats: UserStats
     followers: [User!]
     followings: [User!]
-    createdAt: String!
-    updatedAt: String!
+    createdAt: String
+    updatedAt: String
     deletedAt: String
 }
 
@@ -33,12 +35,6 @@ type UserProfile {
     avatarUrl: String
 }
 
-type UserCredential {
-    userID: ID!
-    email: String!
-    password: String!
-}
-
 type UserStats {
     userID: ID!
     followingCount: Int!
@@ -47,12 +43,12 @@ type UserStats {
 }
 
 input RegisterUserInput {
-    userName: String!
-    firstName: String!
+    userName: String! @NotBlank(message: "Username must not be blank")
+    firstName: String! @NotBlank(message: "First name must not be blank")
     lastName: String!
-    email: String!
-    password: String!
-    dob: String!
+    email: String! @Email(message: "Invalid email address")
+    password: String! @Min(value: 8, message: "Password must be at least 8 characters long")
+    dob: Date! @Past
 }
 
 type RegisterUserResp {
@@ -61,11 +57,12 @@ type RegisterUserResp {
 }
 
 input LoginInput {
-    email: String!
+    emailOrUsername: String!
     password: String!
 }
 
 type LoginResp {
     accessToken: String!
     refreshToken: String!
+    message: String
 }
