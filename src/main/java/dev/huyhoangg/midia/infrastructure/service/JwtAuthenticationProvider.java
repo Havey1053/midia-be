@@ -1,6 +1,5 @@
-package dev.huyhoangg.midia.business.auth;
+package dev.huyhoangg.midia.infrastructure.service;
 
-import dev.huyhoangg.midia.domain.repository.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -15,16 +14,12 @@ import org.springframework.stereotype.Component;
 public class JwtAuthenticationProvider implements AuthenticationProvider {
     private final CustomUserDetailsService userDetailsService;
     private final PasswordEncoder passwordEncoder;
-    private final UserRepository userRepository;
 
     @Override
     public Authentication authenticate(Authentication authentication) throws AuthenticationException {
         var emailOrUsername = authentication.getName();
         var password = authentication.getCredentials().toString();
 
-//        var user = userRepository.findByEmail(emailOrUsername)
-//                .orElseGet(() -> userRepository.findByUsername(emailOrUsername)
-//                        .orElseThrow(() -> new UsernameNotFoundException("User not found")));
         var userDetails = userDetailsService.loadUserByUsername(emailOrUsername);
 
         if (!passwordEncoder.matches(password, userDetails.getPassword())) {

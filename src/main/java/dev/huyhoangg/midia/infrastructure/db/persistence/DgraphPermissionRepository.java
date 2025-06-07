@@ -2,17 +2,17 @@ package dev.huyhoangg.midia.infrastructure.db.persistence;
 
 import dev.huyhoangg.midia.domain.model.user.Permission;
 import dev.huyhoangg.midia.domain.repository.user.PermissionRepository;
-import io.dgraph.DgraphClient;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.Optional;
 import java.util.Set;
 
 @Repository
 @RequiredArgsConstructor
 public class DgraphPermissionRepository implements PermissionRepository {
-    private final DgraphClient dgraphClient;
+    private final DgraphTemplate dgraphTemplate;
 
     @Override
     public Permission save(Permission permission) {
@@ -31,6 +31,11 @@ public class DgraphPermissionRepository implements PermissionRepository {
 
     @Override
     public void delete(String action) {
+
+    }
+
+    @Override
+    public void saveAll(Collection<Permission> permissions) {
 
     }
 }

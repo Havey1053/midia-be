@@ -1,6 +1,6 @@
 package dev.huyhoangg.midia.infrastructure.config;
 
-import dev.huyhoangg.midia.business.auth.JwtAuthenticationProvider;
+import dev.huyhoangg.midia.infrastructure.service.JwtAuthenticationProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;

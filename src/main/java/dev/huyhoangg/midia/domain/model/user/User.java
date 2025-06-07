@@ -26,9 +26,11 @@ public class User {
     @DgraphPredicate("user.profile")
     private UserProfile profile;
 
-    @DgraphPredicate("user.credential")
-    @Relationship(eagerFetch = true)
-    private UserCredential credential;
+    @DgraphPredicate("user.email")
+    private String email;
+
+    @DgraphPredicate("user.password")
+    private String password;
 
     @DgraphPredicate("user.stats")
     @Relationship(eagerFetch = true)

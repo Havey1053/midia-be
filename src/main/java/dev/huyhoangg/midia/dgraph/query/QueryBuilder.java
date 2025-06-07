@@ -18,6 +18,8 @@ public class QueryBuilder {
     private String queryName;
     private int maxDepth;
     private String[] rootUids;
+    private QueryBlock[] queryBlocks;
+    private boolean fetchUidOnly;
 
     private QueryBuilder() {
         this.filterClause = new StringBuilder();
@@ -64,6 +66,11 @@ public class QueryBuilder {
             this.filterClause.append(" AND ");
         }
         this.filterClause.append(condition);
+        return this;
+    }
+
+    public QueryBuilder fetchUidOnly(boolean uidOnly) {
+        this.fetchUidOnly = uidOnly;
         return this;
     }
 
@@ -156,11 +163,14 @@ public class QueryBuilder {
 
         appendFilterAndOrder(sb);
 
-        // Append the nested predicates block
         sb.append("{\n");
-        // Initialize the visited set for cycle detection in recursive eager fetch
-        Set<Class<?>> visitedTypes = new HashSet<>();
-        sb.append(buildPredicateString(type, 0, maxDepth, visitedTypes));
+        if (fetchUidOnly) {
+            sb.append(" uid ");
+        } else {
+            Set<Class<?>> visitedTypes = new HashSet<>();
+            // Initialize the visited set for cycle detection in recursive eager fetch
+            sb.append(buildPredicateString(type, 0, maxDepth, visitedTypes));
+        }
         sb.append("\n}"); // Close the root query predicates block
     }
 
@@ -172,7 +182,7 @@ public class QueryBuilder {
             throw new IllegalArgumentException("Root class for 'forType()' must be annotated with @DgraphNode: " + type.getName());
         }
         if (queryName == null || queryName.isBlank()) {
-             this.queryName = "q"; // Default query name if not set
+            this.queryName = "q"; // Default query name if not set
         }
     }
 
@@ -192,6 +202,7 @@ public class QueryBuilder {
 
         var predicateJoiner = new StringJoiner(" ");
         predicateJoiner.add("uid");
+        predicateJoiner.add("dgraph.type");
 
         for (var field : currentType.getDeclaredFields()) {
             field.setAccessible(true);
@@ -223,7 +234,7 @@ public class QueryBuilder {
                 }
 
                 if (relationshipTargetType != null && !isDgraphNode(relationshipTargetType)) {
-                     throw new IllegalArgumentException("Relationship target class " + relationshipTargetType.getName() + " for field " + field.getName() + " in " + currentType.getName() + " is not annotated with @DgraphNode. Please ensure all related Dgraph nodes are correctly marked.");
+                    throw new IllegalArgumentException("Relationship target class " + relationshipTargetType.getName() + " for field " + field.getName() + " in " + currentType.getName() + " is not annotated with @DgraphNode. Please ensure all related Dgraph nodes are correctly marked.");
                 }
 
                 if (isEagerFetch(field)) {

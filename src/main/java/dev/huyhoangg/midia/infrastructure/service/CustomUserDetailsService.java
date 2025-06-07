@@ -1,4 +1,4 @@
-package dev.huyhoangg.midia.business.auth;
+package dev.huyhoangg.midia.infrastructure.service;
 
 import dev.huyhoangg.midia.domain.model.user.Role;
 import dev.huyhoangg.midia.domain.repository.user.PermissionRepository;
@@ -28,7 +28,7 @@ public class CustomUserDetailsService implements UserDetailsService {
 
         return new org.springframework.security.core.userdetails.User(
                 user.getUserName(),
-                user.getCredential().getPassword(),
+                user.getPassword(),
                 user.getDeletedAt() == null,
                 true,
                 true,

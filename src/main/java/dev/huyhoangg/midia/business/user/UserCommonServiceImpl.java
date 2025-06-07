@@ -2,10 +2,11 @@ package dev.huyhoangg.midia.business.user;
 
 import dev.huyhoangg.midia.codegen.types.RegisterUserInput;
 import dev.huyhoangg.midia.codegen.types.RegisterUserResp;
+import dev.huyhoangg.midia.domain.model.user.Role;
 import dev.huyhoangg.midia.domain.model.user.User;
-import dev.huyhoangg.midia.domain.model.user.UserCredential;
 import dev.huyhoangg.midia.domain.model.user.UserProfile;
 import dev.huyhoangg.midia.domain.model.user.UserStats;
+import dev.huyhoangg.midia.domain.repository.user.RoleRepository;
 import dev.huyhoangg.midia.domain.repository.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -19,20 +20,29 @@ import java.util.UUID;
 public class UserCommonServiceImpl implements UserCommonService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final RoleRepository roleRepository;
 
     @Override
     public RegisterUserResp registerUser(RegisterUserInput input) {
-        if (userRepository.existsByEmail(input.getEmail())) throw new IllegalArgumentException("Email already exists");
+        if (userRepository.existsByUsername(input.getUserName())) throw new IllegalArgumentException("Username exists");
+        if (userRepository.existsByEmail(input.getEmail())) throw new IllegalArgumentException("Email already taken");
+        var userDob = input.getDob();
+        if (userDob != null && !userDob.isBefore(LocalDate.now().minusYears(12))) {
+            throw new IllegalArgumentException("User must be at least 12 years old");
+        }
+        var role = roleRepository.findByName("USER").orElseThrow(() -> new RuntimeException("Role User not available"));
         var userProfile = UserProfile.builder()
                 .fullName(input.getFirstName() + " " + input.getLastName())
-                .birthDate(LocalDate.parse(input.getDob()))
+                .birthDate(userDob)
                 .build();
         var userStats = new UserStats();
-        var userCredential = new UserCredential(input.getEmail(), passwordEncoder.encode(input.getPassword()));
         var user = User.builder()
                 .id(UUID.randomUUID().toString())
+                .userName(input.getUserName())
                 .profile(userProfile)
-                .credential(userCredential)
+                .email(input.getEmail())
+                .password(passwordEncoder.encode(input.getPassword()))
+                .role(role)
                 .stats(userStats)
                 .build();
         userRepository.save(user);
@@ -41,6 +51,10 @@ public class UserCommonServiceImpl implements UserCommonService {
 
     @Override
     public dev.huyhoangg.midia.codegen.types.UserProfile getUserProfile(String userId) {
-        return null;
+        var user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not exists"));
+        return dev.huyhoangg.midia.codegen.types.UserProfile
+                .newBuilder()
+                .build();
     }
 }
