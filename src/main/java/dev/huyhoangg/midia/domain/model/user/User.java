@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import dev.huyhoangg.midia.dgraph.annotation.DgraphNode;
 import dev.huyhoangg.midia.dgraph.annotation.DgraphPredicate;
 import dev.huyhoangg.midia.dgraph.annotation.Relationship;
+import dev.huyhoangg.midia.domain.model.DgraphBaseModel;
 import lombok.*;
 
 import java.time.Instant;
@@ -17,13 +18,14 @@ import java.util.Set;
 @ToString
 @DgraphNode
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class User {
+public class User extends DgraphBaseModel {
     @DgraphPredicate("id")
     private String id; // uuid
     @DgraphPredicate("user.user_name")
     private String userName;
 
     @DgraphPredicate("user.profile")
+    @Relationship
     private UserProfile profile;
 
     @DgraphPredicate("user.email")

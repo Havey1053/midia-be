@@ -8,7 +8,6 @@ import dev.huyhoangg.midia.codegen.types.User;
 import dev.huyhoangg.midia.codegen.types.UserProfile;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.List;
 
@@ -20,11 +19,11 @@ public class UserDatafetcher {
     @DgsQuery
     @PreAuthorize("isAuthenticated()")
     public User me() {
-        return (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        return userCommonService.getMyInfo();
     }
 
     @DgsQuery
-    @PreAuthorize("hasRole('ADMIN') or #id == authentication.principal.id")
+    @PreAuthorize("isAuthenticated()")
     public UserProfile userProfile(@InputArgument String id) {
         return userCommonService.getUserProfile(id);
     }

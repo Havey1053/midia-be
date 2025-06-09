@@ -26,7 +26,7 @@ public class DgraphTemplate {
     public <R> R executeReadOnlyQuery(FunctionWithJsonException<Transaction, R> action) {
         try (var txn = dgraphClient.newReadOnlyTransaction()) {
             return action.apply(txn);
-        } catch (JsonProcessingException e) {
+        } catch (JsonProcessingException | RuntimeException e) {
             throw new RuntimeException("Error mapping Dgraph response", e);
         }
     }
@@ -41,7 +41,7 @@ public class DgraphTemplate {
     public <R> Optional<R> executeReadOnlyQueryReturnOptional(FunctionWithJsonException<Transaction, R> action) {
         try (var txn = dgraphClient.newReadOnlyTransaction()) {
             return Optional.of(action.apply(txn));
-        } catch (JsonProcessingException e) {
+        } catch (JsonProcessingException | RuntimeException e) {
             return Optional.empty();
         }
     }
