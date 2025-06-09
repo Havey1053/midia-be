@@ -1,10 +1,8 @@
 package dev.huyhoangg.midia.domain.model.user;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import dev.huyhoangg.midia.dgraph.annotation.DgraphNode;
-import dev.huyhoangg.midia.dgraph.annotation.DgraphPredicate;
-import dev.huyhoangg.midia.dgraph.annotation.Relationship;
-import dev.huyhoangg.midia.domain.model.DgraphBaseModel;
+import dev.huyhoangg.midia.annotation.DgraphNode;
+import dev.huyhoangg.midia.annotation.DgraphPredicate;
+import dev.huyhoangg.midia.annotation.Relationship;
 import lombok.*;
 
 import java.time.Instant;
@@ -17,49 +15,29 @@ import java.util.Set;
 @Builder
 @ToString
 @DgraphNode
-@JsonIgnoreProperties(ignoreUnknown = true)
-public class User extends DgraphBaseModel {
+public class User {
     @DgraphPredicate("id")
     private String id; // uuid
     @DgraphPredicate("user.user_name")
     private String userName;
 
-    @DgraphPredicate("user.profile")
-    @Relationship
+    @Relationship("HAVE")
     private UserProfile profile;
-
-    @DgraphPredicate("user.email")
-    private String email;
-
-    @DgraphPredicate("user.password")
-    private String password;
-
-    @DgraphPredicate("user.stats")
-    @Relationship(eagerFetch = true)
+    @Relationship("HAVE")
+    private UserCredential credential;
+    @Relationship("HAVE")
     private UserStats stats;
 
-    @DgraphPredicate("user.role")
-    @Relationship(eagerFetch = true)
-    private Role role;
-
-    @DgraphPredicate("user.followings")
-    @Relationship
+    @Relationship(value = "FOLLOWING", bidirectional = true)
     private Set<User> followings;
-
-    @DgraphPredicate("user.followers")
-    @Relationship
+    @Relationship(value = "FOLLOWED", bidirectional = true)
     private Set<User> followers;
-
-    @DgraphPredicate("user.is_locked")
-    @Builder.Default
-    private Boolean isLocked = false;
 
     @DgraphPredicate("created_at")
     private Instant createdAt;
-
     @DgraphPredicate("updated_at")
     private Instant updatedAt;
-
     @DgraphPredicate("deleted_at")
     private Instant deletedAt;
+
 }

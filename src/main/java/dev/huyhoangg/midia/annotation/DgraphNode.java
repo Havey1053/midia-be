@@ -1,4 +1,4 @@
-package dev.huyhoangg.midia.dgraph.annotation;
+package dev.huyhoangg.midia.annotation;
 
 import java.lang.annotation.*;
 

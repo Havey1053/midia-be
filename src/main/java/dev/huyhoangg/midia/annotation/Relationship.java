@@ -1,4 +1,4 @@
-package dev.huyhoangg.midia.dgraph.annotation;
+package dev.huyhoangg.midia.annotation;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -8,5 +8,7 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.FIELD)
 public @interface Relationship {
-    boolean eagerFetch() default false;
+    String value();
+
+    boolean bidirectional() default false;
 }
