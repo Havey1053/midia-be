@@ -71,16 +71,6 @@ public class DgraphUserRepository implements UserRepository {
 
     @Override
     public Optional<User> findById(String id) {
-//        var query = """
-//                    query find_user_by_id($id: string) {
-//                        users(func: type(User)) @filter(eq(id, $id)) {
-//                            id
-//                            uid
-//                            user.user_name
-//                            dgraph.type
-//                        }
-//                    }
-//                """;
         var query = QueryBuilder.builder()
                 .queryName("find_user_by_id")
                 .queryParams(new QueryParams("$id", QueryParamType.STRING))
@@ -129,7 +119,8 @@ public class DgraphUserRepository implements UserRepository {
         return dgraphTemplate.executeReadOnlyQueryReturnOptional(txn -> {
             var vars = Collections.singletonMap("$username", username);
             var response = txn.queryWithVars(query, vars);
-            return mappingProcessor.fromDgraphNode(response.getJson().toStringUtf8(), User.class);
+            var result = mappingProcessor.fromDefaultQueryResponse(response.getJson().toStringUtf8(), User.class);
+            return result.iterator().next();
         });
     }
 
@@ -137,6 +128,7 @@ public class DgraphUserRepository implements UserRepository {
     public User save(User user) {
         dgraphTemplate.executeMutation(txn -> {
             var jsonReq = mappingProcessor.toDgraphNode(user);
+            log.info("jsonReq: {}", jsonReq);
             var mutation = DgraphProto.Mutation.newBuilder()
                     .setSetJson(ByteString.copyFromUtf8(jsonReq))
                     .build();

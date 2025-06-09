@@ -3,6 +3,8 @@ type Mutation {
     registerUser(input: RegisterUserInput!): RegisterUserResp
     # Auth
     login(input: LoginInput!): LoginResp
+    refreshToken(refreshToken: String): RefreshTokenResp
+    logout(accessToken: String, refreshToken: String): String
 }
 
 type Query {
@@ -17,13 +19,9 @@ type User {
     role: String!
     profile: UserProfile
     email: String
-    password: String
     stats: UserStats
     followers: [User!]
     followings: [User!]
-    createdAt: String
-    updatedAt: String
-    deletedAt: String
 }
 
 type UserProfile {
@@ -64,5 +62,10 @@ input LoginInput {
 type LoginResp {
     accessToken: String!
     refreshToken: String!
+    message: String
+}
+
+type RefreshTokenResp {
+    accessToken: String!
     message: String
 }
