@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import dev.huyhoangg.midia.dgraph.annotation.DgraphNode;
 import dev.huyhoangg.midia.dgraph.annotation.DgraphPredicate;
 import dev.huyhoangg.midia.dgraph.annotation.Relationship;
+import dev.huyhoangg.midia.domain.model.DgraphBaseModel;
 import lombok.*;
 
 import java.util.Set;
@@ -15,7 +16,7 @@ import java.util.Set;
 @Builder
 @DgraphNode
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class Role {
+public class Role extends DgraphBaseModel {
     @DgraphPredicate("role.name")
     private String name;
 
