@@ -1,4 +1,4 @@
-package dev.huyhoangg.midia.annotation;
+package dev.huyhoangg.midia.dgraph.annotation;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

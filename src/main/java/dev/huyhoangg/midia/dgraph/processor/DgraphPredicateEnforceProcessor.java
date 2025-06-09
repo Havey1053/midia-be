@@ -1,7 +1,7 @@
-package dev.huyhoangg.midia.processor;
+package dev.huyhoangg.midia.dgraph.processor;
 
 import com.google.auto.service.AutoService;
-import dev.huyhoangg.midia.annotation.DgraphPredicate;
+import dev.huyhoangg.midia.dgraph.annotation.DgraphPredicate;
 
 import javax.annotation.processing.*;
 import javax.lang.model.SourceVersion;
