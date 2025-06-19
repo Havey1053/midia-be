@@ -54,6 +54,10 @@ public class User extends DgraphBaseModel {
     @Builder.Default
     private Boolean isLocked = false;
 
+    @DgraphPredicate("user.is_email_verified")
+    @Builder.Default
+    private Boolean isEmailVerified = false;
+
     @DgraphPredicate("created_at")
     private Instant createdAt;
 
