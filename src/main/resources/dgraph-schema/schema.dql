@@ -26,6 +26,7 @@
 <notification.type>: string @index(exact) .
 <notification.recipient>: uid .
 <notification.actor>: uid .
+<notification.post>: uid .
 type <Permission> {
 	permission.action
 }
