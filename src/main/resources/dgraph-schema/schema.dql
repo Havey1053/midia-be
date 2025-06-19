@@ -30,6 +30,7 @@
 <notification.message>: string .
 <notification.is_read>: bool @index(bool) .
 <notification.created_at>: datetime @index(hour) .
+<notification.updated_at>: datetime .
 type <Permission> {
 	permission.action
 }
