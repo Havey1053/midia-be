@@ -22,7 +22,8 @@
 <user_stats.total_followers>: int .
 <user_stats.total_followings>: int .
 <user_stats.total_posts>: int .
-<notification.id>: string @index(hash) @upsert
+<notification.id>: string @index(hash) @upsert .
+<notification.type>: string @index(exact) .
 type <Permission> {
 	permission.action
 }
