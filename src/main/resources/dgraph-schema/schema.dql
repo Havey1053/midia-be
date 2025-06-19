@@ -28,6 +28,7 @@
 <notification.actor>: uid .
 <notification.post>: uid .
 <notification.message>: string .
+<notification.is_read>: bool @index(bool) .
 type <Permission> {
 	permission.action
 }
