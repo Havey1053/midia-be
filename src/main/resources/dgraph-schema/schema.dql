@@ -24,6 +24,7 @@
 <user_stats.total_posts>: int .
 <notification.id>: string @index(hash) @upsert .
 <notification.type>: string @index(exact) .
+<notification.recipient>: uid .
 type <Permission> {
 	permission.action
 }
