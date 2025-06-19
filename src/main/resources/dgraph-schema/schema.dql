@@ -25,6 +25,7 @@
 <notification.id>: string @index(hash) @upsert .
 <notification.type>: string @index(exact) .
 <notification.recipient>: uid .
+<notification.actor>: uid .
 type <Permission> {
 	permission.action
 }
