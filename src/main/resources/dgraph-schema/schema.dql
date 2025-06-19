@@ -29,6 +29,7 @@
 <notification.post>: uid .
 <notification.message>: string .
 <notification.is_read>: bool @index(bool) .
+<notification.created_at>: datetime @index(hour) .
 type <Permission> {
 	permission.action
 }
