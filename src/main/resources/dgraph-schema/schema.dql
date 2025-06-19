@@ -71,3 +71,14 @@ type <UserStats> {
 	user_stats.total_followings
 	user_stats.total_posts
 }
+type <Notification> {
+	notification.id
+	notification.type
+	notification.recipient
+	notification.actor
+	notification.post
+	notification.message
+	notification.is_read
+	notification.created_at
+	notification.updated_at
+}
