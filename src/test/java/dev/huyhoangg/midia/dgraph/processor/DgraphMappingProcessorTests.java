@@ -35,7 +35,7 @@ class DgraphMappingProcessorTests {
         var now = Instant.now();
         var testUser = User.builder()
                 .id("1")
-                .userName("test_user")
+                .username("test_user")
                 .role(Role.builder().name("USER").build())
                 .profile(UserProfile.builder().build())
                 .createdAt(now)
@@ -51,14 +51,14 @@ class DgraphMappingProcessorTests {
         var testUser = "{ \"dgraph.type\": [\"User\"], \"id\": \"1\", \"user.user_name\": \"test_user\", \"created_at\": \"" + now + "\", \"updated_at\": \"" + now + "\" }";
         var expected = User.builder()
                 .id("1")
-                .userName("test_user")
+                .username("test_user")
                 .createdAt(now)
                 .updatedAt(now)
                 .build();
         var actual = dgraphMappingProcessor.fromDgraphNode(testUser, User.class);
 
         assertEquals(expected.getId(), actual.getId());
-        assertEquals(expected.getUserName(), actual.getUserName());
+        assertEquals(expected.getUsername(), actual.getUsername());
         assertEquals(expected.getCreatedAt(), actual.getCreatedAt());
         assertEquals(expected.getUpdatedAt(), actual.getUpdatedAt());
     }
@@ -76,15 +76,15 @@ class DgraphMappingProcessorTests {
                 "}";
         var expected = User.builder()
                 .id("1")
-                .userName("test_user")
+                .username("test_user")
                 .followings(Set.of(
-                        User.builder().id("2").userName("test_user_2").build(),
-                        User.builder().id("3").userName("test_user_3").build()
+                        User.builder().id("2").username("test_user_2").build(),
+                        User.builder().id("3").username("test_user_3").build()
                 ))
                 .build();
         var actual = dgraphMappingProcessor.fromDgraphNode(testUser, User.class);
         assertEquals(expected.getId(), actual.getId());
-        assertEquals(expected.getUserName(), actual.getUserName());
+        assertEquals(expected.getUsername(), actual.getUsername());
         assertEquals(expected.getFollowings().stream().map(User::getId).collect(Collectors.toSet()),
                 actual.getFollowings().stream().map(User::getId).collect(Collectors.toSet()));
     }

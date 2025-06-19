@@ -33,6 +33,14 @@ public class JwtService {
 
     private final StringRedisTemplate redisTemplate;
 
+    public Long getValidDuration() {
+        return VALID_DURATION;
+    }
+
+    public Long getRefreshDuration() {
+        return REFRESH_DURATION;
+    }
+
     public String generateToken(User user, boolean isRefresh) {
         var header = new JWSHeader(JWSAlgorithm.HS256);
 
@@ -42,7 +50,7 @@ public class JwtService {
                 .issueTime(new Date())
                 .claim("token_type", "Bearer")
                 .claim("type", isRefresh ? "refresh_token" : "access_token")
-                .claim("username", user.getUserName())
+                .claim("username", user.getUsername())
                 .expirationTime(new Date(
                         Instant.now().plus(isRefresh ? REFRESH_DURATION : VALID_DURATION, ChronoUnit.SECONDS).toEpochMilli()
                 ))
@@ -96,8 +104,8 @@ public class JwtService {
         try {
             var signedJWT = verifyToken(token);
             return signedJWT.getJWTClaimsSet().getStringClaim("username");
-        } catch (UnauthenticatedException | JOSEException | ParseException e) {
-            throw new RuntimeException(e);
+        } catch (JOSEException | ParseException e) {
+            throw new UnauthenticatedException();
         }
     }
 }
