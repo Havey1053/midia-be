@@ -25,7 +25,12 @@ public class DgraphPermissionRepository implements PermissionRepository {
     }
 
     @Override
-    public Set<Permission> findAllByRoleName(String roleName) {
+    public Set<Permission> findAllByActions(Collection<String> actions) {
+        return Set.of();
+    }
+
+    @Override
+    public Collection<Permission> findAllByRoleName(String roleName) {
         return Set.of();
     }
 
@@ -35,7 +40,7 @@ public class DgraphPermissionRepository implements PermissionRepository {
     }
 
     @Override
-    public void saveAll(Collection<Permission> permissions) {
-
+    public Collection<Permission> saveAll(Collection<Permission> permissions) {
+        return Set.of();
     }
 }

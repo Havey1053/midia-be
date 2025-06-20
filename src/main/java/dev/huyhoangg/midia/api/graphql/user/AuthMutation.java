@@ -7,6 +7,7 @@ import com.netflix.graphql.dgs.InputArgument;
 import com.netflix.graphql.dgs.internal.DgsWebMvcRequestData;
 import dev.huyhoangg.midia.business.auth.AuthService;
 import dev.huyhoangg.midia.business.auth.UnauthenticatedException;
+import dev.huyhoangg.midia.codegen.types.IntrospectResp;
 import dev.huyhoangg.midia.codegen.types.LoginInput;
 import dev.huyhoangg.midia.codegen.types.LoginResp;
 import dev.huyhoangg.midia.codegen.types.RefreshTokenResp;
@@ -17,6 +18,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.context.request.ServletWebRequest;
 
 import java.util.Arrays;
@@ -31,6 +33,11 @@ public class AuthMutation {
 
     @Value("${jwt.refresh-duration}")
     private long REFRESH_DURATION;
+
+    @DgsMutation
+    public IntrospectResp introspect(@InputArgument String token, @RequestHeader("Authorization") String authHeader) {
+        return authService.introspect(token, authHeader);
+    }
 
     @DgsMutation
     public LoginResp login(@InputArgument("input") LoginInput input, DgsDataFetchingEnvironment dfe) {

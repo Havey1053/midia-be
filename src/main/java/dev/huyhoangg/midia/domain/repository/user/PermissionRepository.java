@@ -11,9 +11,11 @@ public interface PermissionRepository {
 
     Optional<Permission> findByAction(String action);
 
-    Set<Permission> findAllByRoleName(String roleName);
+    Set<Permission> findAllByActions(Collection<String> actions);
+
+    Collection<Permission> findAllByRoleName(String roleName);
 
     void delete(String action);
 
-    void saveAll(Collection<Permission> permissions);
+    Collection<Permission> saveAll(Collection<Permission> permissions);
 }

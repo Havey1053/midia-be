@@ -2,6 +2,7 @@ package dev.huyhoangg.midia.business.auth;
 
 import com.nimbusds.jose.JOSEException;
 import dev.huyhoangg.midia.business.user.UserNotExistsException;
+import dev.huyhoangg.midia.codegen.types.IntrospectResp;
 import dev.huyhoangg.midia.codegen.types.LoginInput;
 import dev.huyhoangg.midia.codegen.types.LoginResp;
 import dev.huyhoangg.midia.codegen.types.RefreshTokenResp;
@@ -40,7 +41,9 @@ public class AuthServiceImpl implements AuthService {
 
         return LoginResp.newBuilder()
                 .accessToken(jwtService.generateToken(user, false))
+                .accessTokenExpiresIn(jwtService.getValidDuration().toString())
                 .refreshToken(jwtService.generateToken(user, true))
+                .refreshTokenExpiresIn(jwtService.getRefreshDuration().toString())
                 .message("Sign in successful")
                 .build();
     }
@@ -55,6 +58,7 @@ public class AuthServiceImpl implements AuthService {
                     .orElseThrow(UserNotExistsException::new);
             return RefreshTokenResp.newBuilder()
                     .accessToken(jwtService.generateToken(user, false))
+                    .accessTokenExpiresIn(jwtService.getValidDuration().toString())
                     .message("Refresh token successful")
                     .build();
         } catch (ParseException | JOSEException e) {
@@ -80,5 +84,22 @@ public class AuthServiceImpl implements AuthService {
         return "Logout successful";
     }
 
-
+    @Override
+    public IntrospectResp introspect(String token, String authHeader) {
+        final String authToken;
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            authToken = authHeader.substring(7);
+        } else if (token != null && !token.isBlank()) {
+            authToken = token;
+        } else {
+            authToken = null;
+        }
+        var isValid = true;
+        try {
+            jwtService.verifyToken(authToken);
+        } catch (Exception e) {
+            isValid = false;
+        }
+        return IntrospectResp.newBuilder().isValid(isValid).build();
+    }
 }
