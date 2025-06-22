@@ -31,6 +31,12 @@
 <notification.is_read>: bool @index(bool) .
 <notification.created_at>: datetime @index(hour) .
 <notification.updated_at>: datetime .
+<post.caption>: string .
+<post.image_urls>: [string] .
+<post.author>: uid .
+<post.likes_count>: int .
+<post.comments_count>: int .
+<post.is_published>: bool @index(bool) .
 type <Permission> {
 	permission.action
 }
@@ -39,6 +45,12 @@ type <Post> {
 	deleted_at
 	id
 	updated_at
+	post.caption
+	post.image_urls
+	post.author
+	post.likes_count
+	post.comments_count
+	post.is_published
 }
 type <Role> {
 	role.name
