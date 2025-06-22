@@ -92,4 +92,27 @@ public class UserCommonServiceImpl implements UserCommonService {
         var res = redisTemplate.opsForValue().get(token);
         return res != null && !res.isBlank();
     }
+
+    @Override
+    public String getCurrentUserUid() {
+        try {
+            String username = SecurityContextHolder.getContext().getAuthentication().getName();
+            if (username == null || username.trim().isEmpty()) {
+                throw new RuntimeException("Username cannot be null or empty");
+            }
+
+            var user = userRepository.findByUsername(username)
+                    .orElseThrow(() -> new RuntimeException("User not found for username: " + username));
+
+            String uid = user.getUid();
+            if (uid == null || uid.trim().isEmpty()) {
+                throw new RuntimeException("User UID not found for username: " + username);
+            }
+
+            return uid;
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to get current user UID: " + e.getMessage(), e);
+        }
+    }
+
 }
