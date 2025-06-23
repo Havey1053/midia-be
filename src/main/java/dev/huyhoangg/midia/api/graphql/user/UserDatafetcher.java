@@ -7,7 +7,10 @@ import dev.huyhoangg.midia.business.user.UserCommonService;
 import dev.huyhoangg.midia.codegen.types.User;
 import dev.huyhoangg.midia.codegen.types.UserProfile;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
@@ -30,7 +33,11 @@ public class UserDatafetcher {
 
     @DgsQuery
     @PreAuthorize("hasRole('ADMIN')")
-    public List<User> users() {
+    public List<User> users(
+            @RequestParam(name = "page", defaultValue = "0", required = false) int page,
+            @RequestParam(name = "limit", defaultValue = "10", required = false) int limit
+    ) {
+        Pageable pageable = PageRequest.of(page, limit);
         return null;
     }
 }

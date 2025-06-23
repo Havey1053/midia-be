@@ -1,6 +1,7 @@
 package dev.huyhoangg.midia.infrastructure.config;
 
 import dev.huyhoangg.midia.api.filter.JwtAuthenticationFilter;
+import dev.huyhoangg.midia.business.auth.OAuth2SuccessHandler;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -41,11 +42,14 @@ public class SecurityConfig {
             "/actuator/**",
             "/v3/api-docs/**",
             "/swagger-ui/**",
+            "/favicon.ico",
+            "/api/v1/verify-email/**"
     };
 
     private final CorsProperties corsProperties;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final AuthenticationProvider authenticationProvider;
+    private final OAuth2SuccessHandler oAuth2SuccessHandler;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -56,6 +60,9 @@ public class SecurityConfig {
                         request.requestMatchers(PUBLIC_ENDPOINTS).permitAll()
                                 .anyRequest().authenticated()
                 )
+                .formLogin(AbstractHttpConfigurer::disable)
+                .oauth2Login(oauth2 ->
+                        oauth2.successHandler(oAuth2SuccessHandler))
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .httpBasic(Customizer.withDefaults())
