@@ -83,5 +83,5 @@ dgraph:
   port: ${DGRAPH_PORT:9080}
 
 email-verification:
-  url: http://localhost:5173/email-verification
+  url: http://localhost:5173/email-verify
   valid-duration: 900 # in seconds

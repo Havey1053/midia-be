@@ -25,7 +25,7 @@ public class User extends DgraphBaseModel {
     private String username;
 
     @DgraphPredicate("user.profile")
-    @Relationship
+    @Relationship(eagerFetch = true)
     private UserProfile profile;
 
     @DgraphPredicate("user.email")

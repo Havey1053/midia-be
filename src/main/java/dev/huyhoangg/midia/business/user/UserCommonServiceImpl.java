@@ -1,8 +1,8 @@
 package dev.huyhoangg.midia.business.user;
 
-import dev.huyhoangg.midia.domain.event.UserEmailVerificationPayload;
 import dev.huyhoangg.midia.codegen.types.RegisterUserInput;
 import dev.huyhoangg.midia.codegen.types.RegisterUserResp;
+import dev.huyhoangg.midia.domain.event.UserEmailVerificationPayload;
 import dev.huyhoangg.midia.domain.model.user.User;
 import dev.huyhoangg.midia.domain.model.user.UserProfile;
 import dev.huyhoangg.midia.domain.model.user.UserStats;
@@ -30,6 +30,7 @@ public class UserCommonServiceImpl implements UserCommonService {
     private final RoleRepository roleRepository;
     private final UserEventProducer userEventProducer;
     private final RedisTemplate<String, String> redisTemplate;
+    private final UserMapper userMapper;
 
     @Override
     public RegisterUserResp registerUser(RegisterUserInput input) {
@@ -57,7 +58,7 @@ public class UserCommonServiceImpl implements UserCommonService {
                 .build();
         userRepository.save(user);
         userEventProducer.produceUserEmailVerifiedEvent(new UserEmailVerificationPayload(
-                user.getUsername(),
+                user.getId(),
                 user.getEmail(),
                 userProfile.getFullName()
         ));
@@ -88,8 +89,38 @@ public class UserCommonServiceImpl implements UserCommonService {
     }
 
     @Override
-    public boolean verifyEmail(String token) {
-        var res = redisTemplate.opsForValue().get(token);
-        return res != null && !res.isBlank();
+    public boolean verifyEmail(String token, String id) {
+        var cachedToken = redisTemplate.opsForValue().get(token);
+        if (cachedToken == null || cachedToken.isBlank()) {
+            return false;
+        }
+
+        return userRepository.findById(id)
+                .map(user -> {
+                    user.setIsEmailVerified(true);
+                    user.setUpdatedAt(Instant.now());
+                    userRepository.save(user);
+                    redisTemplate.delete(token);
+                    return true;
+                })
+                .orElse(false);
+    }
+
+    @Override
+    public dev.huyhoangg.midia.codegen.types.User getUserById(String id) {
+        var user = userRepository.findById(id).orElseThrow(UserNotExistsException::new);
+        return userMapper.toGraphQLUserType(user);
+    }
+
+    @Override
+    public dev.huyhoangg.midia.codegen.types.User getUserByUsername(String username) {
+        var user = userRepository.findByUsername(username).orElseThrow(UserNotExistsException::new);
+        return userMapper.toGraphQLUserType(user);
+    }
+
+    @Override
+    public dev.huyhoangg.midia.codegen.types.User getUserByEmail(String email) {
+        var user = userRepository.findByEmail(email).orElseThrow(UserNotExistsException::new);
+        return userMapper.toGraphQLUserType(user);
     }
 }
