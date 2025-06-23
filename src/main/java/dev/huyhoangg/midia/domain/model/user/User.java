@@ -22,10 +22,10 @@ public class User extends DgraphBaseModel {
     @DgraphPredicate("id")
     private String id; // uuid
     @DgraphPredicate("user.user_name")
-    private String userName;
+    private String username;
 
     @DgraphPredicate("user.profile")
-    @Relationship
+    @Relationship(eagerFetch = true)
     private UserProfile profile;
 
     @DgraphPredicate("user.email")
@@ -53,6 +53,10 @@ public class User extends DgraphBaseModel {
     @DgraphPredicate("user.is_locked")
     @Builder.Default
     private Boolean isLocked = false;
+
+    @DgraphPredicate("user.is_email_verified")
+    @Builder.Default
+    private Boolean isEmailVerified = false;
 
     @DgraphPredicate("created_at")
     private Instant createdAt;

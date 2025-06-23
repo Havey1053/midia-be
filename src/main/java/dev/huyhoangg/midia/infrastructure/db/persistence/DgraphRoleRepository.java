@@ -9,6 +9,7 @@ import dev.huyhoangg.midia.domain.model.user.Role;
 import dev.huyhoangg.midia.domain.repository.user.RoleRepository;
 import io.dgraph.DgraphProto;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collections;
@@ -16,6 +17,7 @@ import java.util.Optional;
 
 @Repository
 @RequiredArgsConstructor
+@Slf4j
 public class DgraphRoleRepository implements RoleRepository {
     private final DgraphTemplate dgraphTemplate;
     private final DgraphMappingProcessor mappingProcessor;

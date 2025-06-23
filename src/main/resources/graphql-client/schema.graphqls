@@ -2,6 +2,7 @@ type Mutation {
     # Common
     registerUser(input: RegisterUserInput!): RegisterUserResp
     # Auth
+    introspect(token: String): IntrospectResp
     login(input: LoginInput!): LoginResp
     refreshToken(refreshToken: String): RefreshTokenResp
     logout(accessToken: String, refreshToken: String): String
@@ -15,7 +16,7 @@ type Query {
 
 type User {
     id: ID!
-    userName: String!
+    username: String!
     role: String!
     profile: UserProfile
     email: String
@@ -25,7 +26,6 @@ type User {
 }
 
 type UserProfile {
-    userID: ID!
     fullName: String!
     phoneNumber: String
     birthDate: String
@@ -34,14 +34,13 @@ type UserProfile {
 }
 
 type UserStats {
-    userID: ID!
-    followingCount: Int!
-    followerCount: Int!
-    postCount: Int!
+    totalFollowings: Int!
+    totalFollowers: Int!
+    totalPosts: Int!
 }
 
 input RegisterUserInput {
-    userName: String! @NotBlank(message: "Username must not be blank")
+    username: String! @NotBlank(message: "Username must not be blank")
     firstName: String! @NotBlank(message: "First name must not be blank")
     lastName: String!
     email: String! @Email(message: "Invalid email address")
@@ -61,11 +60,18 @@ input LoginInput {
 
 type LoginResp {
     accessToken: String!
+    accessTokenExpiresIn: String!
     refreshToken: String!
+    refreshTokenExpiresIn: String!
     message: String
 }
 
 type RefreshTokenResp {
     accessToken: String!
+    accessTokenExpiresIn: String!
     message: String
+}
+
+type IntrospectResp {
+    isValid: Boolean!
 }
