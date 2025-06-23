@@ -2,7 +2,6 @@ package dev.huyhoangg.midia.domain.model.attachment;
 import lombok.*;
 
 import java.time.Instant;
-import java.util.Map;
 import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -33,9 +32,6 @@ public class Attachment extends DgraphBaseModel {
     
     @DgraphPredicate("attachment.optimized_links")
     private Set<String> optimizedLinks;
-    
-    @DgraphPredicate("attachment.metadata")
-    private Map<String, Object> metadata;
     
     @DgraphPredicate("created_at")
     private Instant createdAt;
