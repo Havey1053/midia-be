@@ -24,7 +24,7 @@ variables:
 image: amazoncorretto:21
 
 cache:
-  key: "$CI_COMMIT_REF_SLUG"
+  key: "gradle-cache"
   paths:
     - .gradle/wrapper
     - .gradle/caches
@@ -34,12 +34,17 @@ before_script:
 
 stages:         
   - test
+  - build
   - deploy
 
 unit-test-job:   
   stage: test
   script:
     - ./gradlew test 
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   artifacts:
     when: always
     reports:
@@ -48,27 +53,22 @@ unit-test-job:
       - build/reports/tests/
     expire_in: 1 hour
 
-deploy-job:      # This job runs in the deploy stage.
-  stage: deploy  # It only runs when *both* jobs in the test stage complete successfully.
+build-docker:      
+  stage: build 
   image: docker:24.0.5
   services:
     - docker:24.0.5-dind
-  environment: production
+  tags:
+    - saas-linux-medium-amd64
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: always
+    - when: never
   before_script:
-    - echo "Checking if tag is on main branch..."
-    - |
-      if git merge-base --is-ancestor origin/main HEAD; then
-        echo "Tag is from main branch ✅"
-      else
-        echo "❌ Tag is not from main branch. Skipping build."
-        exit 0
-      fi
-    - docker info
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
     - echo "Building Docker Image..."
-    - docker build -t "$IMAGE_NAME:$VERSION_TAG" .
+    - docker build -t $IMAGE_NAME:$VERSION_TAG .
+    - echo "Docker Image successfully built."
     - echo "Pushing Docker Image..."
-    - docker push "$IMAGE_NAME:$VERSION_TAG" 
-  only:
-    - main
+    - docker push $IMAGE_NAME:$VERSION_TAG
