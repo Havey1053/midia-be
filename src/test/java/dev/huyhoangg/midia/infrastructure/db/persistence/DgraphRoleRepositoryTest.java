@@ -1,5 +1,6 @@
 package dev.huyhoangg.midia.infrastructure.db.persistence;
 
+import dev.huyhoangg.midia.config.DgraphTestConfig;
 import dev.huyhoangg.midia.dgraph.processor.DgraphMappingProcessor;
 import dev.huyhoangg.midia.domain.model.user.Role;
 import dev.huyhoangg.midia.infrastructure.config.JacksonConfig;
@@ -8,6 +9,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.util.Optional;
 
@@ -16,8 +18,10 @@ import java.util.Optional;
         DgraphRoleRepository.class,
         DgraphTemplate.class,
         JacksonConfig.class,
-        DgraphMappingProcessor.class
+        DgraphMappingProcessor.class,
+        DgraphTestConfig.class
 })
+@Testcontainers
 class DgraphRoleRepositoryTest {
     @Autowired
     DgraphRoleRepository dgraphRoleRepository;
@@ -35,8 +39,12 @@ class DgraphRoleRepositoryTest {
 
     @Test
     void findByName_found() {
+        var role = Role.builder().name("USER").build();
+        dgraphRoleRepository.save(role);
         var result = dgraphRoleRepository.findByName("USER");
         Assertions.assertTrue(result.isPresent());
         Assertions.assertEquals("USER", result.get().getName());
+        dgraphRoleRepository.delete("USER");
+        Assertions.assertTrue(dgraphRoleRepository.findByName("USER").isEmpty());
     }
 }
