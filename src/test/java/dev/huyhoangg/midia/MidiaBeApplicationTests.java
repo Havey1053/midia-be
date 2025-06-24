@@ -9,5 +9,4 @@ class MidiaBeApplicationTests {
     @Test
     void contextLoads() {
     }
-
 }

@@ -1,6 +1,6 @@
 package dev.huyhoangg.midia.infrastructure.db.persistence;
 
-import dev.huyhoangg.midia.config.DgraphTestConfig;
+import dev.huyhoangg.midia.AbstractBaseIntegrationTest;
 import dev.huyhoangg.midia.dgraph.processor.DgraphMappingProcessor;
 import dev.huyhoangg.midia.domain.model.user.Role;
 import dev.huyhoangg.midia.infrastructure.config.JacksonConfig;
@@ -19,10 +19,10 @@ import java.util.Optional;
         DgraphTemplate.class,
         JacksonConfig.class,
         DgraphMappingProcessor.class,
-        DgraphTestConfig.class
 })
 @Testcontainers
-class DgraphRoleRepositoryTest {
+class DgraphRoleRepositoryTest extends AbstractBaseIntegrationTest {
+
     @Autowired
     DgraphRoleRepository dgraphRoleRepository;
 

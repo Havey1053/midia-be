@@ -8,6 +8,7 @@ import io.grpc.ManagedChannelBuilder;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 
 @Configuration
 public class DgraphConfig {
@@ -17,6 +18,7 @@ public class DgraphConfig {
     private int port;
 
     @Bean
+    @Lazy
     public DgraphClient getDgraphClient() {
         ManagedChannel channel = ManagedChannelBuilder.forAddress(host, port).usePlaintext().build();
         DgraphGrpc.DgraphStub stub = DgraphGrpc.newStub(channel);
@@ -24,6 +26,7 @@ public class DgraphConfig {
     }
 
     @Bean
+    @Lazy
     public DgraphAsyncClient getDgraphAsyncClient() {
         ManagedChannel channel = ManagedChannelBuilder.forAddress(host, port).usePlaintext().build();
         DgraphGrpc.DgraphStub stub = DgraphGrpc.newStub(channel);
