@@ -13,7 +13,7 @@ import java.util.List;
 
 @DgsComponent
 @RequiredArgsConstructor
-public class UserDatafetcher {
+public class UserDataFetcher {
     private final UserCommonService userCommonService;
 
     @DgsQuery

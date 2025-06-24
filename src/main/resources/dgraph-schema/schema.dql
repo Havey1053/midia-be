@@ -4,7 +4,7 @@
 <updated_at>: datetime .
 <user.followers>: [uid] .
 <user.followings>: [uid] .
-<user.user_name>: string @index(exact) .
+<user.user_name>: string @index(trigram) .
 <user_credential.email>: string @index(hash) .
 <user_credential.password>: string .
 <user_profile.avatar_url>: string .
