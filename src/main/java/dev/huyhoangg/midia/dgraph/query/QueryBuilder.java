@@ -87,7 +87,7 @@ public class QueryBuilder {
     }
 
     public QueryBuilder filterRegexp(String predicate, String regex) {
-        return addFilter(String.format("regexp(%s, %s)", predicate, formatValueForFilter(regex)));
+        return addFilter(String.format("regexp(%s, /%s/)", predicate, regex));
     }
 
     public QueryBuilder filterHas(String field) {

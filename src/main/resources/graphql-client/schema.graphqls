@@ -2,21 +2,27 @@ type Mutation {
     # Common
     registerUser(input: RegisterUserInput!): RegisterUserResp
     # Auth
+    introspect(token: String): IntrospectResp
     login(input: LoginInput!): LoginResp
     refreshToken(refreshToken: String): RefreshTokenResp
     logout(accessToken: String, refreshToken: String): String
+    # Post
+    createPost(input: CreatePostInput!): Post
 }
 
 type Query {
     me: User
     userProfile(id: String!): UserProfile
     users: [User]
-#    searchPost: [Post]
+    searchUser(params: String): User
+    # Post
+    posts(authorId: ID!): [Post!]
+    searchPost(params: String): Post
 }
 
 type User {
     id: ID!
-    userName: String!
+    username: String!
     role: String!
     profile: UserProfile
     email: String
@@ -42,7 +48,7 @@ type UserStats {
 }
 
 input RegisterUserInput {
-    userName: String! @NotBlank(message: "Username must not be blank")
+    username: String! @NotBlank(message: "Username must not be blank")
     firstName: String! @NotBlank(message: "First name must not be blank")
     lastName: String!
     email: String! @Email(message: "Invalid email address")
@@ -62,11 +68,53 @@ input LoginInput {
 
 type LoginResp {
     accessToken: String!
+    accessTokenExpiresIn: String!
     refreshToken: String!
+    refreshTokenExpiresIn: String!
     message: String
 }
 
 type RefreshTokenResp {
     accessToken: String!
+    accessTokenExpiresIn: String!
     message: String
 }
+
+type IntrospectResp {
+    isValid: Boolean!
+}
+
+enum PostVisibility {
+    PUBLIC
+    PRIVATE
+    FRIENDS_ONLY
+}
+
+type Attachment {
+    id: ID!
+    title: String
+    description: String
+    originalLink: String!
+    optimizedLinks: [String!]
+    createdAt: String!
+    updatedAt: String
+    deletedAt: String
+}
+
+type Post {
+    id: ID!
+    caption: String
+    visibility: PostVisibility!
+    author: User!
+    attachments: [Attachment!]
+    createdAt: String!
+    updatedAt: String
+    deletedAt: String
+}
+
+input CreatePostInput {
+    caption: String
+    visibility: PostVisibility = PUBLIC
+    attachmentIds: [ID!]!
+}
+

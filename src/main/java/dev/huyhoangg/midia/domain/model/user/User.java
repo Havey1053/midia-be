@@ -23,7 +23,7 @@ public class User extends DgraphBaseModel {
     private String id; // uuid
 
     @DgraphPredicate("user.user_name")
-    private String userName;
+    private String username;
 
     @DgraphPredicate("user.profile")
     @Relationship

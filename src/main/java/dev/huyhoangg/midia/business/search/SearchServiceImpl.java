@@ -11,30 +11,21 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
+@Lazy
+@Slf4j
 @Service
 @RequiredArgsConstructor
-@Slf4j
-@Lazy
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class SearchServiceImpl implements SearchService {
-//    SearchUserRepository sRepo;
-//    SearchPostRepository pRepo;
+    SearchUserRepository sRepo;
 
     @Override
-    public Optional<User> searchUserByKeyword(String kw) {
+    public List<Optional<User>> searchUserByKeyword(String kw) {
         log.info("searchUserByKeyword");
-//        return sRepo.findUserByUserNameContaining(kw)
-//                .or(() -> sRepo.findUserByProfileFullNameContaining(kw));
-        return Optional.empty();
+        List<Optional<User>> list = sRepo.findUserByUserNameContaining(kw);
+        return list.isEmpty() ? sRepo.findUserByProfileFullNameContaining(kw) : list;
     }
-
-    @Override
-    public Optional<Post> searchPostByKeyword(String kw) {
-        log.info("searchPostByKeyword");
-//        return pRepo.findPostByCaptionContaining(kw);
-        return Optional.empty();
-    }
-
 }

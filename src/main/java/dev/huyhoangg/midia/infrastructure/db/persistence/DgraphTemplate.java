@@ -7,6 +7,7 @@ import io.dgraph.TxnException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 
 @Component
@@ -24,6 +25,14 @@ public class DgraphTemplate {
      * @throws RuntimeException if mapping (JsonProcessingException) fails
      */
     public <R> R executeReadOnlyQuery(FunctionWithJsonException<Transaction, R> action) {
+        try (var txn = dgraphClient.newReadOnlyTransaction()) {
+            return action.apply(txn);
+        } catch (JsonProcessingException | RuntimeException e) {
+            throw new RuntimeException("Error mapping Dgraph response", e);
+        }
+    }
+
+    public <R> List<R> executeReadOnlyQueryReturnList(FunctionWithJsonException<Transaction, List<R>> action) {
         try (var txn = dgraphClient.newReadOnlyTransaction()) {
             return action.apply(txn);
         } catch (JsonProcessingException | RuntimeException e) {

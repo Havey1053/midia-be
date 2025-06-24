@@ -12,4 +12,6 @@ public interface UserCommonService {
     UserProfile getUserProfile(String userId);
 
     User getMyInfo();
+
+    boolean verifyEmail(String token);
 }
