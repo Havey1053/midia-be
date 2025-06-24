@@ -6,18 +6,13 @@ type Mutation {
     login(input: LoginInput!): LoginResp
     refreshToken(refreshToken: String): RefreshTokenResp
     logout(accessToken: String, refreshToken: String): String
-    # Post
-    createPost(input: CreatePostInput!): Post
 }
 
 type Query {
     me: User
     userProfile(id: String!): UserProfile
     users: [User]
-    searchUser(params: String): [SearchedUser]
-    getAllUsers: [User]
-    # Post
-    posts(authorId: ID!): [Post!]
+#    searchPost: [Post]
 }
 
 type User {
@@ -81,45 +76,3 @@ type RefreshTokenResp {
 type IntrospectResp {
     isValid: Boolean!
 }
-
-enum PostVisibility {
-    PUBLIC
-    PRIVATE
-    FRIENDS_ONLY
-}
-
-type Attachment {
-    id: ID!
-    title: String
-    description: String
-    originalLink: String!
-    optimizedLinks: [String!]
-    createdAt: String!
-    updatedAt: String
-    deletedAt: String
-}
-
-type Post {
-    id: ID!
-    caption: String
-    visibility: PostVisibility!
-    author: User!
-    attachments: [Attachment!]
-    createdAt: String!
-    updatedAt: String
-    deletedAt: String
-}
-
-input CreatePostInput {
-    caption: String
-    visibility: PostVisibility = PUBLIC
-    attachmentIds: [ID!]!
-}
-
-type SearchedUser {
-    id: ID!
-    username: String!
-    avatar: String
-    fullName: String
-}
-
