@@ -55,23 +55,15 @@ public class DgraphRoleRepository implements RoleRepository {
 
     @Override
     public void delete(String name) {
-        dgraphTemplate.executeMutation(txn -> {
-            var query = String.format("""
-                    query find_role_by_name {
-                        role_uid as var(func: eq(role.name, %s) { uid }
-                    }
-                    """, name);
-            var mutation = DgraphProto.Mutation.newBuilder()
-                    .setDelNquads(ByteString.copyFromUtf8("uid(role_uid) * *"))
-                    .setCond("@if(gt(len(role_uid), 0))")
-                    .build();
-            var request = DgraphProto.Request.newBuilder()
-                    .setQuery(query)
-                    .addMutations(mutation)
-                    .setCommitNow(true)
-                    .build();
-            txn.doRequest(request);
-            txn.commit();
-        });
+        var query = String.format("""
+                {
+                    role_uid as var(func: type(Role)) @filter(eq(role.name, "%s")) { uid }
+                }
+                """, name);
+        var mutation = DgraphProto.Mutation.newBuilder()
+                .setDelNquads(ByteString.copyFromUtf8("uid(role_uid) * * ."))
+                .setCond("@if(gt(len(role_uid), 0))")
+                .build();
+        dgraphTemplate.executeUpsert(query, mutation);
     }
 }

@@ -79,7 +79,7 @@ server:
   port: 8000 # for avoid port conflict with dgraph standalone container which run in port 8080
 
 dgraph:
-  address: ${DGRAPH_ADDRESS:localhost}
+  host: ${DGRAPH_ADDRESS:localhost}
   port: ${DGRAPH_PORT:9080}
 
 email-verification:
