@@ -6,7 +6,7 @@ import lombok.With;
 @Builder
 @With
 public record UserEmailVerificationPayload(
-        String username,
+        String userId,
         String email,
         String fullName
 ) {

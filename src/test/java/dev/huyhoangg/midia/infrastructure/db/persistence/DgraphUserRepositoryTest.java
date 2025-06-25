@@ -1,7 +1,7 @@
 package dev.huyhoangg.midia.infrastructure.db.persistence;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.huyhoangg.midia.dgraph.processor.DgraphMappingProcessor;
+import dev.huyhoangg.midia.infrastructure.config.JacksonConfig;
 import dev.huyhoangg.midia.infrastructure.db.DgraphConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
         DgraphTemplate.class,
         DgraphUserRepository.class,
         DgraphConfig.class,
-        ObjectMapper.class,
+        JacksonConfig.class,
         DgraphMappingProcessor.class
 })
 class DgraphUserRepositoryTest {

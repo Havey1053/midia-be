@@ -36,7 +36,7 @@ public class EmailServiceImpl implements EmailService {
         var context = new Context();
         context.setLocale(Locale.getDefault());
         context.setVariable("fullName", payload.fullName());
-        context.setVariable("verifyUrl", emailVerificationUrl + "?token=" + token);
+        context.setVariable("verifyUrl", emailVerificationUrl + "?token=" + token + "&id=" + payload.userId());
         var htmlContent = templateEngine.process("email-verification", context);
         try {
             sendEmailWithHtml(payload.email(), "Verify your email", htmlContent);

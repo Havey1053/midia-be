@@ -1,10 +1,13 @@
 package dev.huyhoangg.midia.infrastructure.db.persistence;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import dev.huyhoangg.midia.infrastructure.db.DgraphExecuteException;
 import io.dgraph.DgraphClient;
+import io.dgraph.DgraphProto;
 import io.dgraph.Transaction;
 import io.dgraph.TxnException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -12,6 +15,7 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
+@Slf4j
 public class DgraphTemplate {
     private final DgraphClient dgraphClient;
 
@@ -60,7 +64,7 @@ public class DgraphTemplate {
             try {
                 return action.apply(txn);
             } catch (JsonProcessingException | TxnException e) {
-                throw new RuntimeException(e);
+                throw new DgraphExecuteException(e);
             } finally {
                 txn.discard();
             }
@@ -72,7 +76,26 @@ public class DgraphTemplate {
             try {
                 action.apply(txn);
             } catch (JsonProcessingException | TxnException e) {
-                throw new RuntimeException(e);
+                throw new DgraphExecuteException(e);
+            } finally {
+                txn.discard();
+            }
+        }
+    }
+
+    public void executeUpsert(String query, DgraphProto.Mutation mutation) {
+        try (var txn = dgraphClient.newTransaction()) {
+            try {
+                var request = DgraphProto.Request.newBuilder()
+                        .setQuery(query)
+                        .addMutations(mutation)
+                        .setCommitNow(true)
+                        .build();
+                txn.doRequest(request);
+                txn.close();
+            } catch (TxnException e) {
+                log.debug("Error executing upsert", e);
+                throw new DgraphExecuteException(e);
             } finally {
                 txn.discard();
             }
