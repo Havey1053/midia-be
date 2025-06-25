@@ -30,7 +30,6 @@ type User {
 }
 
 type UserProfile {
-    userID: ID!
     fullName: String!
     phoneNumber: String
     birthDate: String
@@ -39,10 +38,9 @@ type UserProfile {
 }
 
 type UserStats {
-    userID: ID!
-    followingCount: Int!
-    followerCount: Int!
-    postCount: Int!
+    totalFollowings: Int!
+    totalFollowers: Int!
+    totalPosts: Int!
 }
 
 input RegisterUserInput {
