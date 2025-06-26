@@ -9,6 +9,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import dev.huyhoangg.midia.domain.model.user.UserProfile;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -66,14 +67,14 @@ public class SearchUserDataFetcher {
     public List<SearchedUser> searchUser(@InputArgument String params) {
         log.info("SearchUserDataFetcher params: {}", params);
         List<SearchedUser> u = sSrv.searchUserByKeyword(params).stream()
-                .map(user ->
-                        SearchedUser.newBuilder()
-                                .username(user.getUsername() == null ? "" : user.getUsername())
-                                .id(user.getId() == null ? "" : user.getId())
-                                .avatar(sSrv.getAvatarByUserUid(user.getUid()).getAvatarUrl())
-                                .build()
-                ).collect(Collectors.toList());
-        log.info(u.toString());
+                .map(user -> {
+                    UserProfile up = sSrv.getAvatarByUserUid(user.getUid());
+                    return SearchedUser.newBuilder()
+                            .username(user.getUsername() == null ? "" : user.getUsername())
+                            .id(user.getId() == null ? "" : user.getId())
+                            .avatar(up == null ? "" : up.getAvatarUrl())
+                            .build();
+                }).collect(Collectors.toList());
         return u;
     }
 }

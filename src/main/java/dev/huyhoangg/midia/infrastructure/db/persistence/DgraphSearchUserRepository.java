@@ -125,9 +125,7 @@ public class DgraphSearchUserRepository implements SearchUserRepository {
     private List<User> getUsersList(String query) {
         return template.executeReadOnlyQueryReturnList(txn -> {
             var response = txn.query(query);
-            List<User> users = new ArrayList<>(mp.fromDefaultQueryResponse(response.getJson().toStringUtf8(), User.class));
-            users.forEach(u -> log.info("response: {}", u.toString()));
-            return users;
+            return new ArrayList<>(mp.fromDefaultQueryResponse(response.getJson().toStringUtf8(), User.class));
         });
     }
 }

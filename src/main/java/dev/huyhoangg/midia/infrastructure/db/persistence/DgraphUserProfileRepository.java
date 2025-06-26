@@ -106,8 +106,7 @@ public class DgraphUserProfileRepository implements UserProfileRepository {
                     mp.fromDefaultQueryResponse(response.getJson().toStringUtf8(), User.class)
             );
         }).getFirst();
-        log.info(user.getProfile().toString());
 
-        return user.getProfile();
+        return user.getProfile() == null ? null : user.getProfile();
     }
 }

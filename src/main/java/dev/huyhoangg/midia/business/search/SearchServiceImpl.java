@@ -26,6 +26,7 @@ public class SearchServiceImpl implements SearchService {
     public List<User> searchUserByKeyword(String kw) {
         log.info("searchUserByKeyword");
         List<User> list = suRepo.findUserByUserNameContaining(kw);
+        log.info("searchUserByKeyword: {}", list);
         return list.isEmpty() ? suRepo.findUserByProfileFullNameContaining(kw) : list;
     }
 
