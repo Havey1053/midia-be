@@ -1,6 +1,5 @@
 package dev.huyhoangg.midia.infrastructure.db.persistence;
 
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.protobuf.ByteString;
 import dev.huyhoangg.midia.dgraph.processor.DgraphMappingProcessor;
