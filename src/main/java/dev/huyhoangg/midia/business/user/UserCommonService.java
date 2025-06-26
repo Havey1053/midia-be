@@ -16,4 +16,12 @@ public interface UserCommonService {
     boolean verifyEmail(String token);
 
     String getCurrentUserUid();
+
+    boolean verifyEmail(String token, String id);
+
+    User getUserById(String id);
+
+    User getUserByUsername(String username);
+
+    User getUserByEmail(String email);
 }

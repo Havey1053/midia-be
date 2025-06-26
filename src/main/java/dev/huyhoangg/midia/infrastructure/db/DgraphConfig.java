@@ -12,15 +12,15 @@ import org.springframework.context.annotation.Lazy;
 
 @Configuration
 public class DgraphConfig {
-    @Value("${dgraph.address}")
-    private String address;
+    @Value("${dgraph.host}")
+    private String host;
     @Value("${dgraph.port}")
     private int port;
 
     @Bean
     @Lazy
     public DgraphClient getDgraphClient() {
-        ManagedChannel channel = ManagedChannelBuilder.forAddress(address, port).usePlaintext().build();
+        ManagedChannel channel = ManagedChannelBuilder.forAddress(host, port).usePlaintext().build();
         DgraphGrpc.DgraphStub stub = DgraphGrpc.newStub(channel);
         return new DgraphClient(stub);
     }
@@ -28,7 +28,7 @@ public class DgraphConfig {
     @Bean
     @Lazy
     public DgraphAsyncClient getDgraphAsyncClient() {
-        ManagedChannel channel = ManagedChannelBuilder.forAddress(address, port).usePlaintext().build();
+        ManagedChannel channel = ManagedChannelBuilder.forAddress(host, port).usePlaintext().build();
         DgraphGrpc.DgraphStub stub = DgraphGrpc.newStub(channel);
         return new DgraphAsyncClient(stub);
     }

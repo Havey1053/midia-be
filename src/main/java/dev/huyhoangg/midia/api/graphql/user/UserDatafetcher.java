@@ -1,8 +1,6 @@
 package dev.huyhoangg.midia.api.graphql.user;
 
-import com.netflix.graphql.dgs.DgsComponent;
-import com.netflix.graphql.dgs.DgsQuery;
-import com.netflix.graphql.dgs.InputArgument;
+import com.netflix.graphql.dgs.*;
 import dev.huyhoangg.midia.business.user.UserCommonService;
 import dev.huyhoangg.midia.codegen.types.User;
 import dev.huyhoangg.midia.codegen.types.UserProfile;
@@ -39,5 +37,12 @@ public class UserDatafetcher {
     ) {
         Pageable pageable = PageRequest.of(page, limit);
         return null;
+    }
+
+    @DgsData(parentType = "User", field = "profile")
+    public UserProfile userProfile(DgsDataFetchingEnvironment dfe) {
+        User user = dfe.getSource();
+        assert user != null;
+        return userCommonService.getUserProfile(user.getId());
     }
 }
