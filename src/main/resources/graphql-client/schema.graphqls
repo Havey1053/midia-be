@@ -14,10 +14,10 @@ type Query {
     me: User
     userProfile(id: String!): UserProfile
     users: [User]
-    searchUser(params: String): User
+    searchUser(params: String): [SearchedUser]
+    getAllUsers: [User]
     # Post
     posts(authorId: ID!): [Post!]
-    searchPost(params: String): Post
 }
 
 type User {
@@ -114,5 +114,12 @@ input CreatePostInput {
     caption: String
     visibility: PostVisibility = PUBLIC
     attachmentIds: [ID!]!
+}
+
+type SearchedUser {
+    id: ID!
+    username: String!
+    avatar: String
+    fullName: String
 }
 
