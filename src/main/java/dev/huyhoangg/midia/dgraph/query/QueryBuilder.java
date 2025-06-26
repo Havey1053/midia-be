@@ -86,6 +86,18 @@ public class QueryBuilder {
         return addFilter(String.format("lt(%s, %s)", predicate, formatValueForFilter(alias)));
     }
 
+    /**
+     * <h4>Adds a regular expression (regex) filter condition to the query.</h4>
+     * <p>
+     * Example:
+     * <pre>
+     * &#064;filter(regexp(user.user_name, /keyword/))
+     * </pre>
+     *
+     * @param predicate The name of the Dgraph predicate, e.g., user.user_name
+     * @param regex     The regular expression used for matching
+     * @return The current QueryBuilder instance for method chaining
+     */
     public QueryBuilder filterRegexp(String predicate, String regex) {
         return addFilter(String.format("regexp(%s, %s)", predicate, formatValueForFilter(regex)));
     }

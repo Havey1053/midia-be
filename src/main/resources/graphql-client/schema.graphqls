@@ -14,6 +14,7 @@ type Query {
     me: User
     userProfile(id: String!): UserProfile
     users: [User]
+    searchUser(params: String): [SearchedUser]
     # Post
     posts(authorId: ID!): [Post!]
 }
@@ -107,9 +108,17 @@ type Post {
     updatedAt: String
     deletedAt: String
 }
+
 input CreatePostInput {
     caption: String
     visibility: PostVisibility = PUBLIC
     attachmentIds: [ID!]!
+}
+
+type SearchedUser {
+    id: ID!
+    username: String!
+    avatar: String
+    fullName: String
 }
 
