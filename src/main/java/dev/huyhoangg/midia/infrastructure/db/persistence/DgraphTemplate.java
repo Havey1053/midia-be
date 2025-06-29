@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 
 @Component
@@ -22,9 +23,9 @@ public class DgraphTemplate {
      * Open a read-only transaction, run the given action, close the txn,
      * and wrap any JsonProcessingException in a RuntimeException.
      *
-     * @param action  a lambda that takes a Transaction and returns R (may throw JsonProcessingException)
-     * @param <R>     return type
-     * @return        whatever the lambda returned
+     * @param action a lambda that takes a Transaction and returns R (may throw JsonProcessingException)
+     * @param <R>    return type
+     * @return whatever the lambda returned
      * @throws RuntimeException if mapping (JsonProcessingException) fails
      */
     public <R> R executeReadOnlyQuery(FunctionWithJsonException<Transaction, R> action) {
@@ -38,9 +39,9 @@ public class DgraphTemplate {
     /**
      * Same as executeReadOnlyQuery, but if the action throws JsonProcessingException, return Optional.empty().
      *
-     * @param action  a lambda that takes a Transaction and returns R (may throw JsonProcessingException)
-     * @param <R>     return type
-     * @return        Optional.of(result) if successful; Optional.empty() on JsonProcessingException
+     * @param action a lambda that takes a Transaction and returns R (may throw JsonProcessingException)
+     * @param <R>    return type
+     * @return Optional.of(result) if successful; Optional.empty() on JsonProcessingException
      */
     public <R> Optional<R> executeReadOnlyQueryReturnOptional(FunctionWithJsonException<Transaction, R> action) {
         try (var txn = dgraphClient.newReadOnlyTransaction()) {
