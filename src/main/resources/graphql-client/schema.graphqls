@@ -6,7 +6,7 @@ type Mutation {
     login(input: LoginInput!): LoginResp
     refreshToken(refreshToken: String): RefreshTokenResp
     logout(accessToken: String, refreshToken: String): String
-    
+
     # Notification mutations
     markNotificationAsRead(id: String!): Boolean!
     markAllNotificationsAsRead: Boolean!
@@ -15,13 +15,15 @@ type Mutation {
     createLikeNotification(actorId: String!, recipientId: String!, postId: String!): Boolean!
     createCommentNotification(actorId: String!, recipientId: String!, postId: String!): Boolean!
     createMentionNotification(actorId: String!, recipientId: String!, postId: String!): Boolean!
+    # Post
+    createPost(input: CreatePostInput!): CreatePostResp
 }
 
 type Query {
     me: User
     userProfile(id: String!): UserProfile
     users: [User]
-    
+
     # Notification queries
     notifications: NotificationBatch!
     unreadNotificationCount: Int!
@@ -59,6 +61,9 @@ type Post {
     id: ID!
     caption: String
     imageUrls: [String!]
+    searchUser(params: String): [SearchUserResp]
+    # Post
+    posts(authorId: ID!): [Post!]
 }
 
 type User {
@@ -121,4 +126,51 @@ type RefreshTokenResp {
 
 type IntrospectResp {
     isValid: Boolean!
+}
+
+enum PostVisibility {
+    PUBLIC
+    PRIVATE
+    FRIENDS_ONLY
+}
+
+type Attachment {
+    id: ID!
+    title: String
+    description: String
+    originalLink: String!
+    optimizedLinks: [String!]
+    createdAt: String!
+    updatedAt: String
+    deletedAt: String
+}
+
+type Post {
+    id: ID!
+    caption: String
+    visibility: PostVisibility!
+    author: User!
+    attachments: [Attachment!]
+    createdAt: String!
+    updatedAt: String
+    deletedAt: String
+}
+
+input CreatePostInput {
+    caption: String
+    visibility: PostVisibility = PUBLIC
+    attachmentIds: [ID!]!
+}
+
+type CreatePostResp {
+    post: Post!
+    message: String
+}
+
+
+type SearchUserResp {
+    id: ID!
+    username: String!
+    avatar: String
+    fullName: String
 }

@@ -14,7 +14,7 @@
 <user.profile>: uid .
 <user.role>: uid .
 <user.stats>: uid .
-<user.user_name>: string @index(hash) .
+<user.user_name>: string @index(trigram) .
 <user_profile.avatar_url>: string .
 <user_profile.bio>: string .
 <user_profile.dob>: datetime .
@@ -38,25 +38,46 @@
 <post.likes_count>: int .
 <post.comments_count>: int .
 <post.is_published>: bool @index(bool) .
+<post.caption>: string .
+<post.visibility>: string .
+<author>: uid .
+<attachments>: [uid] .
+<attachment.title>: string .
+<attachment.description>: string .
+<attachment.original_link>: string .
+<attachment.optimized_links>: [string] .
+
+type <Attachment> {
+    id
+    attachment.title
+    attachment.description
+    attachment.original_link
+    attachment.optimized_links
+    created_at
+    updated_at
+    deleted_at
+}
+
 type <Permission> {
 	permission.action
 }
+
 type <Post> {
 	created_at
 	deleted_at
 	id
 	updated_at
 	post.caption
-	post.image_urls
-	post.author
-	post.likes_count
-	post.comments_count
-	post.is_published
+	post.visibility
+	author
+	attachments
 }
+
 type <Role> {
 	role.name
 	role.permissions
 }
+
 type <User> {
 	updated_at
 	id
@@ -73,6 +94,7 @@ type <User> {
 	user.stats
 	user.profile
 }
+
 type <UserProfile> {
 	user_profile.full_name
 	user_profile.phone_number
@@ -80,6 +102,7 @@ type <UserProfile> {
 	user_profile.avatar_url
 	user_profile.bio
 }
+
 type <UserStats> {
 	user_stats.total_followers
 	user_stats.total_followings
