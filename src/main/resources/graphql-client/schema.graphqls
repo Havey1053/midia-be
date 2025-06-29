@@ -23,7 +23,9 @@ type Query {
     me: User
     userProfile(id: String!): UserProfile
     users: [User]
-
+    searchUser(params: String): [SearchUserResp]
+    # Post
+    posts(authorId: ID!): [Post!]
     # Notification queries
     notifications: NotificationBatch!
     unreadNotificationCount: Int!
@@ -55,15 +57,6 @@ enum NotificationType {
     LIKE
     COMMENT
     MENTION
-}
-
-type Post {
-    id: ID!
-    caption: String
-    imageUrls: [String!]
-    searchUser(params: String): [SearchUserResp]
-    # Post
-    posts(authorId: ID!): [Post!]
 }
 
 type User {
