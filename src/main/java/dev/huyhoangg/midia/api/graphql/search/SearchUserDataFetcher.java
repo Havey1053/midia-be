@@ -25,12 +25,10 @@ public class SearchUserDataFetcher {
     public List<SearchUserResp> searchUser(@InputArgument String params) {
         log.info("SearchUserDataFetcher params: {}", params);
         return srv.searchUserByKeyword(params).stream()
-                .map(user -> {
-                    return SearchUserResp.newBuilder()
+                .map(user -> SearchUserResp.newBuilder()
                             .username(user.getUsername() == null ? "" : user.getUsername())
                             .id(user.getId() == null ? "" : user.getId())
                             .avatar(user.getProfile() == null ? "" : user.getProfile().getAvatarUrl())
-                            .build();
-                }).collect(Collectors.toList());
+                            .build()).collect(Collectors.toList());
     }
 }

@@ -127,3 +127,10 @@ type SearchUserResp {
     avatar: String
     fullName: String
 }
+
+type SearchUserResp {
+    id: ID!
+    username: String!
+    avatar: String
+    fullName: String
+}
