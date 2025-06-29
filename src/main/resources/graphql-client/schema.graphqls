@@ -7,7 +7,7 @@ type Mutation {
     refreshToken(refreshToken: String): RefreshTokenResp
     logout(accessToken: String, refreshToken: String): String
     # Post
-    createPost(input: CreatePostInput!): Post
+    createPost(input: CreatePostInput!): CreatePostResp
 }
 
 type Query {
@@ -107,9 +107,15 @@ type Post {
     updatedAt: String
     deletedAt: String
 }
+
 input CreatePostInput {
     caption: String
     visibility: PostVisibility = PUBLIC
     attachmentIds: [ID!]!
+}
+
+type CreatePostResp {
+    post: Post!
+    message: String
 }
 

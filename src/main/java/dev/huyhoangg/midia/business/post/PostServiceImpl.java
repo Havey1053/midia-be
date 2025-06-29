@@ -74,8 +74,16 @@ public class PostServiceImpl implements PostService {
         }
 
         postRepository.save(post);
-        return CreatePostResp.newBuilder()
+        dev.huyhoangg.midia.codegen.types.Post graphqlPost = dev.huyhoangg.midia.codegen.types.Post.newBuilder()
                 .id(post.getId())
+                .caption(post.getCaption())
+                .visibility(dev.huyhoangg.midia.codegen.types.PostVisibility.valueOf(post.getVisibility().toString()))
+                .createdAt(post.getCreatedAt().toString())
+                .updatedAt(post.getUpdatedAt() != null ? post.getUpdatedAt().toString() : null)
+                .build();
+        
+        return CreatePostResp.newBuilder()
+                .post(graphqlPost)
                 .message("Post created successfully")
                 .build();
     }
