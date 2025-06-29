@@ -81,7 +81,7 @@ server:
   port: 8000 # for avoid port conflict with dgraph standalone container which run in port 8080
 
 dgraph:
-  host: ${DGRAPH_ADDRESS:localhost}
+  host: ${DGRAPH_HOST:localhost}
   port: ${DGRAPH_PORT:9080}
 
 email-verification:
@@ -89,4 +89,4 @@ email-verification:
   valid-duration: 900 # in seconds
 
 gcs:
-  bucket: ${GCS_BUCKET_NAME}
+  bucket: ${GCS_BUCKET_NAME:default}
