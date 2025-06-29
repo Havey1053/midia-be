@@ -20,6 +20,37 @@ type Query {
     searchUser(params: String): [SearchUserResp]
     # Post
     posts(authorId: ID!): [Post!]
+    # Notification queries
+    notifications: NotificationBatch!
+    unreadNotificationCount: Int!
+}
+
+type Subscription {
+    notificationUpdates: Notification!
+}
+
+# Add these new types
+type NotificationBatch {
+    yesterday: [Notification!]!
+    thisWeek: [Notification!]!
+    earlier: [Notification!]!
+}
+
+type Notification {
+    id: ID!
+    type: NotificationType!
+    message: String!
+    isRead: Boolean!
+    createdAt: String!
+    actor: User!
+    post: Post
+}
+
+enum NotificationType {
+    FOLLOW
+    LIKE
+    COMMENT
+    MENTION
 }
 
 type User {
