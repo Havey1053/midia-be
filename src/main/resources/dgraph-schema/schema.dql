@@ -54,8 +54,8 @@ type <Post> {
 	updated_at
 	post.caption
 	post.visibility
-	author
-	attachments
+	post.author
+	post.attachments
 }
 
 type <Role> {
