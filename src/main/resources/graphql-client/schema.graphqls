@@ -12,7 +12,7 @@ type Query {
     me: User
     userProfile(id: String!): UserProfile
     users: [User]
-    searchUser(params: String): [SearchedUser]
+    searchUser(params: String): [SearchUserResp]
 }
 
 type User {
@@ -77,7 +77,7 @@ type IntrospectResp {
     isValid: Boolean!
 }
 
-type SearchedUser {
+type SearchUserResp {
     id: ID!
     username: String!
     avatar: String

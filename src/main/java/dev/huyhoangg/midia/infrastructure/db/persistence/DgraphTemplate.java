@@ -36,14 +36,6 @@ public class DgraphTemplate {
         }
     }
 
-    public <R> List<R> executeReadOnlyQueryReturnList(FunctionWithJsonException<Transaction, List<R>> action) {
-        try (var txn = dgraphClient.newReadOnlyTransaction()) {
-            return action.apply(txn);
-        } catch (JsonProcessingException | RuntimeException e) {
-            throw new RuntimeException("Error mapping Dgraph response", e);
-        }
-    }
-
     /**
      * Same as executeReadOnlyQuery, but if the action throws JsonProcessingException, return Optional.empty().
      *

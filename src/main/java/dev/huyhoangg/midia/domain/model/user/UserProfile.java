@@ -14,6 +14,7 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @NoArgsConstructor
 @DgraphNode
+@ToString
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class UserProfile extends DgraphBaseModel {
     @DgraphPredicate("user_profile.full_name")
