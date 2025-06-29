@@ -3,6 +3,7 @@ plugins {
     id 'org.springframework.boot' version '3.4.5'
     id 'io.spring.dependency-management' version '1.1.7'
     id 'com.netflix.dgs.codegen' version '7.0.3'
+    id 'com.diffplug.spotless' version '7.0.4'
 }
 
 group = 'com.midia'
@@ -23,6 +24,16 @@ configurations {
 repositories {
     mavenLocal()
     mavenCentral()
+}
+
+spotless {
+    java {
+        targetExclude 'build/generated/**'
+        importOrder()
+        removeUnusedImports()
+        palantirJavaFormat()
+        formatAnnotations()
+    }
 }
 
 ext {
