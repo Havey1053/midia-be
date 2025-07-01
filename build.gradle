@@ -55,6 +55,7 @@ dependencies {
     implementation "com.graphql-java:graphql-java-extended-validation:${graphqlJavaExtendedVersion}"
     implementation "com.graphql-java:graphql-java-extended-scalars:${graphqlJavaExtendedVersion}"
     implementation 'com.netflix.graphql.dgs:graphql-dgs-extended-scalars'
+    implementation 'com.netflix.graphql.dgs:graphql-dgs-extended-validation'
     implementation 'com.google.protobuf:protobuf-java:4.31.0'
     implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.19.0'
     implementation("io.grpc:grpc-netty:${grpcVersion}")
