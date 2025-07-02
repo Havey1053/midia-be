@@ -31,13 +31,6 @@
 <notification.message>: string .
 <notification.is_read>: bool @index(bool) .
 <notification.created_at>: datetime @index(hour) .
-<notification.updated_at>: datetime .
-<post.caption>: string .
-<post.image_urls>: [string] .
-<post.author>: uid .
-<post.likes_count>: int .
-<post.comments_count>: int .
-<post.is_published>: bool @index(bool) .
 <post.caption>: string .
 <post.visibility>: string .
 <author>: uid .
