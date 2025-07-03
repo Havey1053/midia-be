@@ -2,6 +2,7 @@ package dev.huyhoangg.midia.business.notification;
 
 import dev.huyhoangg.midia.domain.model.notification.Notification;
 import dev.huyhoangg.midia.domain.model.notification.NotificationException;
+import dev.huyhoangg.midia.domain.model.notification.NotificationType;
 import dev.huyhoangg.midia.domain.model.post.Post;
 import dev.huyhoangg.midia.domain.model.user.User;
 import dev.huyhoangg.midia.domain.repository.notification.NotificationRepository;
@@ -36,17 +37,16 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     public void createFollowNotification(String actorId, String recipientId) {
-        try {
         if (actorId.equals(recipientId)) return;
 
         if (notificationRepository.existsByActorAndRecipientAndType(actorId, recipientId, "FOLLOW")) {
             return;
         }
 
-            User actor = userRepository.findById(actorId)
-                    .orElseThrow(() -> new NotificationException("Actor user not found: " + actorId));
-            User recipient = userRepository.findById(recipientId)
-                    .orElseThrow(() -> new NotificationException("Recipient user not found: " + recipientId));
+        User actor = userRepository.findById(actorId)
+                .orElseThrow(() -> new NotificationException.UserNotFoundException(actorId));
+        User recipient = userRepository.findById(recipientId)
+                .orElseThrow(() -> new NotificationException.UserNotFoundException(recipientId));
 
         Notification notification = Notification.builder()
                 .id(UUID.randomUUID().toString())
@@ -59,116 +59,44 @@ public class NotificationServiceImpl implements NotificationService {
                 .build();
 
         Notification saved = notificationRepository.save(notification);
-
         emitNotificationToUser(recipientId, saved);
-
-        log.info("Created follow notification from {} to {}", actorId, recipientId);
-        } catch (NotificationException e) {
-            log.error("Failed to create follow notification from {} to {}: {}", actorId, recipientId, e.getMessage(), e);
-        }
     }
 
     @Override
-    public void createLikeNotification(String actorId, String recipientId, String postId) {
-        try {
-        if (actorId.equals(recipientId)) return;
+    public void createPostRelatedNotification(String actorId, String recipientId, String postId, NotificationType type) {
+        if (type == NotificationType.LIKE &&
+                notificationRepository.existsByActorAndRecipientAndType(actorId, recipientId, type.name())) {
+            return;
+        }
 
-            if (notificationRepository.existsByActorAndRecipientAndType(actorId, recipientId, "LIKE")) {
-                return;
-            }
+        User actor = userRepository.findById(actorId)
+                .orElseThrow(() -> new NotificationException.UserNotFoundException(actorId));
+        User recipient = userRepository.findById(recipientId)
+                .orElseThrow(() -> new NotificationException.UserNotFoundException(recipientId));
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new NotificationException.PostNotFoundException(postId));
 
-            User actor = userRepository.findById(actorId)
-                    .orElseThrow(() -> new NotificationException("Actor user not found: " + actorId));
-            User recipient = userRepository.findById(recipientId)
-                    .orElseThrow(() -> new NotificationException("Recipient user not found: " + recipientId));
-            Post post = postRepository.findById(postId)
-                    .orElseThrow(() -> new NotificationException("Post not found: " + postId));
+        String message = switch (type) {
+            case LIKE -> "liked your post.";
+            case COMMENT -> "commented on your post.";
+            case MENTION -> "mentioned you in a post.";
+            case POST_CREATED -> "created a new post.";
+            default -> throw new NotificationException.InvalidNotificationTypeException(type.name());
+        };
 
         Notification notification = Notification.builder()
                 .id(UUID.randomUUID().toString())
-                .type("LIKE")
+                .type(type.name())
                 .actor(actor)
                 .recipient(recipient)
                 .post(post)
-                .message("liked your post.")
+                .message(message)
                 .isRead(false)
                 .createdAt(Instant.now())
                 .build();
 
         Notification saved = notificationRepository.save(notification);
-
         emitNotificationToUser(recipientId, saved);
-
-        log.info("Created like notification from {} to {} for post {}", actorId, recipientId, postId);
-        } catch (NotificationException e) {
-            log.error("Failed to create like notification from {} to {} for post {}: {}", actorId, recipientId, postId, e.getMessage(), e);
-        }
-    }
-
-    @Override
-    public void createCommentNotification(String actorId, String recipientId, String postId) {
-        try {
-        if (actorId.equals(recipientId)) return;
-
-            User actor = userRepository.findById(actorId)
-                    .orElseThrow(() -> new NotificationException("Actor user not found: " + actorId));
-            User recipient = userRepository.findById(recipientId)
-                    .orElseThrow(() -> new NotificationException("Recipient user not found: " + recipientId));
-            Post post = postRepository.findById(postId)
-                    .orElseThrow(() -> new NotificationException("Post not found: " + postId));
-
-        Notification notification = Notification.builder()
-                .id(UUID.randomUUID().toString())
-                .type("COMMENT")
-                .actor(actor)
-                .recipient(recipient)
-                .post(post)
-                .message("commented on your post.")
-                .isRead(false)
-                .createdAt(Instant.now())
-                .build();
-
-        Notification saved = notificationRepository.save(notification);
-
-        emitNotificationToUser(recipientId, saved);
-
-            log.info("Created comment notification from {} to {} for post {}", actorId, recipientId, postId);
-        } catch (NotificationException e) {
-            log.error("Failed to create comment notification from {} to {} for post {}: {}", actorId, recipientId, postId, e.getMessage(), e);
-        }
-    }
-
-    @Override
-    public void createMentionNotification(String actorId, String recipientId, String postId) {
-        try {
-            if (actorId.equals(recipientId)) return;
-
-            User actor = userRepository.findById(actorId)
-                    .orElseThrow(() -> new NotificationException("Actor user not found: " + actorId));
-            User recipient = userRepository.findById(recipientId)
-                    .orElseThrow(() -> new NotificationException("Recipient user not found: " + recipientId));
-            Post post = postRepository.findById(postId)
-                    .orElseThrow(() -> new NotificationException("Post not found: " + postId));
-
-            Notification notification = Notification.builder()
-                    .id(UUID.randomUUID().toString())
-                    .type("MENTION")
-                    .actor(actor)
-                    .recipient(recipient)
-                    .post(post)
-                    .message("mentioned you in a post.")
-                    .isRead(false)
-                    .createdAt(Instant.now())
-                    .build();
-
-            Notification saved = notificationRepository.save(notification);
-
-            emitNotificationToUser(recipientId, saved);
-
-            log.info("Created mention notification from {} to {} for post {}", actorId, recipientId, postId);
-        } catch (NotificationException e) {
-            log.error("Failed to create mention notification from {} to {} for post {}: {}", actorId, recipientId, postId, e.getMessage(), e);
-        }
     }
 
     @Override
@@ -198,23 +126,7 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
-    public void deleteFollowNotification(String actorId, String recipientId) {
-        notificationRepository.deleteByActorAndRecipientAndType(actorId, recipientId, "FOLLOW");
-    }
-
-    @Override
-    public void deleteLikeNotification(String actorId, String recipientId, String postId) {
-        notificationRepository.deleteByActorAndRecipientAndType(actorId, recipientId, "LIKE");
-    }
-
-    @Override
-    public void deleteMentionNotification(String actorId, String recipientId, String postId) {
-        notificationRepository.deleteByActorAndRecipientAndType(actorId, recipientId, "MENTION");
-    }
-
-    @Override
     public Flux<Notification> subscribeToNotifications(String userId) {
-        // Create a sink for this user if not exists
         Sinks.Many<Notification> sink = activeSubscribers.computeIfAbsent(userId,
                 k -> Sinks.many().multicast().onBackpressureBuffer());
 
@@ -228,7 +140,7 @@ public class NotificationServiceImpl implements NotificationService {
                                 notificationRepository.findNotificationAfterTimestamp(userId, fifteenSecondsAgo);
                         return Flux.fromIterable(newNotifications);
                     } catch (Exception e) {
-                        log.error("Error polling notifications for user {}", userId, e);
+                        log.error("Error polling notifications for user {}: {}", userId, e.getMessage());
                         return Flux.empty();
                     }
                 })
