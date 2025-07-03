@@ -90,7 +90,7 @@ input RegisterUserInput {
     firstName: String! @NotBlank(message: "First name must not be blank")
     lastName: String!
     email: String! @Email(message: "Invalid email address")
-    password: String! @Min(value: 8, message: "Password must be at least 8 characters long")
+    password: String! @Size(min: 8, message: "Password must be at least 8 characters long")
     dob: Date! @Past
 }
 
@@ -100,8 +100,8 @@ type RegisterUserResp {
 }
 
 input LoginInput {
-    emailOrUsername: String!
-    password: String!
+    emailOrUsername: String! @NotBlank(message: "Email or username must not be blank")
+    password: String! @Size(min: 8, message: "Password must be at least 8 characters long")
 }
 
 type LoginResp {
