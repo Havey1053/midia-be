@@ -8,6 +8,7 @@ import dev.huyhoangg.midia.business.user.UserCommonService;
 import dev.huyhoangg.midia.codegen.types.Notification;
 import dev.huyhoangg.midia.codegen.types.NotificationBatch;
 import dev.huyhoangg.midia.codegen.types.NotificationType;
+import dev.huyhoangg.midia.domain.model.notification.NotificationException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import reactor.core.publisher.Flux;
@@ -21,43 +22,39 @@ public class NotificationDataFetcher {
     @DgsQuery
     @PreAuthorize("isAuthenticated()")
     public NotificationBatch notifications() {
-        try {
-            String userUid = userCommonService.getCurrentUserUid();
-            if (userUid == null || userUid.trim().isEmpty()) {
-                throw new RuntimeException("User UID cannot be null or empty");
-            }
-
-            var notificationMap = notificationService.getNotificationBatch(userUid);
-
-            return NotificationBatch.newBuilder()
-                    .yesterday(convertToCodegenNotifications(notificationMap.get("yesterday")))
-                    .thisWeek(convertToCodegenNotifications(notificationMap.get("thisWeek")))
-                    .earlier(convertToCodegenNotifications(notificationMap.get("earlier")))
-                    .build();
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to fetch notifications: " + e.getMessage(), e);
+        String userUid = userCommonService.getCurrentUserUid();
+        if (userUid == null || userUid.trim().isEmpty()) {
+            throw new NotificationException.UserNotFoundException("Current user");
         }
+
+        var notificationMap = notificationService.getNotificationBatch(userUid);
+
+        return NotificationBatch.newBuilder()
+                .yesterday(convertToCodegenNotifications(notificationMap.get("yesterday")))
+                .thisWeek(convertToCodegenNotifications(notificationMap.get("thisWeek")))
+                .earlier(convertToCodegenNotifications(notificationMap.get("earlier")))
+                .build();
     }
 
     @DgsQuery
     @PreAuthorize("isAuthenticated()")
     public int unreadNotificationCount() {
-        try {
-            String userUid = userCommonService.getCurrentUserUid();
-            if (userUid == null || userUid.trim().isEmpty()) {
-                throw new RuntimeException("User UID cannot be null or empty");
-            }
-
-            return (int) notificationService.getUnreadNumber(userUid);
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to fetch unread notification count: " + e.getMessage(), e);
+        String userUid = userCommonService.getCurrentUserUid();
+        if (userUid == null || userUid.trim().isEmpty()) {
+            throw new NotificationException.UserNotFoundException("Current user");
         }
+
+        return (int) notificationService.getUnreadNumber(userUid);
     }
 
     @DgsSubscription
     @PreAuthorize("isAuthenticated()")
     public Flux<Notification> notificationUpdates() {
         String userUid = userCommonService.getCurrentUserUid();
+        if (userUid == null || userUid.trim().isEmpty()) {
+            throw new NotificationException.UserNotFoundException("Current user");
+        }
+        
         return notificationService.subscribeToNotifications(userUid)
                 .map(this::convertToCodegenNotification);
     }
@@ -74,7 +71,7 @@ public class NotificationDataFetcher {
     private Notification convertToCodegenNotification(
             dev.huyhoangg.midia.domain.model.notification.Notification domain) {
         if (domain == null) {
-            throw new RuntimeException("Domain notification cannot be null");
+            throw new NotificationException("Domain notification cannot be null");
         }
 
         try {
@@ -88,27 +85,20 @@ public class NotificationDataFetcher {
                     .post(domain.getPost() != null ? convertPost(domain.getPost()) : null)
                     .build();
         } catch (IllegalArgumentException e) {
-            throw new RuntimeException("Invalid notification type: " + domain.getType(), e);
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to convert notification: " + e.getMessage(), e);
+            throw new NotificationException.InvalidNotificationTypeException(domain.getType());
         }
     }
 
-    // Helper methods for conversion
     private dev.huyhoangg.midia.codegen.types.User convertUser(
             dev.huyhoangg.midia.domain.model.user.User user) {
         if (user == null) {
             return null;
         }
 
-        try {
-            return dev.huyhoangg.midia.codegen.types.User.newBuilder()
-                    .id(user.getId() != null ? user.getId() : "")
-                    .username(user.getUsername() != null ? user.getUsername() : "")
-                    .build();
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to convert user: " + e.getMessage(), e);
-        }
+        return dev.huyhoangg.midia.codegen.types.User.newBuilder()
+                .id(user.getId() != null ? user.getId() : "")
+                .username(user.getUsername() != null ? user.getUsername() : "")
+                .build();
     }
 
     private dev.huyhoangg.midia.codegen.types.Post convertPost(
@@ -117,13 +107,9 @@ public class NotificationDataFetcher {
             return null;
         }
 
-        try {
-            return dev.huyhoangg.midia.codegen.types.Post.newBuilder()
-                    .id(post.getId() != null ? post.getId() : "")
-                    .caption(post.getCaption() != null ? post.getCaption() : "")
-                    .build();
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to convert post: " + e.getMessage(), e);
-        }
+        return dev.huyhoangg.midia.codegen.types.Post.newBuilder()
+                .id(post.getId() != null ? post.getId() : "")
+                .caption(post.getCaption() != null ? post.getCaption() : "")
+                .build();
     }
 } 
