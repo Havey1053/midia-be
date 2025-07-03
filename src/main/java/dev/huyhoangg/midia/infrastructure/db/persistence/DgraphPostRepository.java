@@ -56,8 +56,30 @@ public class DgraphPostRepository implements PostRepository {
         return dgraphTemplate.executeReadOnlyQueryReturnOptional(txn -> {
             var vars = Collections.singletonMap("$id", id);
             var response = txn.queryWithVars(query, vars);
-            var result = mappingProcessor.fromDefaultQueryResponse(response.getJson().toStringUtf8(), Post.class);
-            return result.iterator().next();
+            String rawResponse = response.getJson().toStringUtf8();
+
+            try {
+                Map<String, Object> responseMap = objectMapper.readValue(rawResponse, new TypeReference<>() {});
+                List<Map<String, Object>> queryResults = (List<Map<String, Object>>) responseMap.get("q");
+                
+                if (queryResults == null || queryResults.isEmpty()) {
+                    return null;
+                }
+                
+                Map<String, Object> postData = queryResults.getFirst();
+                Post post = objectMapper.convertValue(postData, Post.class);
+
+                return post;
+                
+            } catch (Exception e) {
+                var result = mappingProcessor.fromDefaultQueryResponse(rawResponse, Post.class);
+                if (result.isEmpty()) {
+                    return null;
+                }
+                
+                Post foundPost = result.iterator().next();
+                return foundPost;
+            }
         });
     }
 
