@@ -50,7 +50,4 @@ public class Notification extends DgraphBaseModel {
 
     @DgraphPredicate("notification.created_at")
     private Instant createdAt;
-
-    @DgraphPredicate("notification.updated_at")
-    private Instant updatedAt;
 }
