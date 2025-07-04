@@ -11,10 +11,12 @@ import dev.huyhoangg.midia.domain.repository.user.SearchUserRepository;
 import dev.huyhoangg.midia.domain.repository.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -45,7 +47,8 @@ public class UserCommonServiceImpl implements UserCommonService {
         }
         var role = roleRepository.findByName("USER").orElseThrow(() -> new RuntimeException("Role User not available"));
         var userProfile = UserProfile.builder()
-                .fullName(input.getFirstName() + " " + input.getLastName())
+                .fullName(
+                        input.getFirstName().trim() + " " + input.getLastName().trim())
                 .birthDate(userDob)
                 .build();
         var user = User.builder()
@@ -60,35 +63,34 @@ public class UserCommonServiceImpl implements UserCommonService {
                 .updatedAt(Instant.now())
                 .build();
         userRepository.save(user);
-        userEventProducer.produceUserEmailVerifiedEvent(new UserEmailVerificationPayload(
-                user.getId(),
-                user.getEmail(),
-                userProfile.getFullName()
-        ));
-        return RegisterUserResp.newBuilder().id(user.getId()).message("User registered successfully").build();
+        userEventProducer.produceUserEmailVerifiedEvent(
+                new UserEmailVerificationPayload(user.getId(), user.getEmail(), userProfile.getFullName()));
+        return RegisterUserResp.newBuilder()
+                .id(user.getId())
+                .message("User registered successfully")
+                .build();
     }
 
     @Override
     public dev.huyhoangg.midia.codegen.types.UserProfile getUserProfile(String userId) {
-        var user = userRepository.findById(userId)
-                .orElseThrow(UserNotExistsException::new);
-        return dev.huyhoangg.midia.codegen.types.UserProfile
-                .newBuilder()
+        var user = userRepository.findById(userId).orElseThrow(UserNotExistsException::new);
+        return dev.huyhoangg.midia.codegen.types.UserProfile.newBuilder()
+                .fullName(user.getProfile().getFullName())
+                .birthDate(userMapper.localDateToString(user.getProfile().getBirthDate()))
+                .avatarUrl(user.getProfile().getAvatarUrl())
+                .phoneNumber(user.getProfile().getPhoneNumber())
                 .build();
     }
 
     @Override
     public dev.huyhoangg.midia.codegen.types.User getMyInfo() {
-        var context = SecurityContextHolder.getContext();
-        var username = context.getAuthentication().getName();
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        log.info("authentication: {}", authentication);
+        var jwt = (Jwt) authentication.getPrincipal();
+        var userId = jwt.getSubject();
 
-        var user = userRepository.findByUsername(username).orElseThrow(UserNotExistsException::new);
-        return dev.huyhoangg.midia.codegen.types.User.newBuilder()
-                .id(user.getId())
-                .username(user.getUsername())
-                .role(user.getRole().getName())
-                .email(user.getEmail())
-                .build();
+        var user = userRepository.findById(userId).orElseThrow(UserNotExistsException::new);
+        return userMapper.toGraphQLUserType(user);
     }
 
     @Override
@@ -98,7 +100,8 @@ public class UserCommonServiceImpl implements UserCommonService {
             return false;
         }
 
-        return userRepository.findById(id)
+        return userRepository
+                .findById(id)
                 .map(user -> {
                     user.setIsEmailVerified(true);
                     user.setUpdatedAt(Instant.now());

@@ -11,6 +11,7 @@ type Mutation {
 }
 
 type Query {
+    # User
     me: User
     userProfile(id: String!): UserProfile
     users: [User]
