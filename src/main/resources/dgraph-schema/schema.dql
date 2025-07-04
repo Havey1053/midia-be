@@ -110,5 +110,4 @@ type <Notification> {
 	notification.message
 	notification.is_read
 	notification.created_at
-	notification.updated_at
 }
