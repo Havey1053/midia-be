@@ -45,47 +45,6 @@ public class NotificationMutation {
         }
     }
 
-    @DgsMutation
-    public boolean createFollowNotification(@InputArgument String actorId, @InputArgument String recipientId) {
-        try {
-            validateActorId(actorId);
-            validateRecipientId(recipientId);
-            notificationService.createFollowNotification(actorId, recipientId);
-            return true;
-        } catch (NotificationException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new NotificationException.NotificationCreationException("follow notification", e);
-        }
-    }
-
-    @DgsMutation
-    public boolean createLikeNotification(@InputArgument String actorId, @InputArgument String recipientId, @InputArgument String postId) {
-        return createPostNotification(actorId, recipientId, postId, NotificationType.LIKE);
-    }
-
-    @DgsMutation
-    public boolean createCommentNotification(@InputArgument String actorId, @InputArgument String recipientId, @InputArgument String postId) {
-        return createPostNotification(actorId, recipientId, postId, NotificationType.COMMENT);
-    }
-
-    @DgsMutation
-    public boolean createMentionNotification(@InputArgument String actorId, @InputArgument String recipientId, @InputArgument String postId) {
-        return createPostNotification(actorId, recipientId, postId, NotificationType.MENTION);
-    }
-
-    private boolean createPostNotification(String actorId, String recipientId, String postId, NotificationType type) {
-        try {
-            validateNotificationInputs(actorId, recipientId, postId);
-            notificationService.createPostRelatedNotification(actorId, recipientId, postId, type);
-            return true;
-        } catch (NotificationException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new NotificationException.NotificationCreationException(type.name().toLowerCase() + " notification", e);
-        }
-    }
-
     private void validateNotificationId(String id) {
         validateNotNull(id, "Notification ID");
     }

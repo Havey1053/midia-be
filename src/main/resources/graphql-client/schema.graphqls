@@ -11,15 +11,12 @@ type Mutation {
     markNotificationAsRead(id: String!): Boolean!
     markAllNotificationsAsRead: Boolean!
 
-    createFollowNotification(actorId: String!, recipientId: String!): Boolean!
-    createLikeNotification(actorId: String!, recipientId: String!, postId: String!): Boolean!
-    createCommentNotification(actorId: String!, recipientId: String!, postId: String!): Boolean!
-    createMentionNotification(actorId: String!, recipientId: String!, postId: String!): Boolean!
     # Post
     createPost(input: CreatePostInput!): CreatePostResp
 }
 
 type Query {
+    # User
     me: User
     userProfile(id: String!): UserProfile
     users: [User]
