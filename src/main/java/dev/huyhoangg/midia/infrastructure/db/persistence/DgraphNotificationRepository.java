@@ -30,8 +30,12 @@ public class DgraphNotificationRepository implements NotificationRepository {
 
     @Override
     public Notification save(Notification notification) {
-        return dgraphTemplate.executeMutation(trans -> {
+        log.info("Saving notification - Pre-save ID: {}, Type: {}", notification.getId(), notification.getType());
+        
+        var result = dgraphTemplate.executeMutation(trans -> {
             var jsonReq = mappingProcessor.toDgraphNode(notification);
+            log.info("DGraph mutation JSON: {}", jsonReq);
+            
             var mutation = DgraphProto.Mutation.newBuilder()
                     .setSetJson(ByteString.copyFromUtf8(jsonReq))
                     .build();
@@ -39,6 +43,9 @@ public class DgraphNotificationRepository implements NotificationRepository {
             trans.commit();
             return notification;
         });
+        
+        log.info("Notification saved - Post-save ID: {}, Type: {}", result.getId(), result.getType());
+        return result;
     }
 
     @Override
@@ -51,7 +58,7 @@ public class DgraphNotificationRepository implements NotificationRepository {
             var query = QueryBuilder.builder()
                     .queryParams(new QueryParams("$id", QueryParamType.STRING))
                     .forType(Notification.class)
-                    .filterEquals("notification.id", "$id")
+                    .filterEquals("id", "$id")
                     .limit(1)
                     .build();
             return dgraphTemplate.executeReadOnlyQueryReturnOptional(trans -> {
@@ -78,7 +85,7 @@ public class DgraphNotificationRepository implements NotificationRepository {
                         q(func: type(Notification), first: %d, offset: %d, orderdesc: notification.created_at) @filter(uid_in(notification.recipient, $recipientId)) {
                             uid
                             dgraph.type
-                            notification.id
+                            id
                             notification.type
                             notification.message
                             notification.is_read
@@ -96,6 +103,8 @@ public class DgraphNotificationRepository implements NotificationRepository {
                                 uid
                                 dgraph.type
                                 id
+                                post.caption
+                                post.visibility
                             }
                         }
                     }
@@ -104,11 +113,23 @@ public class DgraphNotificationRepository implements NotificationRepository {
             return dgraphTemplate.executeReadOnlyQuery(trans -> {
                 var vars = Collections.singletonMap("$recipientId", recipientId);
                 var resp = trans.queryWithVars(dgraphQuery, vars);
+                
+                log.info("DGraph raw response for recipient {}: {}", recipientId, resp.getJson().toStringUtf8());
+                
                 var result = mappingProcessor.fromDefaultQueryResponse(resp.getJson().toStringUtf8(), Notification.class);
+                
+                result.forEach(notification -> {
+                    log.info("Mapped notification - ID: {}, UID: {}, Type: {}", 
+                        notification.getId(),
+                        notification.getUid(),
+                        notification.getType());
+                });
+                
                 return new ArrayList<>(result);
             });
         } catch (Exception e) {
             log.error("Error finding notifications for recipient {}: {}", recipientId, e.getMessage(), e);
+            log.error("Stack trace:", e);
             return new ArrayList<>();
         }
     }
@@ -126,7 +147,7 @@ public class DgraphNotificationRepository implements NotificationRepository {
                         q(func: type(Notification), orderdesc: notification.created_at) @filter(uid_in(notification.recipient, $recipientId) AND eq(notification.is_read, false)) {
                             uid
                             dgraph.type
-                            notification.id
+                            id
                             notification.type
                             notification.message
                             notification.is_read
@@ -204,7 +225,7 @@ public class DgraphNotificationRepository implements NotificationRepository {
             dgraphTemplate.executeMutation(trans -> {
                 String query = """
                         query find_notification($id: string) {
-                            notification_uid as var(func: eq(notification.id, $id))
+                            notification_uid as var(func: eq(id, $id))
                         }
                         """;
 
@@ -330,7 +351,7 @@ public class DgraphNotificationRepository implements NotificationRepository {
     public List<Notification> findNotificationAfterTimestamp(String recipientId, Instant afterTimestamp) {
         if (recipientId == null || recipientId.trim().isEmpty() || afterTimestamp == null) {
             log.warn("Cannot find notifications after timestamp: recipient ID or timestamp is null or empty");
-            return new ArrayList<>();
+            return Collections.emptyList();
         }
 
         try {
@@ -339,7 +360,7 @@ public class DgraphNotificationRepository implements NotificationRepository {
                         q(func: type(Notification), orderasc: notification.created_at) @filter(uid_in(notification.recipient, $recipientId) AND gt(notification.created_at, $timestamp)) {
                             uid
                             dgraph.type
-                            notification.id
+                            id
                             notification.type
                             notification.message
                             notification.is_read
@@ -373,7 +394,7 @@ public class DgraphNotificationRepository implements NotificationRepository {
             });
         } catch (Exception e) {
             log.error("Error finding notifications after timestamp for recipient {}: {}", recipientId, e.getMessage(), e);
-            return new ArrayList<>();
+            return Collections.emptyList();
         }
     }
 }

@@ -34,7 +34,6 @@
 <user_stats.total_followings>: int .
 <user_stats.total_posts>: int .
 
-<notification.id>: string @index(hash) @upsert .
 <notification.type>: string @index(exact) .
 <notification.recipient>: uid .
 <notification.actor>: uid .
@@ -122,7 +121,7 @@ type <UserStats> {
 	user_stats.total_posts
 }
 type <Notification> {
-	notification.id
+	id
 	notification.type
 	notification.recipient
 	notification.actor
