@@ -133,17 +133,22 @@ public class UserCommonServiceImpl implements UserCommonService {
     @Override
     public String getCurrentUserUid() {
         try {
-            String username = SecurityContextHolder.getContext().getAuthentication().getName();
-            if (username == null || username.trim().isEmpty()) {
-                throw new RuntimeException("Username cannot be null or empty");
+            var authentication = SecurityContextHolder.getContext().getAuthentication();
+            if (!(authentication.getPrincipal() instanceof Jwt jwt)) {
+                throw new RuntimeException("Invalid authentication type");
             }
 
-            var user = userRepository.findByUsername(username)
-                    .orElseThrow(() -> new RuntimeException("User not found for username: " + username));
+            String userId = jwt.getSubject();
+            if (userId == null || userId.trim().isEmpty()) {
+                throw new RuntimeException("User ID cannot be null or empty");
+            }
+
+            var user = userRepository.findById(userId)
+                    .orElseThrow(() -> new RuntimeException("User not found for ID: " + userId));
 
             String uid = user.getUid();
             if (uid == null || uid.trim().isEmpty()) {
-                throw new RuntimeException("User UID not found for username: " + username);
+                throw new RuntimeException("User UID not found for ID: " + userId);
             }
 
             return uid;
@@ -151,7 +156,6 @@ public class UserCommonServiceImpl implements UserCommonService {
             throw new RuntimeException("Failed to get current user UID: " + e.getMessage(), e);
         }
     }
-
 
     @Override
     public List<User> searchUserByKeyword(String kw) {
