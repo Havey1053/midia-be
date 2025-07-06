@@ -1,5 +1,6 @@
 package dev.huyhoangg.midia.business.notification;
 
+import dev.huyhoangg.midia.domain.event.NotificationPayload;
 import dev.huyhoangg.midia.domain.model.notification.Notification;
 import dev.huyhoangg.midia.domain.model.notification.NotificationException;
 import dev.huyhoangg.midia.domain.model.notification.NotificationType;
@@ -164,6 +165,52 @@ public class NotificationServiceImpl implements NotificationService {
                 });
     }
 
+    @Override
+    public void handlePostNotificationEvent(NotificationPayload payload) {
+        try {
+            User actor = userRepository.findById(payload.getActorId())
+                    .orElseThrow(() -> new NotificationException.UserNotFoundException(payload.getActorId()));
+
+            createPostRelatedNotification(
+                    payload.getActorId(),
+                    actor.getId(),
+                    payload.getPostId(),
+                    NotificationType.POST_CREATED
+            );
+        } catch (Exception e) {
+            log.error("Failed to handle post notifcation event for actor {}", payload.getActorId(), e);
+            throw e;
+        }
+    }
+
+    @Override
+    public void handleFollowNotificationEvent(NotificationPayload payload) {
+        try {
+            createFollowNotification(payload.getActorId(), payload.getRecipientId());
+        } catch (Exception e) {
+            log.error("Failed to handle follow notification event: actor {}, recipient {}",
+                    payload.getActorId(), payload.getRecipientId(), e);
+            throw e;
+        }
+    }
+
+    @Override
+    public void handlePostRelatedNotificationEvent(NotificationPayload payload) {
+        try {
+            NotificationType type = NotificationType.valueOf(payload.getType());
+            createPostRelatedNotification(
+                    payload.getActorId(),
+                    payload.getRecipientId(),
+                    payload.getPostId(),
+                    type
+            );
+        } catch (Exception e) {
+            log.error("Failed to handle post-related notification event: type {}, actor {}, recipient {}",
+                    payload.getType(), payload.getActorId(), payload.getRecipientId(), e);
+            throw e;
+        }
+    }
+
     private void emitNotificationToUser(String userId, Notification notification) {
         Sinks.Many<Notification> sink = activeSubscribers.get(userId);
         if (sink != null) {
@@ -176,8 +223,9 @@ public class NotificationServiceImpl implements NotificationService {
 
     private Map<String, List<Notification>> groupNotificationsByTime(List<Notification> notifications) {
         LocalDateTime now = LocalDateTime.now();
-        LocalDateTime yesterday = now.minusDays(1);
-        LocalDateTime oneWeekAgo = now.minusDays(7);
+        LocalDateTime startOfToday = now.toLocalDate().atStartOfDay();
+        LocalDateTime startOfYesterday = startOfToday.minusDays(1);
+        LocalDateTime startOfLastWeek = startOfToday.minusDays(7);
 
         Map<String, List<Notification>> grouped = new LinkedHashMap<>();
         grouped.put("yesterday", new ArrayList<>());
@@ -187,9 +235,9 @@ public class NotificationServiceImpl implements NotificationService {
         for (Notification notification : notifications) {
             LocalDateTime notificationTime = LocalDateTime.ofInstant(notification.getCreatedAt(), ZoneId.systemDefault());
 
-            if (notificationTime.isAfter(yesterday)) {
+            if (notificationTime.isAfter(startOfYesterday) && notificationTime.isBefore(startOfToday)) {
                 grouped.get("yesterday").add(notification);
-            } else if (notificationTime.isAfter(oneWeekAgo)) {
+            } else if (notificationTime.isAfter(startOfLastWeek)) {
                 grouped.get("thisWeek").add(notification);
             } else {
                 grouped.get("earlier").add(notification);
