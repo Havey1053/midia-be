@@ -8,6 +8,8 @@ type Mutation {
     logout(accessToken: String, refreshToken: String): String
     # Post
     createPost(input: CreatePostInput!): CreatePostResp
+    # User
+    editUserProfile(input: EditUserInput): Int
 }
 
 type Query {
@@ -127,4 +129,15 @@ type SearchUserResp {
     username: String!
     avatar: String
     fullName: String
+}
+
+input EditUserInput {
+    userId: ID!
+    avatarUrl: String
+    fullName: String
+    username: String
+    bio: String
+    email: String
+    phoneNumber: String
+    gender: String
 }

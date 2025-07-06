@@ -8,9 +8,11 @@ import dev.huyhoangg.midia.domain.model.user.UserProfile;
 import dev.huyhoangg.midia.domain.model.user.UserStats;
 import dev.huyhoangg.midia.domain.repository.user.RoleRepository;
 import dev.huyhoangg.midia.domain.repository.user.SearchUserRepository;
+import dev.huyhoangg.midia.domain.repository.user.UserProfileRepository;
 import dev.huyhoangg.midia.domain.repository.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationContext;
 
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -35,7 +37,7 @@ public class UserCommonServiceImpl implements UserCommonService {
     private final UserEventProducer userEventProducer;
     private final RedisTemplate<String, String> redisTemplate;
     private final UserMapper userMapper;
-    private final SearchUserRepository suRepo;
+    private final ApplicationContext context;
 
     @Override
     public RegisterUserResp registerUser(RegisterUserInput input) {
@@ -132,8 +134,27 @@ public class UserCommonServiceImpl implements UserCommonService {
 
     @Override
     public List<User> searchUserByKeyword(String kw) {
-        List<User> list = suRepo.findUserByUserNameContaining(kw);
+        SearchUserRepository repo = context.getBean(SearchUserRepository.class);
+        List<User> list = repo.findUserByUserNameContaining(kw);
         log.info("searchUserByKeyword: {}", list);
-        return list.isEmpty() ? suRepo.findUserByProfileFullNameContaining(kw) : list;
+        return list.isEmpty() ? repo.findUserByProfileFullNameContaining(kw) : list;
+    }
+
+    @Override
+    public void editUserProfile(String userId, dev.huyhoangg.midia.domain.model.user.UserProfile profile) {
+        log.info("editUserProfile: userId={}, profile={}", userId, profile);
+        UserProfileRepository repo = context.getBean(UserProfileRepository.class);
+        repo.updateProfile(profile, userId);
+    }
+
+    @Override
+    public void editUserInformation(String userId, String username, String email) {
+        log.info("edit user information: user={}", username);
+
+        var user = userRepository.findById(userId).orElseThrow(UserNotExistsException::new);
+        user.setUsername(username == null ? user.getUsername() : username.trim());
+        user.setEmail(email == null ? user.getEmail() : email.trim());
+
+        userRepository.save(user);
     }
 }
