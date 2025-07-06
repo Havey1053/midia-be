@@ -18,6 +18,12 @@ spring:
             scope:
               - email
               - profile
+          github:
+            client-id: ${GITHUB_OAUTH2_CLIENT_ID}
+            client-secret: ${GITHUB_OAUTH2_CLIENT_SECRET}
+            scope:
+              - user:email
+              - read:user
   devtools:
     restart:
       enabled: false
