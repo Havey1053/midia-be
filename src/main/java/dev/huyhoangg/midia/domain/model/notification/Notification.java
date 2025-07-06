@@ -23,7 +23,7 @@ import java.time.Instant;
 @DgraphNode
 @JsonIgnoreProperties(ignoreUnknown=true)
 public class Notification extends DgraphBaseModel {
-    @DgraphPredicate("notification.id")
+    @DgraphPredicate("id")
     private String id;
 
     @DgraphPredicate("notification.type")
