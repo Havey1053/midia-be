@@ -9,7 +9,7 @@ public interface ObjectStorageService {
     /**
      * Put an input stream to the object storage then return the object key.
      *
-     * @param objectKey unique key for the object
+     * @param objectKey   unique key for the object
      * @param inputStream InputStream to upload
      * @return Object key of the uploaded object
      */

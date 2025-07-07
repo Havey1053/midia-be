@@ -38,17 +38,17 @@ public class AttachmentController {
             summary = "Create Attachment",
             description = "Upload File To Server and Create Attachment",
             requestBody =
-                    @RequestBody(
-                            required = true,
-                            content =
-                                    @Content(
-                                            mediaType = MediaType.MULTIPART_FORM_DATA_VALUE,
-                                            schema = @Schema(type = "object", implementation = MultipartFile.class))))
+            @RequestBody(
+                    required = true,
+                    content =
+                    @Content(
+                            mediaType = MediaType.MULTIPART_FORM_DATA_VALUE,
+                            schema = @Schema(type = "object", implementation = MultipartFile.class))))
     @ApiResponses(
             value = {
-                @ApiResponse(responseCode = "200", description = "Success"),
-                @ApiResponse(responseCode = "400", description = "Bad Request"),
-                @ApiResponse(responseCode = "500", description = "Internal Server Error")
+                    @ApiResponse(responseCode = "200", description = "Success"),
+                    @ApiResponse(responseCode = "400", description = "Bad Request"),
+                    @ApiResponse(responseCode = "500", description = "Internal Server Error")
             })
     public CompletableFuture<ResponseEntity<Map<String, Object>>> createAttachment(
             @RequestPart("file") MultipartFile multipartFile) {
