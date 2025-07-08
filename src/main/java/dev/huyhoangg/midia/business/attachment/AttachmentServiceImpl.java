@@ -3,6 +3,7 @@ package dev.huyhoangg.midia.business.attachment;
 import dev.huyhoangg.midia.domain.model.attachment.Attachment;
 import dev.huyhoangg.midia.domain.repository.attachment.AttachmentRepository;
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -24,7 +25,7 @@ public class AttachmentServiceImpl implements AttachmentService {
             fileExtension = originalFilename.substring(originalFilename.lastIndexOf("."));
         }
         String originalLink = "/uploads/" + UUID.randomUUID().toString() + fileExtension;
-        
+
         // Tạo Attachment mới
         Attachment attachment = Attachment.builder()
                 .id(UUID.randomUUID().toString())
@@ -38,4 +39,4 @@ public class AttachmentServiceImpl implements AttachmentService {
 
         return attachmentRepository.save(attachment);
     }
-} 
+}

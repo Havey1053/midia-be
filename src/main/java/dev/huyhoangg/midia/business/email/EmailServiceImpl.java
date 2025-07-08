@@ -1,9 +1,11 @@
 package dev.huyhoangg.midia.business.email;
 
-import dev.huyhoangg.midia.domain.event.UserEmailVerificationPayload;
 import jakarta.mail.MessagingException;
+
+import dev.huyhoangg.midia.domain.event.UserEmailVerificationPayload;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -26,6 +28,7 @@ public class EmailServiceImpl implements EmailService {
 
     @Value("${email-verification.url}")
     private String emailVerificationUrl;
+
     @Value("${email-verification.valid-duration}")
     private long validDuration;
 

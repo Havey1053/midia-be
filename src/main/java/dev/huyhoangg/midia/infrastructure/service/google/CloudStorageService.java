@@ -1,27 +1,27 @@
-//package dev.huyhoangg.midia.infrastructure.service.google;
+// package dev.huyhoangg.midia.infrastructure.service.google;
 //
-//import com.google.cloud.storage.BlobId;
-//import com.google.cloud.storage.BlobInfo;
-//import com.google.cloud.storage.Storage;
-//import com.google.common.io.Files;
-//import dev.huyhoangg.midia.business.storage.ObjectStorageService;
-//import lombok.RequiredArgsConstructor;
-//import lombok.extern.slf4j.Slf4j;
-//import org.springframework.beans.factory.annotation.Value;
-//import org.springframework.scheduling.annotation.Async;
-//import org.springframework.stereotype.Service;
-//import org.springframework.web.multipart.MultipartFile;
+// import com.google.cloud.storage.BlobId;
+// import com.google.cloud.storage.BlobInfo;
+// import com.google.cloud.storage.Storage;
+// import com.google.common.io.Files;
+// import dev.huyhoangg.midia.business.storage.ObjectStorageService;
+// import lombok.RequiredArgsConstructor;
+// import lombok.extern.slf4j.Slf4j;
+// import org.springframework.beans.factory.annotation.Value;
+// import org.springframework.scheduling.annotation.Async;
+// import org.springframework.stereotype.Service;
+// import org.springframework.web.multipart.MultipartFile;
 //
-//import java.io.IOException;
-//import java.util.Map;
-//import java.util.UUID;
-//import java.util.concurrent.CompletableFuture;
-//import java.util.concurrent.TimeUnit;
+// import java.io.IOException;
+// import java.util.Map;
+// import java.util.UUID;
+// import java.util.concurrent.CompletableFuture;
+// import java.util.concurrent.TimeUnit;
 //
-//@Service
-//@RequiredArgsConstructor
-//@Slf4j
-//public class CloudStorageService implements ObjectStorageService {
+// @Service
+// @RequiredArgsConstructor
+// @Slf4j
+// public class CloudStorageService implements ObjectStorageService {
 //    private final Storage storage;
 //
 //    @Value("${gcs.bucket}")
@@ -81,4 +81,4 @@
 //                        Storage.SignUrlOption.withV4Signature())
 //                .toExternalForm();
 //    }
-//}
+// }

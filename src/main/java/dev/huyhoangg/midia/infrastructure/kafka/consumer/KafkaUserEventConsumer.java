@@ -1,11 +1,13 @@
 package dev.huyhoangg.midia.infrastructure.kafka.consumer;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+
 import dev.huyhoangg.midia.business.email.EmailService;
 import dev.huyhoangg.midia.business.user.UserEvent;
 import dev.huyhoangg.midia.domain.event.UserEmailVerificationPayload;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 

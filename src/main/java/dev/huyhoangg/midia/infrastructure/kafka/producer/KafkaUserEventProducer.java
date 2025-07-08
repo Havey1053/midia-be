@@ -2,10 +2,12 @@ package dev.huyhoangg.midia.infrastructure.kafka.producer;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
 import dev.huyhoangg.midia.business.user.UserEvent;
 import dev.huyhoangg.midia.business.user.UserEventProducer;
 import dev.huyhoangg.midia.domain.event.UserEmailVerificationPayload;
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 

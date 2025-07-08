@@ -6,6 +6,7 @@ import dev.huyhoangg.midia.domain.repository.user.PermissionRepository;
 import dev.huyhoangg.midia.domain.repository.user.RoleRepository;
 import dev.huyhoangg.midia.domain.repository.user.UserRepository;
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -17,7 +18,6 @@ import java.util.Set;
 @Configuration
 @RequiredArgsConstructor
 public class ApplicationInitEvent {
-    private boolean initialized = false;
     private final RoleRepository roleRepository;
     private final PermissionRepository permissionRepository;
     private final UserRepository userRepository;
@@ -35,8 +35,7 @@ public class ApplicationInitEvent {
             new Permission("COMMENT_WRITE"),
             new Permission("COMMENT_UPDATE"),
             new Permission("COMMENT_DELETE"),
-            new Permission("COMMENT_REACT")
-    );
+            new Permission("COMMENT_REACT"));
 
     static Set<Permission> ADMIN_PERMISSIONS = new HashSet<>();
 
@@ -49,25 +48,28 @@ public class ApplicationInitEvent {
     }
 
     @Bean
-    @ConditionalOnProperty(
-            name = {"dgraph.address", "dgraph.port"}
-    )
+    @ConditionalOnProperty(name = {"dgraph.address", "dgraph.port"})
     public ApplicationRunner init() {
         return args -> {
             if (!args.containsOption("--bootstrap")) {
                 return;
             }
-            if (initialized) {
-                return;
+            var userPermissions = BASIC_PERMISSIONS;
+            var adminPermissions = ADMIN_PERMISSIONS;
+            if (permissionRepository.findAll().isEmpty()) {
+                userPermissions = (Set<Permission>) permissionRepository.saveAll(userPermissions);
+                adminPermissions = (Set<Permission>) permissionRepository.saveAll(adminPermissions);
             }
-            Set<Permission> userPermissions = BASIC_PERMISSIONS;
-            userPermissions = (Set<Permission>) permissionRepository.saveAll(userPermissions);
 
-            var role = new Role();
-            role.setName("USER");
-            role.setPermissions(userPermissions);
-            roleRepository.save(role);
-            initialized = true;
+            var userRole = new Role();
+            userRole.setName("USER");
+            userRole.setPermissions(userPermissions);
+            roleRepository.save(userRole);
+
+            var adminRole = new Role();
+            adminRole.setName("ADMIN");
+            adminRole.setPermissions(adminPermissions);
+            roleRepository.save(adminRole);
         };
     }
 }

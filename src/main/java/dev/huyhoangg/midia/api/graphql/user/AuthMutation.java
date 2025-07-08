@@ -1,10 +1,13 @@
 package dev.huyhoangg.midia.api.graphql.user;
 
+import jakarta.servlet.http.Cookie;
+
 import com.netflix.graphql.dgs.DgsComponent;
 import com.netflix.graphql.dgs.DgsDataFetchingEnvironment;
 import com.netflix.graphql.dgs.DgsMutation;
 import com.netflix.graphql.dgs.InputArgument;
 import com.netflix.graphql.dgs.internal.DgsWebMvcRequestData;
+
 import dev.huyhoangg.midia.business.auth.AuthService;
 import dev.huyhoangg.midia.business.auth.UnauthenticatedException;
 import dev.huyhoangg.midia.codegen.types.IntrospectResp;
@@ -12,9 +15,9 @@ import dev.huyhoangg.midia.codegen.types.LoginInput;
 import dev.huyhoangg.midia.codegen.types.LoginResp;
 import dev.huyhoangg.midia.codegen.types.RefreshTokenResp;
 import dev.huyhoangg.midia.codegen.types.UpdatePasswordResp;
-import jakarta.servlet.http.Cookie;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpHeaders;
@@ -96,7 +99,8 @@ public class AuthMutation {
     }
 
     @DgsMutation
-    public UpdatePasswordResp updatePassword(@InputArgument("newPassword") String newPassword, DgsDataFetchingEnvironment dfe) {
+    public UpdatePasswordResp updatePassword(
+            @InputArgument("newPassword") String newPassword, DgsDataFetchingEnvironment dfe) {
         var requestData = (DgsWebMvcRequestData) dfe.getDgsContext().getRequestData();
         var webRequest = (ServletWebRequest) Objects.requireNonNull(requestData).getWebRequest();
         var request = Objects.requireNonNull(webRequest).getRequest();

@@ -10,6 +10,7 @@ import dev.huyhoangg.midia.domain.repository.attachment.AttachmentRepository;
 import dev.huyhoangg.midia.domain.repository.post.PostRepository;
 import dev.huyhoangg.midia.domain.repository.user.UserRepository;
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
@@ -26,6 +27,7 @@ public class PostServiceImpl implements PostService {
     private final PostRepository postRepository;
     private final UserRepository userRepository;
     private final AttachmentRepository attachmentRepository;
+
     @Override
     public List<dev.huyhoangg.midia.codegen.types.Post> getPostsByAuthorId(String authorId) {
         List<Post> posts = postRepository.findByAuthorId(authorId);
@@ -39,12 +41,16 @@ public class PostServiceImpl implements PostService {
     @Override
     public CreatePostResp createPost(CreatePostInput input) {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        User currentUser = userRepository.findByUsername(username)
+        User currentUser = userRepository
+                .findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("User not found: " + username));
         Post post = Post.builder()
                 .id(UUID.randomUUID().toString())
                 .caption(input.getCaption() != null ? input.getCaption() : "")
-                .visibility(input.getVisibility() != null ? PostVisibility.valueOf(input.getVisibility().toString()) : PostVisibility.PUBLIC)
+                .visibility(
+                        input.getVisibility() != null
+                                ? PostVisibility.valueOf(input.getVisibility().toString())
+                                : PostVisibility.PUBLIC)
                 .author(currentUser)
                 .createdAt(Instant.now())
                 .updatedAt(Instant.now())
@@ -52,7 +58,8 @@ public class PostServiceImpl implements PostService {
         if (input.getAttachmentIds() != null && !input.getAttachmentIds().isEmpty()) {
             Set<Attachment> attachments = new HashSet<>();
             for (String attachmentId : input.getAttachmentIds()) {
-                Attachment attachment = attachmentRepository.findById(attachmentId)
+                Attachment attachment = attachmentRepository
+                        .findById(attachmentId)
                         .orElseThrow(() -> new RuntimeException("Attachment not found: " + attachmentId));
                 attachments.add(attachment);
             }
@@ -63,11 +70,12 @@ public class PostServiceImpl implements PostService {
         dev.huyhoangg.midia.codegen.types.Post graphqlPost = dev.huyhoangg.midia.codegen.types.Post.newBuilder()
                 .id(post.getId())
                 .caption(post.getCaption())
-                .visibility(dev.huyhoangg.midia.codegen.types.PostVisibility.valueOf(post.getVisibility().toString()))
+                .visibility(dev.huyhoangg.midia.codegen.types.PostVisibility.valueOf(
+                        post.getVisibility().toString()))
                 .createdAt(post.getCreatedAt().toString())
                 .updatedAt(post.getUpdatedAt() != null ? post.getUpdatedAt().toString() : null)
                 .build();
-        
+
         return CreatePostResp.newBuilder()
                 .post(graphqlPost)
                 .message("Post created successfully")

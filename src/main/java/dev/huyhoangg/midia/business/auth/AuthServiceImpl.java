@@ -1,6 +1,9 @@
 package dev.huyhoangg.midia.business.auth;
 
+import jakarta.servlet.http.HttpServletResponse;
+
 import com.nimbusds.jose.JOSEException;
+
 import dev.huyhoangg.midia.business.user.UserNotExistsException;
 import dev.huyhoangg.midia.codegen.types.IntrospectResp;
 import dev.huyhoangg.midia.codegen.types.LoginInput;
@@ -9,9 +12,9 @@ import dev.huyhoangg.midia.codegen.types.RefreshTokenResp;
 import dev.huyhoangg.midia.codegen.types.UpdatePasswordResp;
 import dev.huyhoangg.midia.domain.repository.user.UserRepository;
 import dev.huyhoangg.midia.infrastructure.service.JwtService;
-import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
@@ -21,7 +24,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
-import java.time.Instant;
 
 @Service
 @RequiredArgsConstructor
@@ -34,19 +36,16 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public LoginResp login(LoginInput input) {
-        var user = userRepository.findByEmail(input.getEmailOrUsername())
-                .orElseGet(() -> userRepository.findByUsername(input.getEmailOrUsername())
-                        .orElseThrow(() -> new UsernameNotFoundException("Incorrect email or username")));
-        
-        log.info("Login attempt - User found: ID={}, Username={}, Email={}", 
-                user.getId(), user.getUsername(), user.getEmail());
+        var user = userRepository.findByEmail(input.getEmailOrUsername()).orElseGet(() -> userRepository
+                .findByUsername(input.getEmailOrUsername())
+                .orElseThrow(() -> new UsernameNotFoundException("Incorrect email or username")));
         
         if (!passwordEncoder.matches(input.getPassword(), user.getPassword())) {
-            log.warn("Password mismatch for user: {} (ID: {})", user.getUsername(), user.getId());
             throw new BadCredentialsException("Incorrect password");
         }
-
-        log.info("Login successful for user: {} (ID: {})", user.getUsername(), user.getId());
+        if (user.getIsLocked()) {
+            throw new LockedAccountException();
+        }
 
         return LoginResp.newBuilder()
                 .accessToken(jwtService.generateToken(user, false))
@@ -63,8 +62,7 @@ public class AuthServiceImpl implements AuthService {
             var token = jwtService.verifyToken(refreshToken);
             var userId = token.getJWTClaimsSet().getSubject();
 
-            var user = userRepository.findById(userId)
-                    .orElseThrow(UserNotExistsException::new);
+            var user = userRepository.findById(userId).orElseThrow(UserNotExistsException::new);
             return RefreshTokenResp.newBuilder()
                     .accessToken(jwtService.generateToken(user, false))
                     .accessTokenExpiresIn(jwtService.getValidDuration().toString())
@@ -125,24 +123,17 @@ public class AuthServiceImpl implements AuthService {
             var userId = token.getJWTClaimsSet().getSubject();
             var username = token.getJWTClaimsSet().getStringClaim("username");
 
-            log.info("Updating password - User ID from token: {}, Username from token: {}", userId, username);
-
             // Encode new password
             var encodedPassword = passwordEncoder.encode(newPassword);
             
             // Update password in Dgraph using repository
             userRepository.updatePassword(userId, encodedPassword);
 
-            log.info("Password updated successfully for user: {} (ID: {})", username, userId);
             return new UpdatePasswordResp(true, "Password updated successfully");
         } catch (ParseException | JOSEException e) {
-            log.error("Invalid token provided for password update", e);
             return new UpdatePasswordResp(false, "Invalid token provided for password update");
         } catch (Exception e) {
-            log.error("Error updating password", e);
             return new UpdatePasswordResp(false, "Failed to update password: " + e.getMessage());
         }
     }
-
-
 }

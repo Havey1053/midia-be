@@ -7,7 +7,10 @@ import java.util.Optional;
 
 public interface PostRepository {
     Post save(Post post);
+
     Optional<Post> findById(String id);
+
     List<Post> findByAuthorId(String authorId);
+
     void deleteById(String id);
-} 
+}

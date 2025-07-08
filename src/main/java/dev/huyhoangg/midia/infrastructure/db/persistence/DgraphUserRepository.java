@@ -1,23 +1,24 @@
 package dev.huyhoangg.midia.infrastructure.db.persistence;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.protobuf.ByteString;
+
 import dev.huyhoangg.midia.dgraph.processor.DgraphMappingProcessor;
 import dev.huyhoangg.midia.dgraph.query.QueryBuilder;
 import dev.huyhoangg.midia.dgraph.query.QueryParamType;
 import dev.huyhoangg.midia.dgraph.query.QueryParams;
+import dev.huyhoangg.midia.domain.model.user.SocialAccount;
 import dev.huyhoangg.midia.domain.model.user.User;
 import dev.huyhoangg.midia.domain.repository.user.UserRepository;
 import io.dgraph.DgraphProto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.stereotype.Repository;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @Repository
 @RequiredArgsConstructor
@@ -41,9 +42,8 @@ public class DgraphUserRepository implements UserRepository {
             var vars = Collections.singletonMap("$email", email);
             var response = txn.queryWithVars(query, vars);
             var jsonTree = objectMapper.readTree(response.getJson().toStringUtf8());
-            var result = objectMapper.readValue(jsonTree.get("q").toString(),
-                    new TypeReference<List<Map<String, Object>>>() {
-                    });
+            var result = objectMapper.readValue(
+                    jsonTree.get("q").toString(), new TypeReference<List<Map<String, Object>>>() {});
             return !result.isEmpty();
         });
     }
@@ -62,9 +62,8 @@ public class DgraphUserRepository implements UserRepository {
             var vars = Collections.singletonMap("$username", username);
             var response = txn.queryWithVars(query, vars);
             var jsonTree = objectMapper.readTree(response.getJson().toStringUtf8());
-            var result = objectMapper.readValue(jsonTree.get("q").toString(),
-                    new TypeReference<List<Map<String, Object>>>() {
-                    });
+            var result = objectMapper.readValue(
+                    jsonTree.get("q").toString(), new TypeReference<List<Map<String, Object>>>() {});
             return !result.isEmpty();
         });
     }
@@ -82,7 +81,8 @@ public class DgraphUserRepository implements UserRepository {
         return dgraphTemplate.executeReadOnlyQueryReturnOptional(txn -> {
             var vars = Collections.singletonMap("$id", id);
             var response = txn.queryWithVars(query, vars);
-            var result = mappingProcessor.fromDefaultQueryResponse(response.getJson().toStringUtf8(), User.class);
+            var result =
+                    mappingProcessor.fromDefaultQueryResponse(response.getJson().toStringUtf8(), User.class);
             return result.iterator().next();
         });
     }
@@ -100,8 +100,9 @@ public class DgraphUserRepository implements UserRepository {
         return dgraphTemplate.executeReadOnlyQueryReturnOptional(txn -> {
             var vars = Collections.singletonMap("$email", email);
             var response = txn.queryWithVars(query, vars);
-            log.info("{}", response.getJson().toStringUtf8());
-            var result = mappingProcessor.fromDefaultQueryResponse(response.getJson().toStringUtf8(), User.class);
+            log.info("find user by email: {}", response.getJson().toStringUtf8());
+            var result =
+                    mappingProcessor.fromDefaultQueryResponse(response.getJson().toStringUtf8(), User.class);
             return result.iterator().next();
         });
     }
@@ -119,59 +120,134 @@ public class DgraphUserRepository implements UserRepository {
         return dgraphTemplate.executeReadOnlyQueryReturnOptional(txn -> {
             var vars = Collections.singletonMap("$username", username);
             var response = txn.queryWithVars(query, vars);
-            var result = mappingProcessor.fromDefaultQueryResponse(response.getJson().toStringUtf8(), User.class);
+            log.info("find user by username: {}", response.getJson().toStringUtf8());
+            var result =
+                    mappingProcessor.fromDefaultQueryResponse(response.getJson().toStringUtf8(), User.class);
             return result.iterator().next();
         });
     }
 
     @Override
     public User save(User user) {
-        dgraphTemplate.executeMutation(txn -> {
+        var uid = dgraphTemplate.executeMutation(txn -> {
+            var isUpdate = user.getUid() != null && !user.getUid().isBlank();
+            if (!isUpdate) {
+                user.setUid("_:" + user.getId());
+            }
             var jsonReq = mappingProcessor.toDgraphNode(user);
             log.info("jsonReq: {}", jsonReq);
             var mutation = DgraphProto.Mutation.newBuilder()
                     .setSetJson(ByteString.copyFromUtf8(jsonReq))
                     .build();
-            txn.mutate(mutation);
-            
+            var response = txn.mutate(mutation);
+            txn.commit();
+
+            if (!isUpdate) {
+                return (String) response.getUidsMap().get(user.getId());
+            }
+
+            return user.getUid();
         });
-        return user;
+        return findUserByUid(uid).orElseThrow();
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public Collection<SocialAccount> findSocialAccountsByUserUid(String uid) {
+        var query = String.format(
+                """
+                {
+                    var(func: uid(%s)) @filter(type(User)) {
+                        sa as user.social_accounts
+                    }
+
+                    q(func: uid(sa)) @filter(type(SocialAccount)) {
+                        uid
+                        dgraph.type
+  	                    expand(_all_)
+                    }
+                }
+                """,
+                uid);
+        return dgraphTemplate.executeReadOnlyQuery(txn -> {
+            var response = txn.query(query);
+            var result =
+                    mappingProcessor.fromDefaultQueryResponse(response.getJson().toStringUtf8(), SocialAccount.class);
+            return (Collection<SocialAccount>) result;
+        });
+    }
+
+    @Override
+    public Optional<User> findUserByUid(String uid) {
+        var query = String.format(
+                """
+                    {
+                        q(func: uid(%s)) @filter(type(User)) {
+                            uid
+                            dgraph.type
+                            expand(User) {
+                                uid
+                                dgraph.type
+                                expand(UserProfile, UserStats, Role)
+                            }
+                        }
+                    }
+                """,
+                uid);
+        return dgraphTemplate.executeReadOnlyQueryReturnOptional(txn -> {
+            var response = txn.query(query);
+            var result =
+                    mappingProcessor.fromDefaultQueryResponse(response.getJson().toStringUtf8(), User.class);
+            return result.iterator().next();
+        });
     }
 
     @Override
     public void updatePassword(String userId, String newPassword) {
         try {
             dgraphTemplate.executeMutation(txn -> {
-                var checkQuery = String.format("""
+                // Lấy tất cả node User có id này
+                var checkQuery = String.format(
+                        """
                 {
-                    q(func: eq(id, "%s")) {
+                    q(func: eq(id, \"%s\")) @filter(type(User)) {
                         uid
                     }
                 }
-                """, userId);
+                """,
+                        userId);
+
                 var checkResponse = txn.query(checkQuery);
                 var jsonTree = objectMapper.readTree(checkResponse.getJson().toStringUtf8());
                 var userArray = jsonTree.get("q");
+
                 if (userArray == null || userArray.size() == 0) {
                     throw new RuntimeException("User not found with ID: " + userId);
                 }
-                var userData = userArray.get(0);
-                var uid = userData.get("uid").asText();
-                var updateJson = String.format("""
+
+                // Update password cho tất cả node có cùng id
+                for (JsonNode userData : userArray) {
+                    var uid = userData.get("uid").asText();
+                    var updateJson = String.format(
+                            """
                 {
-                    "uid": "%s",
-                    "user.password": "%s",
-                    "updated_at": "%s"
+                    \"uid\": \"%s\",
+                    \"user.password\": \"%s\",
+                    \"updated_at\": \"%s\"
                 }
-                """, uid, newPassword, java.time.Instant.now().toString());
-                var mutation = DgraphProto.Mutation.newBuilder()
-                        .setSetJson(ByteString.copyFromUtf8(updateJson))
-                        .build();
-                txn.mutate(mutation);
+                """,
+                            uid, newPassword, java.time.Instant.now().toString());
+
+                    var mutation = DgraphProto.Mutation.newBuilder()
+                            .setSetJson(ByteString.copyFromUtf8(updateJson))
+                            .build();
+
+                    txn.mutate(mutation);
+                }
+                txn.commit();
+                return null;
             });
-            log.info("DGraph mutation committed successfully for user: {}", userId);
         } catch (Exception e) {
-            log.error("Error updating password for user: {}", userId, e);
             throw new RuntimeException("Failed to update password for user: " + userId, e);
         }
     }
