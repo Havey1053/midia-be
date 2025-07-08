@@ -140,19 +140,26 @@ public class UserCommonServiceImpl implements UserCommonService {
     }
 
     @Override
-    public void editUserProfile(String userId, dev.huyhoangg.midia.domain.model.user.UserProfile profile) {
+    public dev.huyhoangg.midia.codegen.types.UserProfile editUserProfile(String userId, UserProfile profile) {
         log.info("editUserProfile: userId={}, profile={}", userId, profile);
-        upRepo.updateProfile(profile, userId);
+        UserProfile p = upRepo.updateProfile(profile, userId);
+        return dev.huyhoangg.midia.codegen.types.UserProfile.newBuilder()
+                .bio(p.getBio())
+                .avatarUrl(p.getAvatarUrl())
+                .birthDate(userMapper.localDateToString(p.getBirthDate()))
+                .fullName(p.getFullName())
+                .phoneNumber(p.getPhoneNumber())
+                .build();
     }
 
     @Override
-    public void editUserInformation(String userId, String username, String email) {
+    public User editUserInformation(String userId, String username, String email) {
         log.info("edit user information: user={}", username);
 
         var user = userRepository.findById(userId).orElseThrow(UserNotExistsException::new);
         user.setUsername(username == null ? user.getUsername() : username.trim());
         user.setEmail(email == null ? user.getEmail() : email.trim());
 
-        userRepository.save(user);
+        return userRepository.save(user);
     }
 }

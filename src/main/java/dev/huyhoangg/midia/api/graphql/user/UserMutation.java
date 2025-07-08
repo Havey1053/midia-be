@@ -8,6 +8,7 @@ import dev.huyhoangg.midia.codegen.types.EditUserInput;
 import dev.huyhoangg.midia.codegen.types.RegisterUserInput;
 import dev.huyhoangg.midia.codegen.types.RegisterUserResp;
 import dev.huyhoangg.midia.codegen.types.UpdateUserProfileResp;
+import dev.huyhoangg.midia.domain.model.user.User;
 import dev.huyhoangg.midia.domain.model.user.UserProfile;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,7 +27,7 @@ public class UserMutation {
 
     @DgsMutation
     public UpdateUserProfileResp editUserProfile(@InputArgument EditUserInput input) {
-        userCommonService.editUserProfile(input.getUserId(), UserProfile.builder()
+        dev.huyhoangg.midia.codegen.types.UserProfile p = userCommonService.editUserProfile(input.getUserId(), UserProfile.builder()
                 .bio(input.getBio())
                 .avatarUrl(input.getAvatarUrl())
                 .phoneNumber(input.getPhoneNumber())
@@ -34,10 +35,14 @@ public class UserMutation {
                 .gender(input.getGender())
                 .build());
 
-        userCommonService.editUserInformation(input.getUserId(), input.getUsername(), input.getEmail());
+        User u = userCommonService.editUserInformation(input.getUserId(), input.getUsername(), input.getEmail());
         return UpdateUserProfileResp.newBuilder()
-                .status(HttpStatus.OK.value())
-                .message("User successfully updated!")
+                .bio(p.getBio())
+                .avatarUrl(p.getAvatarUrl())
+                .birthDate(p.getBirthDate())
+                .fullName(p.getFullName())
+                .phoneNumber(p.getPhoneNumber())
+                .username(u.getUsername())
                 .build();
     }
 }

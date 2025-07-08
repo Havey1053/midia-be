@@ -143,6 +143,10 @@ input EditUserInput {
 }
 
 type UpdateUserProfileResp {
-    status: Int
-    message: String
+    avatarUrl: String
+    fullName: String
+    username: String
+    bio: String
+    phoneNumber: String
+    birthDate: String
 }
