@@ -131,6 +131,33 @@ public class UserCommonServiceImpl implements UserCommonService {
     }
 
     @Override
+    public String getCurrentUserUid() {
+        try {
+            var authentication = SecurityContextHolder.getContext().getAuthentication();
+            if (!(authentication.getPrincipal() instanceof Jwt jwt)) {
+                throw new RuntimeException("Invalid authentication type");
+            }
+
+            String userId = jwt.getSubject();
+            if (userId == null || userId.trim().isEmpty()) {
+                throw new RuntimeException("User ID cannot be null or empty");
+            }
+
+            var user = userRepository.findById(userId)
+                    .orElseThrow(() -> new RuntimeException("User not found for ID: " + userId));
+
+            String uid = user.getUid();
+            if (uid == null || uid.trim().isEmpty()) {
+                throw new RuntimeException("User UID not found for ID: " + userId);
+            }
+
+            return uid;
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to get current user UID: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
     public List<User> searchUserByKeyword(String kw) {
         List<User> list = suRepo.findUserByUserNameContaining(kw);
         log.info("searchUserByKeyword: {}", list);
