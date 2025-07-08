@@ -5,8 +5,7 @@ import com.netflix.graphql.dgs.DgsMutation;
 import com.netflix.graphql.dgs.InputArgument;
 import dev.huyhoangg.midia.business.notification.NotificationService;
 import dev.huyhoangg.midia.business.user.UserCommonService;
-import dev.huyhoangg.midia.domain.model.notification.NotificationException;
-import dev.huyhoangg.midia.domain.model.notification.NotificationType;
+import dev.huyhoangg.midia.business.notification.NotificationException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 

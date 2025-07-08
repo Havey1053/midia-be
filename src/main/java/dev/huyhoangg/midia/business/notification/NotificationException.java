@@ -1,4 +1,4 @@
-package dev.huyhoangg.midia.domain.model.notification;
+package dev.huyhoangg.midia.business.notification;
 
 public class NotificationException extends RuntimeException {
     
