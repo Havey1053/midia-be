@@ -11,6 +11,7 @@ import dev.huyhoangg.midia.codegen.types.IntrospectResp;
 import dev.huyhoangg.midia.codegen.types.LoginInput;
 import dev.huyhoangg.midia.codegen.types.LoginResp;
 import dev.huyhoangg.midia.codegen.types.RefreshTokenResp;
+import dev.huyhoangg.midia.codegen.types.UpdatePasswordResp;
 import jakarta.servlet.http.Cookie;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -92,5 +93,14 @@ public class AuthMutation {
                 .map(Cookie::getValue)
                 .orElseThrow(UnauthenticatedException::new);
         return authService.logout(accessToken, refreshCookie, webRequest.getResponse());
+    }
+
+    @DgsMutation
+    public UpdatePasswordResp updatePassword(@InputArgument("newPassword") String newPassword, DgsDataFetchingEnvironment dfe) {
+        var requestData = (DgsWebMvcRequestData) dfe.getDgsContext().getRequestData();
+        var webRequest = (ServletWebRequest) Objects.requireNonNull(requestData).getWebRequest();
+        var request = Objects.requireNonNull(webRequest).getRequest();
+        var accessToken = request.getHeader(HttpHeaders.AUTHORIZATION).substring(7);
+        return authService.updatePassword(accessToken, newPassword);
     }
 }

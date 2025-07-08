@@ -123,4 +123,6 @@ public class UserCommonServiceImpl implements UserCommonService {
         var user = userRepository.findByEmail(email).orElseThrow(UserNotExistsException::new);
         return userMapper.toGraphQLUserType(user);
     }
+
+
 }

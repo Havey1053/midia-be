@@ -29,18 +29,22 @@ spring:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.ByteArrayDeserializer
   mail:
-    host: ${SMTP_HOST:smtp.gmail.com}
-    port: ${SMTP_PORT:587}
-    username: ${SMTP_USERNAME}
-    password: ${SMTP_PASSWORD}
+    host: ${SMTP_HOST:smtp.supabase.com}
+    port: ${SMTP_PORT:465}
+    username: ${SMTP_USERNAME:son_do}
+    password: ${SMTP_PASSWORD:sondo123456}
     properties:
       mail:
         smtp:
           auth: true
           connectiontimeout: 5000
           timeout: 5000
-          starttls:
+          ssl:
             enable: true
+            trust: "*"
+          socketFactory:
+            port: ${SMTP_PORT:465}
+            class: javax.net.ssl.SSLSocketFactory
   threads:
     virtual:
       enabled: true
@@ -74,7 +78,7 @@ dgs:
 
 jwt:
   signer-key: "3ac67e1f13d6744c9e5158c0508a91da54696589d871c20750f16a24838c49322096f9e541173311b2f11c94bc11734d157b7174bb78b0e2a57d3a2dd4f40ef0"
-  valid-duration: 60 # in seconds
+  valid-duration: 3600 # in seconds
   refresh-duration: 3600 # in seconds
 
 server:
@@ -86,7 +90,9 @@ dgraph:
 
 email-verification:
   url: http://localhost:5173/email-verify
-  valid-duration: 900 # in seconds
+  valid-duration: 60 # in seconds
+
+
 
 gcs:
   bucket: ${GCS_BUCKET_NAME}

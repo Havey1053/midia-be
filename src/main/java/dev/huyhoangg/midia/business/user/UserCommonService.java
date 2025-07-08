@@ -20,4 +20,6 @@ public interface UserCommonService {
     User getUserByUsername(String username);
 
     User getUserByEmail(String email);
+
+
 }
