@@ -2,7 +2,6 @@ package dev.huyhoangg.midia.business.notification;
 
 import dev.huyhoangg.midia.domain.event.NotificationPayload;
 import dev.huyhoangg.midia.domain.model.notification.Notification;
-import dev.huyhoangg.midia.domain.model.notification.NotificationException;
 import dev.huyhoangg.midia.domain.model.notification.NotificationType;
 import dev.huyhoangg.midia.domain.model.post.Post;
 import dev.huyhoangg.midia.domain.model.user.User;
