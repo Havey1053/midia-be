@@ -9,7 +9,7 @@ type Mutation {
     # Post
     createPost(input: CreatePostInput!): CreatePostResp
     # User
-    editUserProfile(input: EditUserInput): Int
+    editUserProfile(input: EditUserInput): UpdateUserProfileResp
 }
 
 type Query {
@@ -140,4 +140,9 @@ input EditUserInput {
     email: String
     phoneNumber: String
     gender: String
+}
+
+type UpdateUserProfileResp {
+    status: Int
+    message: String
 }

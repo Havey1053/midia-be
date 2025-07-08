@@ -12,7 +12,6 @@ import dev.huyhoangg.midia.domain.repository.user.UserProfileRepository;
 import dev.huyhoangg.midia.domain.repository.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.ApplicationContext;
 
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -37,7 +36,8 @@ public class UserCommonServiceImpl implements UserCommonService {
     private final UserEventProducer userEventProducer;
     private final RedisTemplate<String, String> redisTemplate;
     private final UserMapper userMapper;
-    private final ApplicationContext context;
+    private final UserProfileRepository upRepo;
+    private final SearchUserRepository suRepo;
 
     @Override
     public RegisterUserResp registerUser(RegisterUserInput input) {
@@ -134,17 +134,15 @@ public class UserCommonServiceImpl implements UserCommonService {
 
     @Override
     public List<User> searchUserByKeyword(String kw) {
-        SearchUserRepository repo = context.getBean(SearchUserRepository.class);
-        List<User> list = repo.findUserByUserNameContaining(kw);
+        List<User> list = suRepo.findUserByUserNameContaining(kw);
         log.info("searchUserByKeyword: {}", list);
-        return list.isEmpty() ? repo.findUserByProfileFullNameContaining(kw) : list;
+        return list.isEmpty() ? suRepo.findUserByProfileFullNameContaining(kw) : list;
     }
 
     @Override
     public void editUserProfile(String userId, dev.huyhoangg.midia.domain.model.user.UserProfile profile) {
         log.info("editUserProfile: userId={}, profile={}", userId, profile);
-        UserProfileRepository repo = context.getBean(UserProfileRepository.class);
-        repo.updateProfile(profile, userId);
+        upRepo.updateProfile(profile, userId);
     }
 
     @Override

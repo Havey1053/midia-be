@@ -7,9 +7,11 @@ import dev.huyhoangg.midia.business.user.UserCommonService;
 import dev.huyhoangg.midia.codegen.types.EditUserInput;
 import dev.huyhoangg.midia.codegen.types.RegisterUserInput;
 import dev.huyhoangg.midia.codegen.types.RegisterUserResp;
+import dev.huyhoangg.midia.codegen.types.UpdateUserProfileResp;
 import dev.huyhoangg.midia.domain.model.user.UserProfile;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 
 @Slf4j
 @DgsComponent
@@ -23,7 +25,7 @@ public class UserMutation {
     }
 
     @DgsMutation
-    public int editUserProfile(@InputArgument EditUserInput input) {
+    public UpdateUserProfileResp editUserProfile(@InputArgument EditUserInput input) {
         userCommonService.editUserProfile(input.getUserId(), UserProfile.builder()
                 .bio(input.getBio())
                 .avatarUrl(input.getAvatarUrl())
@@ -33,6 +35,9 @@ public class UserMutation {
                 .build());
 
         userCommonService.editUserInformation(input.getUserId(), input.getUsername(), input.getEmail());
-        return 200;
+        return UpdateUserProfileResp.newBuilder()
+                .status(HttpStatus.OK.value())
+                .message("User successfully updated!")
+                .build();
     }
 }
