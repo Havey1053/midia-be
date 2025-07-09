@@ -10,7 +10,6 @@ import dev.huyhoangg.midia.domain.repository.attachment.AttachmentRepository;
 import dev.huyhoangg.midia.domain.repository.post.PostRepository;
 import dev.huyhoangg.midia.domain.repository.user.UserRepository;
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
@@ -40,10 +39,9 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public CreatePostResp createPost(CreatePostInput input) {
-        String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        User currentUser = userRepository
-                .findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("User not found: " + username));
+        String userId = SecurityContextHolder.getContext().getAuthentication().getName();
+        User currentUser = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found: " + userId));
         Post post = Post.builder()
                 .id(UUID.randomUUID().toString())
                 .caption(input.getCaption() != null ? input.getCaption() : "")
