@@ -8,6 +8,7 @@ import dev.huyhoangg.midia.domain.model.user.UserProfile;
 import dev.huyhoangg.midia.domain.model.user.UserStats;
 import dev.huyhoangg.midia.domain.repository.user.RoleRepository;
 import dev.huyhoangg.midia.domain.repository.user.SearchUserRepository;
+import dev.huyhoangg.midia.domain.repository.user.UserProfileRepository;
 import dev.huyhoangg.midia.domain.repository.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -35,6 +36,7 @@ public class UserCommonServiceImpl implements UserCommonService {
     private final UserEventProducer userEventProducer;
     private final RedisTemplate<String, String> redisTemplate;
     private final UserMapper userMapper;
+    private final UserProfileRepository upRepo;
     private final SearchUserRepository suRepo;
 
     @Override
@@ -162,5 +164,29 @@ public class UserCommonServiceImpl implements UserCommonService {
         List<User> list = suRepo.findUserByUserNameContaining(kw);
         log.info("searchUserByKeyword: {}", list);
         return list.isEmpty() ? suRepo.findUserByProfileFullNameContaining(kw) : list;
+    }
+
+    @Override
+    public dev.huyhoangg.midia.codegen.types.UserProfile editUserProfile(String userId, UserProfile profile) {
+        log.info("editUserProfile: userId={}, profile={}", userId, profile);
+        UserProfile p = upRepo.updateProfile(profile, userId);
+        return dev.huyhoangg.midia.codegen.types.UserProfile.newBuilder()
+                .bio(p.getBio())
+                .avatarUrl(p.getAvatarUrl())
+                .birthDate(userMapper.localDateToString(p.getBirthDate()))
+                .fullName(p.getFullName())
+                .phoneNumber(p.getPhoneNumber())
+                .build();
+    }
+
+    @Override
+    public User editUserInformation(String userId, String username, String email) {
+        log.info("edit user information: user={}", username);
+
+        var user = userRepository.findById(userId).orElseThrow(UserNotExistsException::new);
+        user.setUsername(username == null ? user.getUsername() : username.trim());
+        user.setEmail(email == null ? user.getEmail() : email.trim());
+
+        return userRepository.save(user);
     }
 }
