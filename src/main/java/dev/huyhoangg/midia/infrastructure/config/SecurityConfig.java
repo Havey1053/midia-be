@@ -54,7 +54,8 @@ public class SecurityConfig {
         "/v3/api-docs/**",
         "/swagger-ui/**",
         "/favicon.ico",
-        "/api/v1/verify-email/**",
+        "/api/send-reset-email",
+        "/api/check-email-exists"
     };
 
     private final CorsProperties corsProperties;
@@ -63,7 +64,7 @@ public class SecurityConfig {
     private final HttpCookieOAuth2AuthorizationRequestRepository oAuth2AuthorizationRequestRepository;
     private final CustomOAuth2UserService customOAuth2UserService;
     private final ObjectMapper objectMapper;
-    private final CustomJwtDecoder customJwtDecoder;
+    private final CustomJwtDecoder customJwtDecoder;    
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {

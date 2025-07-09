@@ -6,11 +6,11 @@ type Mutation {
     login(input: LoginInput!): LoginResp
     refreshToken(refreshToken: String): RefreshTokenResp
     logout(accessToken: String, refreshToken: String): String
+    updatePassword(input: UpdatePasswordInput!): UpdatePasswordResp
 
     # Notification mutations
     markNotificationAsRead(id: String!): Boolean!
     markAllNotificationsAsRead: Boolean!
-
     # Post
     createPost(input: CreatePostInput!): CreatePostResp
 }
@@ -153,8 +153,20 @@ input CreatePostInput {
     attachmentIds: [ID!]!
 }
 
+input UpdatePasswordInput {
+    userId: String!
+    resetToken: String!
+    newPassword: String! @Size(min: 8, message: "Password must be at least 8 characters long")
+}
+
+
 type CreatePostResp {
     post: Post!
+    message: String
+}
+
+type UpdatePasswordResp {
+    success: Boolean!
     message: String
 }
 

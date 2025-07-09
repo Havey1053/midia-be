@@ -2,6 +2,7 @@ package dev.huyhoangg.midia.business.user;
 
 import dev.huyhoangg.midia.codegen.types.RegisterUserInput;
 import dev.huyhoangg.midia.codegen.types.RegisterUserResp;
+import dev.huyhoangg.midia.codegen.types.UpdatePasswordResp;
 import dev.huyhoangg.midia.domain.event.UserEmailVerificationPayload;
 import dev.huyhoangg.midia.domain.model.user.User;
 import dev.huyhoangg.midia.domain.model.user.UserProfile;
@@ -162,5 +163,34 @@ public class UserCommonServiceImpl implements UserCommonService {
         List<User> list = suRepo.findUserByUserNameContaining(kw);
         log.info("searchUserByKeyword: {}", list);
         return list.isEmpty() ? suRepo.findUserByProfileFullNameContaining(kw) : list;
+    }
+
+    @Override
+    public UpdatePasswordResp updatePassword(dev.huyhoangg.midia.codegen.types.UpdatePasswordInput input) {
+        String userId = input.getUserId();
+        String newPassword = input.getNewPassword();
+        try {
+            // Validate password strength
+            if (newPassword == null || newPassword.length() < 6) {
+                return new UpdatePasswordResp(false, "Password must be at least 6 characters long");
+            }
+
+            // Check if user exists
+            var user = userRepository.findById(userId).orElse(null);
+            if (user == null) {
+                return new UpdatePasswordResp(false, "User not found");
+            }
+
+            // Encode new password
+            var encodedPassword = passwordEncoder.encode(newPassword);
+            
+            // Update password in database
+            userRepository.updatePassword(userId, encodedPassword);
+
+            return new UpdatePasswordResp(true, "Password updated successfully");
+        } catch (Exception e) {
+            log.error("Failed to update password for user {}: {}", userId, e.getMessage());
+            return new UpdatePasswordResp(false, "Failed to update password: " + e.getMessage());
+        }
     }
 }

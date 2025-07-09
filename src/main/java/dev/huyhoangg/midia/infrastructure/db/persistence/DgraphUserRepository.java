@@ -1,6 +1,7 @@
 package dev.huyhoangg.midia.infrastructure.db.persistence;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.protobuf.ByteString;
 
@@ -199,5 +200,55 @@ public class DgraphUserRepository implements UserRepository {
                     mappingProcessor.fromDefaultQueryResponse(response.getJson().toStringUtf8(), User.class);
             return result.iterator().next();
         });
+    }
+
+    @Override
+    public void updatePassword(String userId, String newPassword) {
+        try {
+            dgraphTemplate.executeMutation(txn -> {
+                // Lấy tất cả node User có id này
+                var checkQuery = String.format(
+                        """
+                {
+                    q(func: eq(id, \"%s\")) @filter(type(User)) {
+                        uid
+                    }
+                }
+                """,
+                        userId);
+
+                var checkResponse = txn.query(checkQuery);
+                var jsonTree = objectMapper.readTree(checkResponse.getJson().toStringUtf8());
+                var userArray = jsonTree.get("q");
+
+                if (userArray == null || userArray.size() == 0) {
+                    throw new RuntimeException("User not found with ID: " + userId);
+                }
+
+                // Update password cho tất cả node có cùng id
+                for (JsonNode userData : userArray) {
+                    var uid = userData.get("uid").asText();
+                    var updateJson = String.format(
+                            """
+                {
+                    \"uid\": \"%s\",
+                    \"user.password\": \"%s\",
+                    \"updated_at\": \"%s\"
+                }
+                """,
+                            uid, newPassword, java.time.Instant.now().toString());
+
+                    var mutation = DgraphProto.Mutation.newBuilder()
+                            .setSetJson(ByteString.copyFromUtf8(updateJson))
+                            .build();
+
+                    txn.mutate(mutation);
+                }
+                txn.commit();
+                return null;
+            });
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to update password for user: " + userId, e);
+        }
     }
 }

@@ -2,6 +2,7 @@ package dev.huyhoangg.midia.business.user;
 
 import dev.huyhoangg.midia.codegen.types.RegisterUserInput;
 import dev.huyhoangg.midia.codegen.types.RegisterUserResp;
+import dev.huyhoangg.midia.codegen.types.UpdatePasswordResp;
 import dev.huyhoangg.midia.codegen.types.User;
 import dev.huyhoangg.midia.codegen.types.UserProfile;
 
@@ -26,4 +27,6 @@ public interface UserCommonService {
     User getUserByEmail(String email);
 
     List<dev.huyhoangg.midia.domain.model.user.User> searchUserByKeyword(String kw);
+
+    UpdatePasswordResp updatePassword(dev.huyhoangg.midia.codegen.types.UpdatePasswordInput input);
 }

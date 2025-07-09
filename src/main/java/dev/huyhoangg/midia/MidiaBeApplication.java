@@ -11,5 +11,4 @@ public class MidiaBeApplication {
     public static void main(String[] args) {
         SpringApplication.run(MidiaBeApplication.class, args);
     }
-
 }

@@ -1,8 +1,8 @@
 package dev.huyhoangg.midia.infrastructure.db.persistence;
 
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.protobuf.ByteString;
+
 import dev.huyhoangg.midia.dgraph.processor.DgraphMappingProcessor;
 import dev.huyhoangg.midia.dgraph.query.QueryBuilder;
 import dev.huyhoangg.midia.dgraph.query.QueryParamType;
@@ -12,12 +12,11 @@ import dev.huyhoangg.midia.domain.repository.attachment.AttachmentRepository;
 import io.dgraph.DgraphProto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
 import java.util.Collections;
-import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 @Repository
@@ -56,7 +55,8 @@ public class DgraphAttachmentRepository implements AttachmentRepository {
         return dgraphTemplate.executeReadOnlyQueryReturnOptional(txn -> {
             var vars = Collections.singletonMap("$id", id);
             var response = txn.queryWithVars(query, vars);
-            var result = mappingProcessor.fromDefaultQueryResponse(response.getJson().toStringUtf8(), Attachment.class);
+            var result =
+                    mappingProcessor.fromDefaultQueryResponse(response.getJson().toStringUtf8(), Attachment.class);
             return result.iterator().next();
         });
     }
@@ -67,4 +67,4 @@ public class DgraphAttachmentRepository implements AttachmentRepository {
         attachment.setDeletedAt(Instant.now());
         save(attachment);
     }
-} 
+}

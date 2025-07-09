@@ -1,5 +1,9 @@
-spring:
-  cloud:
-    gcp:
-      credentials:
-        location: classpath:/gc-sa-462516-r4-5eaf3a0b86f0.json
+#spring:
+#  cloud:
+#    gcp:
+#      credentials:
+#        location: file:/D:/midia/gc-sa-462516-r4-5eaf3a0b86f0.json
+#
+#gcs:
+#  bucket: midia-bucket
+# Local configuration for SMTP

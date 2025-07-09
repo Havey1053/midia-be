@@ -1,6 +1,7 @@
 package dev.huyhoangg.midia.domain.model.user;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import dev.huyhoangg.midia.dgraph.annotation.DgraphNode;
 import dev.huyhoangg.midia.dgraph.annotation.DgraphPredicate;
 import dev.huyhoangg.midia.domain.model.DgraphBaseModel;

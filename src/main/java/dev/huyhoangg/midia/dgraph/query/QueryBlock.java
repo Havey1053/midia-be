@@ -1,4 +1,3 @@
 package dev.huyhoangg.midia.dgraph.query;
 
-public class QueryBlock {
-}
+public class QueryBlock {}

@@ -95,6 +95,10 @@ email-verification:
   url: ${web-frontend-url}/email-verify
   valid-duration: 900 # in seconds
 
+reset-password:
+  url: http://localhost:5173/update-password
+  valid-duration: 900 
+
 gcs:
   bucket: ${GCS_BUCKET_NAME:default}
 

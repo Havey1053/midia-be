@@ -1,6 +1,7 @@
 package dev.huyhoangg.midia.infrastructure.db.persistence;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+
 import dev.huyhoangg.midia.infrastructure.db.DgraphExecuteException;
 import io.dgraph.DgraphClient;
 import io.dgraph.DgraphProto;
@@ -8,9 +9,9 @@ import io.dgraph.Transaction;
 import io.dgraph.TxnException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.stereotype.Component;
 
-import java.util.List;
 import java.util.Optional;
 
 @Component
