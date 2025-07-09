@@ -57,4 +57,16 @@ public class EmailServiceImpl implements EmailService {
         helper.setText(htmlContent, true);
         mailSender.send(mimeMessage);
     }
+    @Override
+    public void sendResetPasswordEmail(String email, String resetUrl) {
+        var context = new Context();
+        context.setLocale(Locale.getDefault());
+        context.setVariable("resetUrl", resetUrl);
+        var htmlContent = templateEngine.process("reset-password", context);
+        try {
+            sendEmailWithHtml(email, "Reset your password", htmlContent);
+        } catch (MessagingException e) {
+            log.error("Failed to send reset password email", e);
+        }
+    }
 }

@@ -6,7 +6,6 @@ import dev.huyhoangg.midia.codegen.types.IntrospectResp;
 import dev.huyhoangg.midia.codegen.types.LoginInput;
 import dev.huyhoangg.midia.codegen.types.LoginResp;
 import dev.huyhoangg.midia.codegen.types.RefreshTokenResp;
-import dev.huyhoangg.midia.codegen.types.UpdatePasswordResp;
 
 public interface AuthService {
 
@@ -17,6 +16,4 @@ public interface AuthService {
     String logout(String accessToken, String refreshToken, HttpServletResponse response);
 
     IntrospectResp introspect(String token, String authHeader);
-
-    UpdatePasswordResp updatePassword(String accessToken, String newPassword);
 }

@@ -6,7 +6,7 @@ type Mutation {
     login(input: LoginInput!): LoginResp
     refreshToken(refreshToken: String): RefreshTokenResp
     logout(accessToken: String, refreshToken: String): String
-    updatePassword(newPassword: String!): UpdatePasswordResp
+    updatePassword(input: UpdatePasswordInput!): UpdatePasswordResp
     # Post
     createPost(input: CreatePostInput!): CreatePostResp
 }
@@ -116,6 +116,13 @@ input CreatePostInput {
     visibility: PostVisibility = PUBLIC
     attachmentIds: [ID!]!
 }
+
+input UpdatePasswordInput {
+    userId: String!
+    resetToken: String!
+    newPassword: String! @Size(min: 8, message: "Password must be at least 8 characters long")
+}
+
 
 type CreatePostResp {
     post: Post!

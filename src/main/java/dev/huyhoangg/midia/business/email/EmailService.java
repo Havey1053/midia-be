@@ -5,4 +5,6 @@ import dev.huyhoangg.midia.domain.event.UserEmailVerificationPayload;
 public interface EmailService {
 
     void sendVerificationEmail(UserEmailVerificationPayload payload);
+
+    void sendResetPasswordEmail(String email, String resetUrl);
 }

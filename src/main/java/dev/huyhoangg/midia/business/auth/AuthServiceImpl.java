@@ -9,7 +9,6 @@ import dev.huyhoangg.midia.codegen.types.IntrospectResp;
 import dev.huyhoangg.midia.codegen.types.LoginInput;
 import dev.huyhoangg.midia.codegen.types.LoginResp;
 import dev.huyhoangg.midia.codegen.types.RefreshTokenResp;
-import dev.huyhoangg.midia.codegen.types.UpdatePasswordResp;
 import dev.huyhoangg.midia.domain.repository.user.UserRepository;
 import dev.huyhoangg.midia.infrastructure.service.JwtService;
 import lombok.RequiredArgsConstructor;
@@ -108,32 +107,5 @@ public class AuthServiceImpl implements AuthService {
             isValid = false;
         }
         return IntrospectResp.newBuilder().isValid(isValid).build();
-    }
-
-    @Override
-    public UpdatePasswordResp updatePassword(String accessToken, String newPassword) {
-        try {
-            // Validate password strength
-            if (newPassword == null || newPassword.length() < 6) {
-                return new UpdatePasswordResp(false, "Password must be at least 6 characters long");
-            }
-
-            // Verify token and get user ID
-            var token = jwtService.verifyToken(accessToken);
-            var userId = token.getJWTClaimsSet().getSubject();
-            var username = token.getJWTClaimsSet().getStringClaim("username");
-
-            // Encode new password
-            var encodedPassword = passwordEncoder.encode(newPassword);
-            
-            // Update password in Dgraph using repository
-            userRepository.updatePassword(userId, encodedPassword);
-
-            return new UpdatePasswordResp(true, "Password updated successfully");
-        } catch (ParseException | JOSEException e) {
-            return new UpdatePasswordResp(false, "Invalid token provided for password update");
-        } catch (Exception e) {
-            return new UpdatePasswordResp(false, "Failed to update password: " + e.getMessage());
-        }
     }
 }
