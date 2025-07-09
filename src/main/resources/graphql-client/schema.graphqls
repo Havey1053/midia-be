@@ -6,6 +6,11 @@ type Mutation {
     login(input: LoginInput!): LoginResp
     refreshToken(refreshToken: String): RefreshTokenResp
     logout(accessToken: String, refreshToken: String): String
+
+    # Notification mutations
+    markNotificationAsRead(id: String!): Boolean!
+    markAllNotificationsAsRead: Boolean!
+
     # Post
     createPost(input: CreatePostInput!): CreatePostResp
     # User
