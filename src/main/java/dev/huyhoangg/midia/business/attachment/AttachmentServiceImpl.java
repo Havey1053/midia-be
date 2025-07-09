@@ -18,7 +18,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.*;
 import java.time.Instant;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -73,17 +72,6 @@ public class AttachmentServiceImpl implements AttachmentService {
             log.error("Failed to upload file", e);
             throw new RuntimeException(e);
         }
-    }
-
-    @Override
-    public Attachment getAttachment(String id) {
-        return attachmentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Attachment not found"));
-    }
-
-    @Override
-    public List<Attachment> getAttachmentsByPostId(String postId) {
-        return attachmentRepository.findByPostId(postId);
     }
 
     @Async("asyncExecutor")
