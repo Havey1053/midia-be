@@ -39,7 +39,7 @@ public class DgraphMappingProcessor {
         return objectMapper.readValue(json, clazz);
     }
 
-    public <T> Collection<? extends T> fromDefaultQueryResponse(String json, Class<T> clazz) throws JsonProcessingException {
+    public <T> Collection<T> fromDefaultQueryResponse(String json, Class<T> clazz) throws JsonProcessingException {
         var rootNode = objectMapper.readTree(json);
         if (!rootNode.isObject()) {
             throw new IllegalArgumentException("Excepted a JSON response from Dgraph, but received a non-object JSON.");
