@@ -6,7 +6,7 @@ import com.netflix.graphql.dgs.InputArgument;
 
 import dev.huyhoangg.midia.business.comment.CommentService;
 import dev.huyhoangg.midia.codegen.types.Comment;
-import dev.huyhoangg.midia.codegen.types.PagedComments;
+import dev.huyhoangg.midia.codegen.types.CommentConnection;
 import lombok.RequiredArgsConstructor;
 
 @DgsComponent
@@ -21,8 +21,8 @@ public class CommentQuery {
 
 
     @DgsQuery
-    public PagedComments commentsByPost(
-            @InputArgument String postId, @InputArgument int offset, @InputArgument int limit) {
-        return commentService.commentsByPost(postId, offset, limit);
+    public CommentConnection commentsByPost(
+            @InputArgument String postId, @InputArgument int first, @InputArgument String after) {
+        return commentService.commentsByPost(postId, first, after);
     }
 }

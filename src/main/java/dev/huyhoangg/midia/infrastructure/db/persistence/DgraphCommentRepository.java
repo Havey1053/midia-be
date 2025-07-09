@@ -81,11 +81,6 @@ public class DgraphCommentRepository implements CommentRepository {
     }
 
     @Override
-    public List<Comment> findByPostId(String postId) {
-        return findByPostId(postId, 0, Integer.MAX_VALUE);
-    }
-
-    @Override
     @SuppressWarnings("unchecked")
     public List<Comment> findByParentId(String parentId) {
         var query = QueryBuilder.builder()
@@ -104,20 +99,38 @@ public class DgraphCommentRepository implements CommentRepository {
 
     @Override
     @SuppressWarnings("unchecked")
-    public List<Comment> findByPostId(String postId, int offset, int limit) {
-        String query = QueryBuilder.builder()
-                .queryName("find_comments_by_post")
-                .queryParams(new QueryParams("$postId", QueryParamType.STRING))
-                .forType(Comment.class)
-                .filterEquals("comment.postId", "$postId")
-                .offset(offset)
-                .limit(limit)
-                .build();
+    public List<Comment> findByPostId(String postId, int first, String after) {
+        String query;
+        if (after != null) {
+            query = QueryBuilder.builder()
+                    .queryName("find_comments_by_post")
+                    .queryParams(new QueryParams("$postId", QueryParamType.STRING),
+                            new QueryParams("$first", QueryParamType.INT),
+                            new QueryParams("$after", QueryParamType.STRING))
+                    .forType(Comment.class)
+                    .filterEquals("comment.postId", "$postId")
+                    .orderBy("createdAt", false)
+                    .first("$first")
+                    .after("$after")
+                    .build();
+        } else {
+            query = QueryBuilder.builder()
+                    .queryName("find_comments_by_post")
+                    .queryParams(new QueryParams("$postId", QueryParamType.STRING),
+                            new QueryParams("$first", QueryParamType.INT))
+                    .forType(Comment.class)
+                    .filterEquals("comment.postId", "$postId")
+                    .orderBy("createdAt", false)
+                    .first("$first")
+                    .build();
+        }
         return dgraphTemplate.executeReadOnlyQuery(txn -> {
-            Map<String, String> vars = Map.of(
-                    "$postId", postId,
-                    "$offset", String.valueOf(offset),
-                    "$limit", String.valueOf(limit));
+            Map<String, String> vars = new HashMap<>();
+            vars.put("$postId", postId);
+            vars.put("$first", String.valueOf(first));
+            if (after != null) {
+                vars.put("$after", after);
+            }
             var resp = txn.queryWithVars(query, vars);
             var rs = mappingProcessor.fromDefaultQueryResponse(resp.getJson().toStringUtf8(), Comment.class);
             return (List<Comment>) rs;

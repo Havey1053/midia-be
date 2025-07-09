@@ -1,10 +1,13 @@
 package dev.huyhoangg.midia.api.graphql.comment;
 
+import org.springframework.security.access.prepost.PreAuthorize;
+
 import com.netflix.graphql.dgs.DgsComponent;
 import com.netflix.graphql.dgs.DgsMutation;
 import com.netflix.graphql.dgs.InputArgument;
 
 import dev.huyhoangg.midia.business.comment.CommentService;
+import dev.huyhoangg.midia.business.user.UserCommonService;
 import dev.huyhoangg.midia.codegen.types.Comment;
 import dev.huyhoangg.midia.codegen.types.CommentInput;
 import lombok.RequiredArgsConstructor;
@@ -14,24 +17,33 @@ import lombok.RequiredArgsConstructor;
 public class CommentMutation {
 
     private final CommentService commentService;
+    private final UserCommonService userCommonService;
 
     @DgsMutation
+    @PreAuthorize("isAuthenticated()")
     public Comment createComment(@InputArgument CommentInput input) {
-        return commentService.createComment(input);
+        String userId = userCommonService.getMyInfo().getId();
+        return commentService.createComment(input, userId);
     }
 
     @DgsMutation
+    @PreAuthorize("isAuthenticated()")
     public Boolean deleteComment(@InputArgument String id) {
-        return commentService.deleteComment(id);
+        String userId = userCommonService.getMyInfo().getId();
+        return commentService.deleteComment(id, userId);
     }
 
     @DgsMutation
-    public Boolean likeComment(@InputArgument String commentId, @InputArgument String userId) {
+    @PreAuthorize("isAuthenticated()")
+    public Boolean likeComment(@InputArgument String commentId) {
+        String userId = userCommonService.getMyInfo().getId();
         return commentService.likeComment(commentId, userId);
     }
 
     @DgsMutation
-    public Boolean unlikeComment(@InputArgument String commentId, @InputArgument String userId) {
+    @PreAuthorize("isAuthenticated()")
+    public Boolean unlikeComment(@InputArgument String commentId) {
+        String userId = userCommonService.getMyInfo().getId();
         return commentService.unlikeComment(commentId, userId);
     }
 }

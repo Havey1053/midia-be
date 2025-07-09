@@ -3,9 +3,10 @@ package dev.huyhoangg.midia.business.comment;
 import dev.huyhoangg.midia.business.user.UserMapper;
 import dev.huyhoangg.midia.business.user.UserNotExistsException;
 import dev.huyhoangg.midia.codegen.types.Comment;
+import dev.huyhoangg.midia.codegen.types.CommentConnection;
+import dev.huyhoangg.midia.codegen.types.CommentEdge;
 import dev.huyhoangg.midia.codegen.types.CommentInput;
-import dev.huyhoangg.midia.codegen.types.CommentPageInfo;
-import dev.huyhoangg.midia.codegen.types.PagedComments;
+import dev.huyhoangg.midia.codegen.types.CustomPageInfo;
 import dev.huyhoangg.midia.domain.model.post.Post;
 import dev.huyhoangg.midia.domain.model.user.User;
 import dev.huyhoangg.midia.domain.repository.comment.CommentRepository;
@@ -20,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -32,9 +34,9 @@ public class CommentServiceImpl implements CommentService {
     private final UserMapper userMapper;
 
     @Override
-    public Comment createComment(CommentInput input) {
+    public Comment createComment(CommentInput input, String userId) {
         User author = userRepository
-                .findById(input.getUserId())
+                .findById(userId)
                 .orElseThrow(() -> new UserNotExistsException());
         Post post = postRepository
                 .findById(input.getPostId())
@@ -56,8 +58,8 @@ public class CommentServiceImpl implements CommentService {
             comment.setParent(parent);
         }
 
-        dev.huyhoangg.midia.domain.model.comment.Comment saved =
-                commentRepository.save(commentMapper.toDomain(comment));
+        dev.huyhoangg.midia.domain.model.comment.Comment saved = commentRepository
+                .save(commentMapper.toDomain(comment));
         post.getComments().add(commentMapper.toGraphQL(saved));
         postRepository.save(post);
 
@@ -66,9 +68,10 @@ public class CommentServiceImpl implements CommentService {
     }
 
     @Override
-    public Boolean deleteComment(String commentId) {
+    public Boolean deleteComment(String commentId, String userId) {
         return commentRepository
                 .findById(commentId)
+                .filter(c -> c.getAuthor().getId().equals(userId))
                 .map(c -> {
                     postRepository.findByCommentsId(commentId).ifPresent(post -> {
                         post.getComments().removeIf(com -> com.getId().equals(commentId));
@@ -83,14 +86,16 @@ public class CommentServiceImpl implements CommentService {
 
     @Override
     public Boolean likeComment(String commentId, String userId) {
-        if (commentRepository.existsLike(commentId, userId)) return false;
+        if (commentRepository.existsLike(commentId, userId))
+            return false;
         commentRepository.addLike(commentId, userId);
         return true;
     }
 
     @Override
     public Boolean unlikeComment(String commentId, String userId) {
-        if (!commentRepository.existsLike(commentId, userId)) return false;
+        if (!commentRepository.existsLike(commentId, userId))
+            return false;
         commentRepository.removeLike(commentId, userId);
         return true;
     }
@@ -105,20 +110,29 @@ public class CommentServiceImpl implements CommentService {
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public PagedComments commentsByPost(String postId, int offset, int limit) {
-        List<Comment> domainComments =
-                commentMapper.toGraphQLList(commentRepository.findByPostId(postId, offset, limit));
+    public CommentConnection commentsByPost(String postId, int first, String after) {
+        List<Comment> domainComments = commentMapper.toGraphQLList(commentRepository.findByPostId(postId, first, after));
         int total = commentRepository.countByPostId(postId);
 
-        CommentPageInfo pageInfo = CommentPageInfo.newBuilder()
-                .totalCount((int) total)
-                .offset(offset)
-                .limit(limit)
+        List<CommentEdge> edges = domainComments.stream()
+                .map(c -> CommentEdge.newBuilder()
+                        .node(c)
+                        .cursor(c.getId())
+                        .build())
+                .collect(Collectors.toList());
+
+        String endCursor = edges.isEmpty() ? null : edges.get(edges.size() - 1).getCursor();
+        boolean hasNextPage = domainComments.size() == first; 
+
+        CustomPageInfo pageInfo = CustomPageInfo.newBuilder()
+                .endCursor(endCursor)
+                .hasNextPage(hasNextPage)
                 .build();
-        return PagedComments.newBuilder()
-                .comments(domainComments)
+
+        return CommentConnection.newBuilder()
+                .edges(edges)
                 .pageInfo(pageInfo)
+                .totalCount(total)
                 .build();
     }
 }

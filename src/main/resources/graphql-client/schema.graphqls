@@ -17,10 +17,10 @@ type Mutation {
   # Comment
   createComment(input: CommentInput!): Comment!
   deleteComment(id: ID!): Boolean!
-  likeComment(commentId: ID!, userId: ID!): Boolean!
-  unlikeComment(commentId: ID!, userId: ID!): Boolean!
-    # User
-    editUserProfile(input: EditUserInput): UserProfile
+  likeComment(commentId: ID!): Boolean!
+  unlikeComment(commentId: ID!): Boolean!
+  # User
+  editUserProfile(input: EditUserInput): UserProfile
 }
 
 type Query {
@@ -36,7 +36,46 @@ type Query {
   unreadNotificationCount: Int!
   # Comment
   comment(id: ID!): Comment
-  commentsByPost(postId: ID!, offset: Int = 0, limit: Int = 20): PagedComments!
+  commentsByPost(postId: ID!, first: Int!, after: String): CommentConnection!
+}
+
+interface PageBasePaginationResp {
+  items: [Node!]!
+  totalCount: Int!
+  offset: Int!
+  limit: Int!
+}
+
+type CustomPageInfo {
+  endCursor: String
+  hasNextPage: Boolean!
+}
+
+interface CursorBasePaginationResp {
+  edges: [Edge!]!
+  pageInfo: CustomPageInfo!
+  totalCount: Int
+}
+
+interface Edge {
+  node: Node!
+  cursor: String!
+}
+
+
+interface Node {
+  id: ID!
+}
+
+type CommentConnection implements CursorBasePaginationResp {
+  edges: [CommentEdge!]!
+  pageInfo: CustomPageInfo!
+  totalCount: Int
+}
+
+type CommentEdge implements Edge {
+  node: Comment!
+  cursor: String!
 }
 
 type Subscription {
@@ -86,12 +125,12 @@ type User {
 }
 
 type UserProfile {
-    fullName: String!
-    phoneNumber: String
-    birthDate: String
-    bio: String
-    avatarUrl: String
-    username: String
+  fullName: String!
+  phoneNumber: String
+  birthDate: String
+  bio: String
+  avatarUrl: String
+  username: String
 }
 
 type UserStats {
@@ -196,19 +235,7 @@ enum Role {
 input CommentInput {
   postId: ID!
   parentId: ID
-  userId: ID!
   content: String!
-}
-
-type CommentPageInfo {
-  totalCount: Int!
-  offset: Int!
-  limit: Int!
-}
-
-type PagedComments {
-  comments: [Comment!]!
-  pageInfo: CommentPageInfo!
 }
 
 type Comment {
@@ -244,12 +271,12 @@ type Message {
 }
 
 input EditUserInput {
-    userId: ID!
-    avatarUrl: String
-    fullName: String
-    username: String
-    bio: String
-    email: String
-    phoneNumber: String
-    gender: String
+  userId: ID!
+  avatarUrl: String
+  fullName: String
+  username: String
+  bio: String
+  email: String
+  phoneNumber: String
+  gender: String
 }

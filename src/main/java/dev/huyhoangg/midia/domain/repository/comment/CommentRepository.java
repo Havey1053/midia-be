@@ -11,15 +11,13 @@ public interface CommentRepository {
 
     Optional<Comment> findById(String id);
 
-    List<Comment> findByPostId(String postId);
-
     void deleteById(String id);
 
     List<Comment> findByParentId(String parentCommentId);
 
     void deleteByParentId(String parentCommentId);
 
-    List<Comment> findByPostId(String postId, int offset, int limit);
+    List<Comment> findByPostId(String postId, int first, String after);
 
     int countByPostId(String postId);
 

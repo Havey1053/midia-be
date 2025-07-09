@@ -14,6 +14,8 @@ public class QueryBuilder {
     private String orderClause;
     private Integer offset;
     private Integer limit;
+    private String first;
+    private String after;
     private final StringBuilder filterClause;
     private String queryName;
     private int maxDepth;
@@ -29,6 +31,16 @@ public class QueryBuilder {
 
     public static QueryBuilder builder() {
         return new QueryBuilder();
+    }
+
+    public QueryBuilder first(String first) {
+        this.first = first;
+        return this;
+    }
+
+    public QueryBuilder after(String after) {
+        this.after = after;
+        return this;
     }
 
     public QueryBuilder queryName(String queryName) {
@@ -169,12 +181,18 @@ public class QueryBuilder {
             throw new IllegalStateException("Neither root type nor UIDs provided for the query.");
         }
 
-        if (limit != null) {
-            sb.append(", first: ").append(limit);
+        if (first != null) {
+            sb.append(", first: ").append(first);
         }
-        if (offset != null) {
+        if (after != null) {
+            sb.append(", after: ").append(after);
+        } else if (offset != null) {
             sb.append(", offset: ").append(offset);
         }
+        if (limit != null && first == null) {
+            sb.append(", first: ").append(limit);
+        }
+
         sb.append(")");
 
         appendFilterAndOrder(sb);
@@ -192,10 +210,12 @@ public class QueryBuilder {
 
     private void validateBuilderState() {
         if (type == null && (rootUids == null || rootUids.length == 0)) {
-            throw new IllegalStateException("Query must specify either a root type with 'forType()' or UIDs with 'withUids()'.");
+            throw new IllegalStateException(
+                    "Query must specify either a root type with 'forType()' or UIDs with 'withUids()'.");
         }
         if (type != null && !isDgraphNode(type)) {
-            throw new IllegalArgumentException("Root class for 'forType()' must be annotated with @DgraphNode: " + type.getName());
+            throw new IllegalArgumentException(
+                    "Root class for 'forType()' must be annotated with @DgraphNode: " + type.getName());
         }
         if (queryName == null || queryName.isBlank()) {
             this.queryName = "q"; // Default query name if not set
@@ -250,7 +270,9 @@ public class QueryBuilder {
                 }
 
                 if (relationshipTargetType != null && !isDgraphNode(relationshipTargetType)) {
-                    throw new IllegalArgumentException("Relationship target class " + relationshipTargetType.getName() + " for field " + field.getName() + " in " + currentType.getName() + " is not annotated with @DgraphNode. Please ensure all related Dgraph nodes are correctly marked.");
+                    throw new IllegalArgumentException("Relationship target class " + relationshipTargetType.getName()
+                            + " for field " + field.getName() + " in " + currentType.getName()
+                            + " is not annotated with @DgraphNode.");
                 }
 
                 if (isEagerFetch(field)) {
@@ -318,6 +340,3 @@ public class QueryBuilder {
         return isCollectionType || isMapType || isArrayType;
     }
 }
-
-
-

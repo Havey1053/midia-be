@@ -1,13 +1,13 @@
 package dev.huyhoangg.midia.business.comment;
 
 import dev.huyhoangg.midia.codegen.types.Comment;
+import dev.huyhoangg.midia.codegen.types.CommentConnection;
 import dev.huyhoangg.midia.codegen.types.CommentInput;
-import dev.huyhoangg.midia.codegen.types.PagedComments;
 
 public interface CommentService {
-    Comment createComment(CommentInput input);
+    Comment createComment(CommentInput input, String userId);
 
-    Boolean deleteComment(String commentId);
+    Boolean deleteComment(String commentId, String userId);
 
     Boolean likeComment(String commentId, String userId);
 
@@ -15,5 +15,5 @@ public interface CommentService {
 
     Comment comment(String id);
 
-    PagedComments commentsByPost(String postId, int offset, int limit);
+    CommentConnection commentsByPost(String postId, int first, String after);
 }
