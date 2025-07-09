@@ -19,6 +19,8 @@ type Mutation {
   deleteComment(id: ID!): Boolean!
   likeComment(commentId: ID!, userId: ID!): Boolean!
   unlikeComment(commentId: ID!, userId: ID!): Boolean!
+    # User
+    editUserProfile(input: EditUserInput): UserProfile
 }
 
 type Query {
@@ -84,11 +86,12 @@ type User {
 }
 
 type UserProfile {
-  fullName: String!
-  phoneNumber: String
-  birthDate: String
-  bio: String
-  avatarUrl: String
+    fullName: String!
+    phoneNumber: String
+    birthDate: String
+    bio: String
+    avatarUrl: String
+    username: String
 }
 
 type UserStats {
@@ -238,4 +241,15 @@ type Message {
   updatedAt: String
   deletedAt: String
   readBy: [User!]
+}
+
+input EditUserInput {
+    userId: ID!
+    avatarUrl: String
+    fullName: String
+    username: String
+    bio: String
+    email: String
+    phoneNumber: String
+    gender: String
 }

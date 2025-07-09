@@ -26,4 +26,8 @@ public interface UserCommonService {
     User getUserByEmail(String email);
 
     List<dev.huyhoangg.midia.domain.model.user.User> searchUserByKeyword(String kw);
+
+    UserProfile editUserProfile(String userId, dev.huyhoangg.midia.domain.model.user.UserProfile profile);
+
+    dev.huyhoangg.midia.domain.model.user.User editUserInformation(String id, String username, String email);
 }
