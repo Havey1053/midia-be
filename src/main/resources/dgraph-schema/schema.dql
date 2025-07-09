@@ -29,6 +29,7 @@
 <user_profile.dob>: datetime .
 <user_profile.full_name>: string .
 <user_profile.phone_number>: string .
+<user_profile.gender>: string .
 
 <user_stats.total_followers>: int .
 <user_stats.total_followings>: int .
