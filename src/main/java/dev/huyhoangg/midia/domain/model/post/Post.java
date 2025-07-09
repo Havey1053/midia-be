@@ -1,6 +1,8 @@
 package dev.huyhoangg.midia.domain.model.post;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
+import dev.huyhoangg.midia.codegen.types.Comment;
 import dev.huyhoangg.midia.dgraph.annotation.DgraphNode;
 import dev.huyhoangg.midia.dgraph.annotation.DgraphPredicate;
 import dev.huyhoangg.midia.dgraph.annotation.Relationship;
@@ -45,4 +47,8 @@ public class Post extends DgraphBaseModel {
     @DgraphPredicate("post.attachments")
     @Relationship
     private Set<Attachment> attachments;
+
+    @DgraphPredicate("post.comments")
+    @Relationship
+    private Set<Comment> comments;
 }
