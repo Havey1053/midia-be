@@ -10,4 +10,5 @@ public interface PostRepository {
     Optional<Post> findById(String id);
     List<Post> findByAuthorId(String authorId);
     void deleteById(String id);
+    Optional<Post> findByCommentsId(String commentId);
 } 

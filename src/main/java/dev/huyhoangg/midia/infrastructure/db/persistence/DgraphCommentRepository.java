@@ -45,7 +45,21 @@ public class DgraphCommentRepository implements CommentRepository {
             var resp = txn.mutate(mu);
             txn.commit();
             String uid = isUpdate ? comment.getUid() : resp.getUidsMap().get(comment.getId());
-            return findById(uid).orElseThrow();
+            return findByUid(uid).orElseThrow();
+        });
+    }
+
+    public Optional<Comment> findByUid(String uid) {
+        String q = QueryBuilder.builder()
+                .queryName("find_comment_by_uid")
+                .withUids(uid)
+                .forType(Comment.class)
+                .build();
+        return dgraphTemplate.executeReadOnlyQueryReturnOptional(txn -> {
+            var resp = txn.query(q);
+            var list = mappingProcessor.fromDefaultQueryResponse(
+                    resp.getJson().toStringUtf8(), Comment.class);
+            return list.isEmpty() ? null : list.iterator().next();
         });
     }
 
@@ -72,6 +86,7 @@ public class DgraphCommentRepository implements CommentRepository {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public List<Comment> findByParentId(String parentId) {
         var query = QueryBuilder.builder()
                 .queryName("find_comments_by_parent")
@@ -88,6 +103,7 @@ public class DgraphCommentRepository implements CommentRepository {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public List<Comment> findByPostId(String postId, int offset, int limit) {
         String query = QueryBuilder.builder()
                 .queryName("find_comments_by_post")
@@ -129,8 +145,7 @@ public class DgraphCommentRepository implements CommentRepository {
 
     @Override
     public int countByPostId(String postId) {
-        String gql =
-                """
+        String gql = """
                 query count_comments_by_post($postId: string) {
                   countComments(func: eq(comment.postId, $postId)) {
                     count(uid)
@@ -148,8 +163,8 @@ public class DgraphCommentRepository implements CommentRepository {
 
     @Override
     public void addLike(String commentId, String userId) {
-        String json =
-                String.format("{ \"uid\": \"%s\", \"comment.likedBy\": [{ \"uid\": \"%s\" }] }", commentId, userId);
+        String json = String.format("{ \"uid\": \"%s\", \"comment.likedBy\": [{ \"uid\": \"%s\" }] }", commentId,
+                userId);
         dgraphTemplate.executeMutation(txn -> {
             var mu = DgraphProto.Mutation.newBuilder()
                     .setSetJson(ByteString.copyFromUtf8(json))
@@ -161,8 +176,8 @@ public class DgraphCommentRepository implements CommentRepository {
 
     @Override
     public void removeLike(String commentId, String userId) {
-        String json =
-                String.format("{ \"uid\": \"%s\", \"comment.likedBy\": [{ \"uid\": \"%s\" }] }", commentId, userId);
+        String json = String.format("{ \"uid\": \"%s\", \"comment.likedBy\": [{ \"uid\": \"%s\" }] }", commentId,
+                userId);
         dgraphTemplate.executeMutation(txn -> {
             var mu = DgraphProto.Mutation.newBuilder()
                     .setDeleteJson(ByteString.copyFromUtf8(json))
@@ -184,8 +199,8 @@ public class DgraphCommentRepository implements CommentRepository {
 
     @Override
     public boolean existsLike(String commentId, String userId) {
-        String q =
-                String.format("{ q(func: uid(%s)) @filter(uid_in(comment.likedBy, %s)) { uid } }", commentId, userId);
+        String q = String.format("{ q(func: uid(%s)) @filter(uid_in(comment.likedBy, %s)) { uid } }", commentId,
+                userId);
         return dgraphTemplate.executeReadOnlyQuery(txn -> {
             var resp = txn.query(q);
             var list = mappingProcessor.fromDefaultQueryResponse(resp.getJson().toStringUtf8(), Comment.class);
@@ -194,12 +209,14 @@ public class DgraphCommentRepository implements CommentRepository {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public List<Comment> findByUserId(String userId, int offset, int limit) {
         String q = QueryBuilder.builder()
                 .queryName("find_comments_by_user")
                 .queryParams(new QueryParams("$userId", QueryParamType.STRING))
                 .forType(Comment.class)
                 .filterEquals("comment.authorId", "$userId")
+                .orderBy("created_at", true)
                 .offset(offset)
                 .limit(limit)
                 .build();
@@ -215,6 +232,7 @@ public class DgraphCommentRepository implements CommentRepository {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public List<User> findLikersByCommentId(String commentId) {
         String q = String.format("{ q(func: uid(%s)) { comment.likedBy { expand(User) } } }", commentId);
         return dgraphTemplate.executeReadOnlyQuery(txn -> {

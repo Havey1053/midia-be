@@ -1,6 +1,7 @@
 package dev.huyhoangg.midia.business.comment;
 
 import dev.huyhoangg.midia.business.user.UserMapper;
+import dev.huyhoangg.midia.business.user.UserNotExistsException;
 import dev.huyhoangg.midia.codegen.types.Comment;
 import dev.huyhoangg.midia.codegen.types.CommentInput;
 import dev.huyhoangg.midia.codegen.types.CommentPageInfo;
@@ -31,11 +32,10 @@ public class CommentServiceImpl implements CommentService {
     private final UserMapper userMapper;
 
     @Override
-    @Transactional
     public Comment createComment(CommentInput input) {
         User author = userRepository
                 .findById(input.getUserId())
-                .orElseThrow(() -> new IllegalArgumentException("User not found: " + input.getUserId()));
+                .orElseThrow(() -> new UserNotExistsException());
         Post post = postRepository
                 .findById(input.getPostId())
                 .orElseThrow(() -> new IllegalArgumentException("Post not found: " + input.getPostId()));
@@ -58,7 +58,7 @@ public class CommentServiceImpl implements CommentService {
 
         dev.huyhoangg.midia.domain.model.comment.Comment saved =
                 commentRepository.save(commentMapper.toDomain(comment));
-        post.getComments().add(saved);
+        post.getComments().add(commentMapper.toGraphQL(saved));
         postRepository.save(post);
 
         log.info("Created comment {} for post {} by {}", saved.getId(), post.getId(), author.getId());
@@ -66,7 +66,6 @@ public class CommentServiceImpl implements CommentService {
     }
 
     @Override
-    @Transactional
     public Boolean deleteComment(String commentId) {
         return commentRepository
                 .findById(commentId)
@@ -83,7 +82,6 @@ public class CommentServiceImpl implements CommentService {
     }
 
     @Override
-    @Transactional
     public Boolean likeComment(String commentId, String userId) {
         if (commentRepository.existsLike(commentId, userId)) return false;
         commentRepository.addLike(commentId, userId);
@@ -91,7 +89,6 @@ public class CommentServiceImpl implements CommentService {
     }
 
     @Override
-    @Transactional
     public Boolean unlikeComment(String commentId, String userId) {
         if (!commentRepository.existsLike(commentId, userId)) return false;
         commentRepository.removeLike(commentId, userId);
