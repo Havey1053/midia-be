@@ -183,8 +183,8 @@ public class UserCommonServiceImpl implements UserCommonService {
             redisTemplate.delete(redisKey);
 
             // Validate password strength
-            if (newPassword == null || newPassword.length() < 6) {
-                return new UpdatePasswordResp(false, "Password must be at least 6 characters long");
+            if (newPassword == null || newPassword.length() < 8) {
+                return new UpdatePasswordResp(false, "Password must be at least 8 characters long");
             }
 
             // Check if user exists
