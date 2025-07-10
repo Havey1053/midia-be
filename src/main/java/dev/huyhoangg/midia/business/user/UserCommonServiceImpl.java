@@ -168,8 +168,18 @@ public class UserCommonServiceImpl implements UserCommonService {
     @Override
     public UpdatePasswordResp updatePassword(dev.huyhoangg.midia.codegen.types.UpdatePasswordInput input) {
         String userId = input.getUserId();
+        String resetToken = input.getResetToken();
         String newPassword = input.getNewPassword();
+        String redisKey = "reset-password:" + userId;
         try {
+            // Kiểm tra token reset password
+            String tokenInRedis = redisTemplate.opsForValue().get(redisKey);
+            if (tokenInRedis == null || !tokenInRedis.equals(resetToken)) {
+                return new UpdatePasswordResp(false, "Invalid or expired reset token");
+            }
+            // Xoá token sau khi dùng
+            redisTemplate.delete(redisKey);
+
             // Validate password strength
             if (newPassword == null || newPassword.length() < 6) {
                 return new UpdatePasswordResp(false, "Password must be at least 6 characters long");
@@ -183,7 +193,6 @@ public class UserCommonServiceImpl implements UserCommonService {
 
             // Encode new password
             var encodedPassword = passwordEncoder.encode(newPassword);
-            
             // Update password in database
             userRepository.updatePassword(userId, encodedPassword);
 

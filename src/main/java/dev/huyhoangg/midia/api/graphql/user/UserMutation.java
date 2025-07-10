@@ -24,16 +24,6 @@ public class UserMutation {
 
     @DgsMutation
     public UpdatePasswordResp updatePassword(@InputArgument("input") dev.huyhoangg.midia.codegen.types.UpdatePasswordInput input) {
-        String userId = input.getUserId();
-        String resetToken = input.getResetToken();
-        String newPassword = input.getNewPassword();
-        String redisKey = "reset-password:" + userId;
-        String tokenInRedis = redisTemplate.opsForValue().get(redisKey);
-        if (tokenInRedis == null || !tokenInRedis.equals(resetToken)) {
-            return new UpdatePasswordResp(false, "Invalid or expired reset token");
-        }
-        // Xoá token sau khi dùng
-        redisTemplate.delete(redisKey);
         return userCommonService.updatePassword(input);
     }
 }
