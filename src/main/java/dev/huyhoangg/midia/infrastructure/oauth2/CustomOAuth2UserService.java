@@ -11,6 +11,7 @@ import dev.huyhoangg.midia.infrastructure.oauth2.user.OAuth2UserInfoFactory;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
@@ -19,6 +20,7 @@ import org.springframework.security.oauth2.client.userinfo.OAuth2UserService;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
 
 import java.time.Instant;
 import java.util.*;
@@ -31,6 +33,8 @@ public class CustomOAuth2UserService implements OAuth2UserService<OAuth2UserRequ
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final DefaultOAuth2UserService defaultOAuth2UserService = new DefaultOAuth2UserService();
+    // Specific to handle GitHub's email retrieval case
+    private final RestClient restClient = RestClient.create("https://api.github.com/user/emails");
 
     public record OAuth2UserProxy(User user, Map<String, Object> attributes) implements OAuth2User {
 
@@ -55,7 +59,8 @@ public class CustomOAuth2UserService implements OAuth2UserService<OAuth2UserRequ
         try {
             return processOAuth2User(userRequest);
         } catch (OAuth2AuthenticationException e) {
-            throw e;
+            throw new OAuth2AuthenticationException("Failed to login with "
+                    + userRequest.getClientRegistration().getRegistrationId());
         } catch (Exception e) {
             log.info("Error occurred during OAuth2 user processing: {}", e.getMessage());
             e.printStackTrace();
@@ -70,6 +75,16 @@ public class CustomOAuth2UserService implements OAuth2UserService<OAuth2UserRequ
         var oAuth2UserInfo = OAuth2UserInfoFactory.getOAuth2UserInfo(provider, oauth2User.getAttributes());
 
         var email = oAuth2UserInfo.getEmail();
+
+        // Handle GitHub return null email if user's email is private
+        if (provider.equalsIgnoreCase("github") && (email == null || email.isBlank())) {
+            try {
+                email = fetchGitHubUserEmail(userRequest.getAccessToken().getTokenValue());
+            } catch (Exception e) {
+                log.warn("Failed to fetch GitHub user emails from /user/emails endpoint: {}", e.getMessage());
+            }
+        }
+        log.info("Email: {}", email);
         if (email == null || email.isBlank()) {
             throw new OAuth2AuthenticationException("Email not found from OAuth2 provider");
         }
@@ -152,5 +167,24 @@ public class CustomOAuth2UserService implements OAuth2UserService<OAuth2UserRequ
         }
 
         return userRepository.save(user);
+    }
+
+    private String fetchGitHubUserEmail(String accessToken) {
+        var emails = restClient
+                .get()
+                .header("Authorization", "Bearer " + accessToken)
+                .retrieve()
+                .body(new ParameterizedTypeReference<List<Map<String, Object>>>() {});
+        if (emails != null && !emails.isEmpty()) {
+            return emails.stream()
+                    .filter(emailMap -> Boolean.TRUE.equals(emailMap.get("primary"))
+                            && Boolean.TRUE.equals(emailMap.get("verified")))
+                    .map(emailMap -> (String) emailMap.get("email"))
+                    .filter(Objects::nonNull)
+                    .findFirst()
+                    .orElse(null);
+        }
+
+        return null;
     }
 }
