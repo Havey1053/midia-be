@@ -1,6 +1,5 @@
 package dev.huyhoangg.midia.domain.model.comment;
 
-import com.google.auto.value.AutoValue.Builder;
 
 import dev.huyhoangg.midia.codegen.types.User;
 import dev.huyhoangg.midia.dgraph.annotation.DgraphNode;
@@ -8,6 +7,7 @@ import dev.huyhoangg.midia.dgraph.annotation.DgraphPredicate;
 import dev.huyhoangg.midia.dgraph.annotation.Relationship;
 import dev.huyhoangg.midia.domain.model.DgraphBaseModel;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
