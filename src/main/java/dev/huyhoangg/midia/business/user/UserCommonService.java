@@ -29,8 +29,4 @@ public interface UserCommonService {
     List<dev.huyhoangg.midia.domain.model.user.User> searchUserByKeyword(String kw);
 
     UpdatePasswordResp updatePassword(dev.huyhoangg.midia.codegen.types.UpdatePasswordInput input);
-
-    UserProfile editUserProfile(String userId, dev.huyhoangg.midia.domain.model.user.UserProfile profile);
-
-    dev.huyhoangg.midia.domain.model.user.User editUserInformation(String id, String username, String email);
 }
