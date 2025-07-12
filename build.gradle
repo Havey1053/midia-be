@@ -110,6 +110,10 @@ generateJava {
     schemaPaths = ["${projectDir}/src/main/resources/graphql-client"]
     packageName = 'dev.huyhoangg.midia.codegen'
     generateClient = true
+
+    typeMapping = [
+            "JSON": "Map<String, Object>",
+    ]
 }
 
 tasks.named('test') {
