@@ -26,6 +26,8 @@ type Query {
     users(first: Int, offset: Int): [User]
     searchUser(params: String): [SearchUserResp]
     # Post
+    post(postId: ID!): Post
+    postsByUser(userId: ID!, first: Int, after: String, sort: Sort): PostConnection
 
     # Notification
     notifications: NotificationBatch!
@@ -148,9 +150,9 @@ type Attachment @connection {
     id: ID!
     originalLink: String!
     optimizedLinks: JSON
-    createdAt: String!
-    updatedAt: String
-    deletedAt: String
+    createdAt: Instant!
+    updatedAt: Instant
+    deletedAt: Instant
 }
 
 """

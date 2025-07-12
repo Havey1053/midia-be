@@ -33,7 +33,7 @@ spotless {
         removeUnusedImports()
         palantirJavaFormat()
         formatAnnotations()
-        importOrder('jakarta', 'com', '', 'org', 'java|javax','\\#')
+        importOrder('jakarta', 'com', '', 'org', 'java|javax', '\\#')
     }
 }
 
@@ -73,7 +73,7 @@ dependencies {
     implementation 'org.springframework.security:spring-security-oauth2-jose'
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
-    implementation ('org.springframework.boot:spring-boot-starter-websocket') {
+    implementation('org.springframework.boot:spring-boot-starter-websocket') {
         exclude group: 'org.springframework.boot', module: 'spring-boot-starter-tomcat'
     }
     implementation('org.springframework.boot:spring-boot-starter-web') {
@@ -113,7 +113,7 @@ generateJava {
     generateClient = true
 
     typeMapping = [
-            "JSON": "Map<String, Object>",
+            "JSON"          : "Map<String, Object>",
             "UserConnection": "graphql.relay.Connection<dev.huyhoangg.midia.codegen.types.User>",
             "PostConnection": "graphql.relay.Connection<dev.huyhoangg.midia.codegen.types.Post>",
     ]
