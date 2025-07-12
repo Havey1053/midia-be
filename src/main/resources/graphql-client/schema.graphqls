@@ -7,8 +7,8 @@ type Mutation {
     refreshToken(refreshToken: String): RefreshTokenResp
     logout(accessToken: String, refreshToken: String): String
 
-    # Notification mutations
-    markNotificationAsRead(id: String!): Boolean!
+    # Notification
+    markNotificationAsRead(notificationId: ID!): Boolean!
     markAllNotificationsAsRead: Boolean!
 
     # Post
@@ -20,12 +20,13 @@ type Mutation {
 type Query {
     # User
     me: User
-    userProfile(id: String!): UserProfile
-    users: [User]
+    userProfile(userId: ID!): UserProfile
+    user(userId: ID!): User
+    users(first: Int, offset: Int): [User]
     searchUser(params: String): [SearchUserResp]
     # Post
-    posts(authorId: ID!): [Post!]
-    # Notification queries
+
+    # Notification
     notifications: NotificationBatch!
     unreadNotificationCount: Int!
 }
@@ -34,7 +35,31 @@ type Subscription {
     notificationUpdates: Notification!
 }
 
-# Add these new types
+interface Node {
+    id: ID!
+}
+
+interface Edge {
+    cursor: String!
+    node: Node
+}
+
+interface Connection {
+    pageInfo: PageInfo!
+    edges: [Edge]
+    nodes: [Node]
+}
+
+type PageInfo {
+    hasNextPage: Boolean!
+    hasPreviousPage: Boolean!
+    startCursor: String
+    endCursor: String
+}
+
+"""
+Notifications
+"""
 type NotificationBatch {
     yesterday: [Notification!]!
     thisWeek: [Notification!]!
@@ -59,15 +84,19 @@ enum NotificationType {
     POST_CREATED
 }
 
-type User {
+"""
+User
+"""
+type User implements Node {
     id: ID!
     username: String!
     role: String!
-    profile: UserProfile
+    profile: UserProfile!
     email: String
-    stats: UserStats
-    followers: [User!]
-    followings: [User!]
+    stats: UserStats!
+    followers(first: Int, after: String): UserConnection!
+    followings(first: Int, after: String): UserConnection!
+    posts(first: Int, after: String): PostConnection!
 }
 
 type UserProfile {
@@ -85,6 +114,17 @@ type UserStats {
     totalPosts: Int!
 }
 
+type UserEdge implements Edge {
+    cursor: String!
+    node: User!
+}
+
+type UserConnection implements Connection {
+    nodes: [User!]
+    edges: [UserEdge!]
+    pageInfo: PageInfo!
+}
+
 input RegisterUserInput {
     username: String! @NotBlank(message: "Username must not be blank")
     firstName: String! @NotBlank(message: "First name must not be blank")
@@ -95,10 +135,13 @@ input RegisterUserInput {
 }
 
 type RegisterUserResp {
-    id: String!
+    id: ID!
     message: String
 }
 
+"""
+Auth
+"""
 input LoginInput {
     emailOrUsername: String! @NotBlank(message: "Email or username must not be blank")
     password: String! @Size(min: 8, message: "Password must be at least 8 characters long")
@@ -128,39 +171,54 @@ enum PostVisibility {
     FRIENDS_ONLY
 }
 
-type Attachment {
+type Attachment implements Node {
     id: ID!
     title: String
     description: String
     originalLink: String!
-    optimizedLinks: [String!]
+    optimizedLinks: JSON
     createdAt: String!
     updatedAt: String
     deletedAt: String
 }
 
-type Post {
+"""
+Post
+"""
+type Post implements Node {
     id: ID!
     caption: String
     visibility: PostVisibility!
     author: User!
     attachments: [Attachment!]
-    createdAt: String!
-    updatedAt: String
-    deletedAt: String
+    totalLikes: Int
+    totalComments: Int
+    createdAt: Instant!
+    updatedAt: Instant
+    deletedAt: Instant
+}
+
+type PostEdge implements Edge {
+    node: Post!
+    cursor: String!
+}
+
+type PostConnection implements Connection {
+    nodes: [Post!]
+    edges: [PostEdge!]
+    pageInfo: PageInfo!
 }
 
 input CreatePostInput {
     caption: String
     visibility: PostVisibility = PUBLIC
-    attachmentIds: [ID!]!
+    attachmentIds: [ID!]
 }
 
 type CreatePostResp {
     post: Post!
     message: String
 }
-
 
 type SearchUserResp {
     id: ID!
