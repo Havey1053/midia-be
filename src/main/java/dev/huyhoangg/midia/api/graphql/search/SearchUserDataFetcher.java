@@ -29,6 +29,7 @@ public class SearchUserDataFetcher {
                             .username(user.getUsername() == null ? "" : user.getUsername())
                             .id(user.getId() == null ? "" : user.getId())
                             .avatar(user.getProfile() == null ? "" : user.getProfile().getAvatarUrl())
-                            .build()).collect(Collectors.toList());
+                            .build()).collect(Collectors.toList())
+                .subList(0, Math.min(10, srv.searchUserByKeyword(params).size()));
     }
 }
