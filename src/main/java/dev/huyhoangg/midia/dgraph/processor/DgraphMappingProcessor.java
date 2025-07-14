@@ -4,10 +4,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
-
 import dev.huyhoangg.midia.dgraph.annotation.DgraphNode;
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -31,12 +29,9 @@ public class DgraphMappingProcessor {
     public <T> T fromDgraphNode(String json, Class<T> clazz) throws JsonProcessingException {
         var type = clazz.getSimpleName();
         var jsonNode = objectMapper.readTree(json);
-        var dgraphType = jsonNode.get("dgraph.type").isArray()
-                ? jsonNode.get("dgraph.type").get(0).asText()
-                : null;
+        var dgraphType = jsonNode.get("dgraph.type").isArray() ? jsonNode.get("dgraph.type").get(0).asText() : null;
         if (!type.equals(dgraphType)) {
-            throw new IllegalArgumentException(
-                    "Class is not register as a Dgraph Type. Expected: " + type + ", Actual: " + dgraphType);
+            throw new IllegalArgumentException("Class is not register as a Dgraph Type. Expected: " + type + ", Actual: " + dgraphType);
         }
         if (!clazz.isAnnotationPresent(DgraphNode.class)) {
             throw new IllegalArgumentException("Class is not annotated with @DgraphNode");
@@ -44,8 +39,7 @@ public class DgraphMappingProcessor {
         return objectMapper.readValue(json, clazz);
     }
 
-    public <T> Collection<? extends T> fromDefaultQueryResponse(String json, Class<T> clazz)
-            throws JsonProcessingException {
+    public <T> Collection<T> fromDefaultQueryResponse(String json, Class<T> clazz) throws JsonProcessingException {
         var rootNode = objectMapper.readTree(json);
         if (!rootNode.isObject()) {
             throw new IllegalArgumentException("Excepted a JSON response from Dgraph, but received a non-object JSON.");
@@ -55,8 +49,7 @@ public class DgraphMappingProcessor {
             return null;
         }
         if (!dataNode.isArray()) {
-            throw new IllegalArgumentException(
-                    "Expected a JSON array for Dgraph node mapping, but received a non-array JSON.");
+            throw new IllegalArgumentException("Expected a JSON array for Dgraph node mapping, but received a non-array JSON.");
         }
         var arrayNode = (ArrayNode) dataNode;
         if (arrayNode.isEmpty()) {
@@ -67,17 +60,16 @@ public class DgraphMappingProcessor {
             if (node.isObject()) {
                 resultList.add(fromDgraphNode(node.toString(), clazz));
             } else {
-                throw new IllegalArgumentException(
-                        "Array contains non-object elements that cannot be mapped as Dgraph nodes.");
+                throw new IllegalArgumentException("Array contains non-object elements that cannot be mapped as Dgraph nodes.");
             }
         }
         return resultList;
     }
 
     private <T> T fromDgraphRelationship(JsonNode jsonNode, Class<T> clazz) {
-        //        if (!clazz.isAnnotationPresent(DgraphNode.class)) {
-        //           throw new IllegalArgumentException("Class is not annotated with @DgraphNode");
-        //        }
+//        if (!clazz.isAnnotationPresent(DgraphNode.class)) {
+//           throw new IllegalArgumentException("Class is not annotated with @DgraphNode");
+//        }
         return null;
     }
 }

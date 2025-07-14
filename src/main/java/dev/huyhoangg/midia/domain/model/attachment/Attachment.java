@@ -4,11 +4,12 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import dev.huyhoangg.midia.dgraph.annotation.DgraphNode;
 import dev.huyhoangg.midia.dgraph.annotation.DgraphPredicate;
+import dev.huyhoangg.midia.dgraph.annotation.Relationship;
 import dev.huyhoangg.midia.domain.model.DgraphBaseModel;
+import dev.huyhoangg.midia.domain.model.user.User;
 import lombok.*;
 
 import java.time.Instant;
-import java.util.Set;
 
 @Getter
 @Setter
@@ -22,17 +23,18 @@ public class Attachment extends DgraphBaseModel {
     @DgraphPredicate("id")
     private String id;
 
-    @DgraphPredicate("attachment.title")
-    private String title;
+    @DgraphPredicate("attachment.created_by")
+    @Relationship
+    private User createdBy;
 
-    @DgraphPredicate("attachment.description")
-    private String description;
+    @DgraphPredicate("attachment.type")
+    private AttachmentType type;
 
     @DgraphPredicate("attachment.original_link")
     private String originalLink;
 
     @DgraphPredicate("attachment.optimized_links")
-    private Set<String> optimizedLinks;
+    private String optimizedLinks;
 
     @DgraphPredicate("created_at")
     private Instant createdAt;

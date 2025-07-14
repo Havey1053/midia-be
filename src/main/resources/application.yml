@@ -1,6 +1,12 @@
 spring:
   application:
     name: midia_be
+  servlet:
+    multipart:
+      location: /tmp/uploads
+      max-file-size: 100MB
+      max-request-size: 200MB
+      file-size-threshold: 10MB
   data:
     redis:
       client-name: midia-be
@@ -18,6 +24,12 @@ spring:
             scope:
               - email
               - profile
+          github:
+            client-id: ${GITHUB_OAUTH2_CLIENT_ID}
+            client-secret: ${GITHUB_OAUTH2_CLIENT_SECRET}
+            scope:
+              - user:email
+              - read:user
   devtools:
     restart:
       enabled: false
@@ -80,7 +92,7 @@ dgs:
 
 jwt:
   signer-key: "3ac67e1f13d6744c9e5158c0508a91da54696589d871c20750f16a24838c49322096f9e541173311b2f11c94bc11734d157b7174bb78b0e2a57d3a2dd4f40ef0"
-  valid-duration: 60 # in seconds
+  valid-duration: 360 # in seconds
   refresh-duration: 3600 # in seconds
   issuer: "midia.io.vn"
 
@@ -99,8 +111,8 @@ reset-password:
   url: http://localhost:5173/update-password
   valid-duration: 900 
 
-gcs:
-  bucket: ${GCS_BUCKET_NAME:default}
+  gcs:
+    bucket: ${GCS_BUCKET_NAME:default}
 
 oauth2-login:
   redirect-uris:

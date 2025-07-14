@@ -143,7 +143,7 @@ public class DgraphUserRepository implements UserRepository {
             txn.commit();
 
             if (!isUpdate) {
-                return (String) response.getUidsMap().get(user.getId());
+                return response.getUidsMap().get(user.getId());
             }
 
             return user.getUid();
@@ -152,7 +152,6 @@ public class DgraphUserRepository implements UserRepository {
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public Collection<SocialAccount> findSocialAccountsByUserUid(String uid) {
         var query = String.format(
                 """
@@ -164,16 +163,14 @@ public class DgraphUserRepository implements UserRepository {
                     q(func: uid(sa)) @filter(type(SocialAccount)) {
                         uid
                         dgraph.type
-  	                    expand(_all_)
+                        expand(_all_)
                     }
                 }
                 """,
                 uid);
         return dgraphTemplate.executeReadOnlyQuery(txn -> {
             var response = txn.query(query);
-            var result =
-                    mappingProcessor.fromDefaultQueryResponse(response.getJson().toStringUtf8(), SocialAccount.class);
-            return (Collection<SocialAccount>) result;
+            return mappingProcessor.fromDefaultQueryResponse(response.getJson().toStringUtf8(), SocialAccount.class);
         });
     }
 

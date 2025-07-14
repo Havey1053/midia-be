@@ -47,17 +47,17 @@
 <post.author>: uid .
 <post.attachments>: [uid] .
 
-<attachment.title>: string .
-<attachment.description>: string .
 <attachment.original_link>: string .
-<attachment.optimized_links>: [string] .
+<attachment.optimized_links>: string .
+<attachment.type>: string .
+<attachment.created_by>: uid .
 
 type <Attachment> {
     id
-    attachment.title
-    attachment.description
     attachment.original_link
     attachment.optimized_links
+    attachment.type
+    attachment.created_by
     created_at
     updated_at
     deleted_at
@@ -120,6 +120,7 @@ type <UserStats> {
 	user_stats.total_followings
 	user_stats.total_posts
 }
+
 type <Notification> {
 	id
 	notification.type
