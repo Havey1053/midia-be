@@ -41,12 +41,15 @@ public class UserCommonServiceImpl implements UserCommonService {
 
     @Override
     public RegisterUserResp registerUser(RegisterUserInput input) {
+        log.info("1");
         if (userRepository.existsByUsername(input.getUsername())) throw new IllegalArgumentException("Username exists");
+        log.info("2");
         if (userRepository.existsByEmail(input.getEmail())) throw new IllegalArgumentException("Email already taken");
         var userDob = input.getDob();
         if (userDob != null && !userDob.isBefore(LocalDate.now().minusYears(12))) {
             throw new IllegalArgumentException("User must be at least 12 years old");
         }
+        log.info("3");
         var role = roleRepository.findByName("USER").orElseThrow(() -> new RuntimeException("Role User not available"));
         var userProfile = UserProfile.builder()
                 .fullName(
@@ -64,9 +67,11 @@ public class UserCommonServiceImpl implements UserCommonService {
                 .createdAt(Instant.now())
                 .updatedAt(Instant.now())
                 .build();
+        log.info("4");
         userRepository.save(user);
         userEventProducer.produceUserEmailVerifiedEvent(
                 new UserEmailVerificationPayload(user.getId(), user.getEmail(), userProfile.getFullName()));
+        log.info("5");
         return RegisterUserResp.newBuilder()
                 .id(user.getId())
                 .message("User registered successfully")

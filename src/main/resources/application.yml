@@ -95,8 +95,8 @@ email-verification:
   url: ${web-frontend-url}/email-verify
   valid-duration: 900 # in seconds
 
-gcs:
-  bucket: ${GCS_BUCKET_NAME:default}
+#gcs:
+#  bucket: ${GCS_BUCKET_NAME:default}
 
 oauth2-login:
   redirect-uris:

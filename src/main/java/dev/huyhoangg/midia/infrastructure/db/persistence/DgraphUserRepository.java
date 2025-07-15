@@ -59,7 +59,11 @@ public class DgraphUserRepository implements UserRepository {
                 .build();
         return dgraphTemplate.executeReadOnlyQuery(txn -> {
             var vars = Collections.singletonMap("$username", username);
+            log.info("vars: {}", vars);
+            log.info("username: {}", username);
+            log.info("Query: {}", query);
             var response = txn.queryWithVars(query, vars);
+            log.info("response: {}", response.getJson());
             var jsonTree = objectMapper.readTree(response.getJson().toStringUtf8());
             var result = objectMapper.readValue(
                     jsonTree.get("q").toString(), new TypeReference<List<Map<String, Object>>>() {});

@@ -32,6 +32,7 @@ public class DgraphTemplate {
         try (var txn = dgraphClient.newReadOnlyTransaction()) {
             return action.apply(txn);
         } catch (JsonProcessingException | RuntimeException e) {
+            e.printStackTrace();
             throw new RuntimeException("Error mapping Dgraph response", e);
         }
     }
