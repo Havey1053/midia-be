@@ -1,6 +1,6 @@
 <created_at>: datetime .
 <deleted_at>: datetime @index(hour) .
-<id>: string @index(hash) @upsert .
+<id>: string @index(exact) @upsert .
 <updated_at>: datetime .
 
 <permission.action>: string @index(exact) @upsert .
@@ -23,6 +23,7 @@
 <user.social_accounts>: [uid] .
 <user.stats>: uid .
 <user.user_name>: string @index(trigram, hash) .
+<user.posts>: [uid] .
 
 <user_profile.avatar_url>: string .
 <user_profile.bio>: string .
@@ -47,6 +48,8 @@
 <post.visibility>: string .
 <post.author>: uid .
 <post.attachments>: [uid] .
+<post.total_likes> : int .
+<post.total_comments> : int .
 
 <attachment.original_link>: string .
 <attachment.optimized_links>: string .
@@ -77,6 +80,8 @@ type <Post> {
 	post.visibility
 	post.author
 	post.attachments
+	post.total_likes
+	post.total_comments
 }
 
 type <Role> {
@@ -106,6 +111,7 @@ type <User> {
 	user.social_accounts
 	user.stats
 	user.profile
+	user.posts
 }
 
 type <UserProfile> {

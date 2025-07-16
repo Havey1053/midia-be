@@ -7,8 +7,8 @@ type Mutation {
     refreshToken(refreshToken: String): RefreshTokenResp
     logout(accessToken: String, refreshToken: String): String
 
-    # Notification mutations
-    markNotificationAsRead(id: String!): Boolean!
+    # Notification
+    markNotificationAsRead(notificationId: ID!): Boolean!
     markAllNotificationsAsRead: Boolean!
 
     # Post
@@ -20,12 +20,13 @@ type Mutation {
 type Query {
     # User
     me: User
-    userProfile(id: String!): UserProfile
-    users: [User]
+    userProfile(userId: ID!): UserProfile
+    user(userId: ID!): User
+    users(first: Int, offset: Int): [User]
     searchUser(params: String): [SearchUserResp]
     # Post
-    posts(authorId: ID!): [Post!]
-    # Notification queries
+
+    # Notification
     notifications: NotificationBatch!
     unreadNotificationCount: Int!
 }
@@ -34,7 +35,14 @@ type Subscription {
     notificationUpdates: Notification!
 }
 
-# Add these new types
+enum Sort {
+    ASC
+    DESC
+}
+
+"""
+Notifications
+"""
 type NotificationBatch {
     yesterday: [Notification!]!
     thisWeek: [Notification!]!
@@ -59,15 +67,19 @@ enum NotificationType {
     POST_CREATED
 }
 
-type User {
+"""
+User
+"""
+type User @connection {
     id: ID!
     username: String!
     role: String!
-    profile: UserProfile
+    profile: UserProfile!
     email: String
-    stats: UserStats
-    followers: [User!]
-    followings: [User!]
+    stats: UserStats!
+    followers(first: Int, after: String): UserConnection
+    followings(first: Int, after: String): UserConnection
+    posts(first: Int, after: String, sort: Sort): PostConnection
 }
 
 type UserProfile {
@@ -80,9 +92,9 @@ type UserProfile {
 }
 
 type UserStats {
-    totalFollowings: Int!
-    totalFollowers: Int!
-    totalPosts: Int!
+    totalFollowings: Long!
+    totalFollowers: Long!
+    totalPosts: Long!
 }
 
 input RegisterUserInput {
@@ -95,10 +107,13 @@ input RegisterUserInput {
 }
 
 type RegisterUserResp {
-    id: String!
+    id: ID!
     message: String
 }
 
+"""
+Auth
+"""
 input LoginInput {
     emailOrUsername: String! @NotBlank(message: "Email or username must not be blank")
     password: String! @Size(min: 8, message: "Password must be at least 8 characters long")
@@ -128,39 +143,41 @@ enum PostVisibility {
     FRIENDS_ONLY
 }
 
-type Attachment {
+type Attachment @connection {
     id: ID!
-    title: String
-    description: String
     originalLink: String!
-    optimizedLinks: [String!]
+    optimizedLinks: JSON
     createdAt: String!
     updatedAt: String
     deletedAt: String
 }
 
-type Post {
+"""
+Post
+"""
+type Post @connection {
     id: ID!
     caption: String
     visibility: PostVisibility!
     author: User!
     attachments: [Attachment!]
-    createdAt: String!
-    updatedAt: String
-    deletedAt: String
+    totalLikes: Long!
+    totalComments: Long!
+    createdAt: Instant!
+    updatedAt: Instant
+    deletedAt: Instant
 }
 
 input CreatePostInput {
     caption: String
     visibility: PostVisibility = PUBLIC
-    attachmentIds: [ID!]!
+    attachmentIds: [ID!]
 }
 
 type CreatePostResp {
     post: Post!
     message: String
 }
-
 
 type SearchUserResp {
     id: ID!

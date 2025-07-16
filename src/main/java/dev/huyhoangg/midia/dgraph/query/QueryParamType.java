@@ -7,9 +7,7 @@ public enum QueryParamType {
     STRING("string"),
     INT("int"),
     BOOLEAN("bool"),
-    FLOAT("float"),
-    DATETIME("dateTime"),
-    UID("uid");
+    FLOAT("float");
 
     QueryParamType(String value) {
         this.value = value;

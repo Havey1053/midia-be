@@ -5,10 +5,7 @@ import dev.huyhoangg.midia.business.user.UserCommonService;
 import dev.huyhoangg.midia.codegen.types.User;
 import dev.huyhoangg.midia.codegen.types.UserProfile;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
@@ -25,17 +22,18 @@ public class UserDatafetcher {
 
     @DgsQuery
     @PreAuthorize("isAuthenticated()")
-    public UserProfile userProfile(@InputArgument String id) {
-        return userCommonService.getUserProfile(id);
+    public UserProfile userProfile(@InputArgument String userId) {
+        return userCommonService.getUserProfile(userId);
+    }
+
+    @DgsQuery
+    public User user(@InputArgument String userId) {
+        return userCommonService.getUserById(userId);
     }
 
     @DgsQuery
     @PreAuthorize("hasRole('ADMIN')")
-    public List<User> users(
-            @RequestParam(name = "page", defaultValue = "0", required = false) int page,
-            @RequestParam(name = "limit", defaultValue = "10", required = false) int limit
-    ) {
-        Pageable pageable = PageRequest.of(page, limit);
+    public List<User> users(@InputArgument Integer first, @InputArgument Integer offset) {
         return null;
     }
 }
