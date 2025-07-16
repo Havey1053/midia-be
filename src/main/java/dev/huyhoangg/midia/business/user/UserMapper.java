@@ -10,8 +10,6 @@ import org.mapstruct.Named;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 
 import java.time.LocalDate;
-import java.util.List;
-import java.util.Set;
 
 @Mapper(componentModel = "spring", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 public interface UserMapper {
@@ -22,23 +20,8 @@ public interface UserMapper {
     @Mapping(target = "followings", source = "followings")
     dev.huyhoangg.midia.codegen.types.User toGraphQLUserType(User user);
 
-    @Mapping(target = "createdAt", ignore = true)
-    @Mapping(target = "updatedAt", ignore = true)
-    @Mapping(target = "deletedAt", ignore = true)
-    @Mapping(target = "role", ignore = true) // role mapping from string requires repository
-    @Mapping(target = "followers", source = "followers")
-    @Mapping(target = "followings", source = "followings")
-    User toDomainUserType(dev.huyhoangg.midia.codegen.types.User user);
-
     @Mapping(target = "birthDate", source = "birthDate", qualifiedByName = "localDateToString")
     dev.huyhoangg.midia.codegen.types.UserProfile toGraphQLUserProfileType(UserProfile userProfile);
-
-    @Mapping(target = "birthDate", source = "birthDate", qualifiedByName = "stringToLocalDate")
-    UserProfile toDomainUserType(dev.huyhoangg.midia.codegen.types.UserProfile userProfile);
-
-    List<dev.huyhoangg.midia.codegen.types.User> toGraphQLUserType(Set<User> users);
-
-    Set<User> toDomainUserType(List<dev.huyhoangg.midia.codegen.types.User> users);
 
     dev.huyhoangg.midia.codegen.types.UserStats toGraphQLUserStatsType(UserStats userStats);
 
