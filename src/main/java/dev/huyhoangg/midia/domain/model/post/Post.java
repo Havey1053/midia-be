@@ -45,4 +45,12 @@ public class Post extends DgraphBaseModel {
     @DgraphPredicate("post.attachments")
     @Relationship
     private Set<Attachment> attachments;
+
+    @DgraphPredicate("post.total_likes")
+    @Builder.Default
+    private Long totalLikes = 0L;
+
+    @DgraphPredicate("post.total_comments")
+    @Builder.Default
+    private Long totalComments = 0L;
 }

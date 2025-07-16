@@ -35,26 +35,9 @@ type Subscription {
     notificationUpdates: Notification!
 }
 
-interface Node {
-    id: ID!
-}
-
-interface Edge {
-    cursor: String!
-    node: Node
-}
-
-interface Connection {
-    pageInfo: PageInfo!
-    edges: [Edge]
-    nodes: [Node]
-}
-
-type PageInfo {
-    hasNextPage: Boolean!
-    hasPreviousPage: Boolean!
-    startCursor: String
-    endCursor: String
+enum Sort {
+    ASC
+    DESC
 }
 
 """
@@ -87,16 +70,16 @@ enum NotificationType {
 """
 User
 """
-type User implements Node {
+type User @connection {
     id: ID!
     username: String!
     role: String!
     profile: UserProfile!
     email: String
     stats: UserStats!
-    followers(first: Int, after: String): UserConnection!
-    followings(first: Int, after: String): UserConnection!
-    posts(first: Int, after: String): PostConnection!
+    followers(first: Int, after: String): UserConnection
+    followings(first: Int, after: String): UserConnection
+    posts(first: Int, after: String, sort: Sort): PostConnection
 }
 
 type UserProfile {
@@ -109,20 +92,9 @@ type UserProfile {
 }
 
 type UserStats {
-    totalFollowings: Int!
-    totalFollowers: Int!
-    totalPosts: Int!
-}
-
-type UserEdge implements Edge {
-    cursor: String!
-    node: User!
-}
-
-type UserConnection implements Connection {
-    nodes: [User!]
-    edges: [UserEdge!]
-    pageInfo: PageInfo!
+    totalFollowings: Long!
+    totalFollowers: Long!
+    totalPosts: Long!
 }
 
 input RegisterUserInput {
@@ -171,10 +143,8 @@ enum PostVisibility {
     FRIENDS_ONLY
 }
 
-type Attachment implements Node {
+type Attachment @connection {
     id: ID!
-    title: String
-    description: String
     originalLink: String!
     optimizedLinks: JSON
     createdAt: String!
@@ -185,28 +155,17 @@ type Attachment implements Node {
 """
 Post
 """
-type Post implements Node {
+type Post @connection {
     id: ID!
     caption: String
     visibility: PostVisibility!
     author: User!
     attachments: [Attachment!]
-    totalLikes: Int
-    totalComments: Int
+    totalLikes: Long!
+    totalComments: Long!
     createdAt: Instant!
     updatedAt: Instant
     deletedAt: Instant
-}
-
-type PostEdge implements Edge {
-    node: Post!
-    cursor: String!
-}
-
-type PostConnection implements Connection {
-    nodes: [Post!]
-    edges: [PostEdge!]
-    pageInfo: PageInfo!
 }
 
 input CreatePostInput {

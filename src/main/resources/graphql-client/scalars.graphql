@@ -4,3 +4,4 @@ scalar Date
   )
 scalar Instant
 scalar JSON
+scalar Long

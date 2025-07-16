@@ -3,21 +3,20 @@ package dev.huyhoangg.midia.business.user;
 import dev.huyhoangg.midia.domain.model.user.User;
 import dev.huyhoangg.midia.domain.model.user.UserProfile;
 import dev.huyhoangg.midia.domain.model.user.UserStats;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.Named;
-import org.mapstruct.NullValuePropertyMappingStrategy;
+import org.mapstruct.*;
 
 import java.time.LocalDate;
 
 @Mapper(
         componentModel = "spring",
-        nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE
+        nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE,
+        unmappedTargetPolicy = ReportingPolicy.IGNORE
 )
 public interface UserMapper {
     @Mapping(target = "role", expression = "java(user.getRole().getName())")
-    @Mapping(target = "followers", source = "followers")
-    @Mapping(target = "followings", source = "followings")
+    @Mapping(target = "followers", ignore = true)
+    @Mapping(target = "followings", ignore = true)
+    @Mapping(target = "posts", ignore = true)
     dev.huyhoangg.midia.codegen.types.User toGraphQLUserType(User user);
 
     @Mapping(target = "birthDate", source = "birthDate", qualifiedByName = "localDateToString")
@@ -28,10 +27,5 @@ public interface UserMapper {
     @Named("localDateToString")
     default String localDateToString(LocalDate localDate) {
         return localDate == null ? null : localDate.toString();
-    }
-
-    @Named("stringToLocalDate")
-    default String stringToLocalDate(String date) {
-        return date == null ? null : LocalDate.parse(date).toString();
     }
 }
