@@ -1,6 +1,5 @@
 package dev.huyhoangg.midia.infrastructure.db.persistence;
 
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.protobuf.ByteString;
 import dev.huyhoangg.midia.dgraph.processor.DgraphMappingProcessor;
@@ -17,7 +16,6 @@ import org.springframework.stereotype.Repository;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 @Repository
@@ -84,4 +82,23 @@ public class DgraphPostRepository implements PostRepository {
         post.setDeletedAt(Instant.now());
         save(post);
     }
+
+    @Override
+    public Optional<Post> findByCommentsId(String commentId) {
+    String query = QueryBuilder.builder()
+            .queryName("find_post_by_comment")
+            .queryParams(new QueryParams("$commentId", QueryParamType.STRING))
+            .forType(Post.class)
+            .filterEquals("post.comments.comment.id", "$commentId")
+            .limit(1)
+            .build();
+
+    return dgraphTemplate.executeReadOnlyQueryReturnOptional(txn -> {
+        var vars = Collections.singletonMap("$commentId", commentId);
+        var resp = txn.queryWithVars(query, vars);
+        var result = mappingProcessor
+            .fromDefaultQueryResponse(resp.getJson().toStringUtf8(), Post.class);
+        return result.iterator().next();
+    });
+}
 } 
