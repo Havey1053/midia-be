@@ -1,9 +1,6 @@
 package dev.huyhoangg.midia.business.user;
 
-import dev.huyhoangg.midia.codegen.types.RegisterUserInput;
-import dev.huyhoangg.midia.codegen.types.RegisterUserResp;
-import dev.huyhoangg.midia.codegen.types.User;
-import dev.huyhoangg.midia.codegen.types.UserProfile;
+import dev.huyhoangg.midia.codegen.types.*;
 
 import java.util.List;
 
@@ -24,6 +21,8 @@ public interface UserCommonService {
     User getUserByUsername(String username);
 
     User getUserByEmail(String email);
+
+    User getUserByPost(Post post);
 
     List<dev.huyhoangg.midia.domain.model.user.User> searchUserByKeyword(String kw);
 

@@ -9,6 +9,7 @@ import dev.huyhoangg.midia.codegen.types.Notification;
 import dev.huyhoangg.midia.codegen.types.NotificationBatch;
 import dev.huyhoangg.midia.codegen.types.NotificationType;
 import dev.huyhoangg.midia.business.notification.NotificationException;
+import dev.huyhoangg.midia.domain.model.post.Post;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import reactor.core.publisher.Flux;
@@ -102,7 +103,7 @@ public class NotificationDataFetcher {
     }
 
     private dev.huyhoangg.midia.codegen.types.Post convertPost(
-            dev.huyhoangg.midia.domain.model.post.Post post) {
+            Post post) {
         if (post == null) {
             return null;
         }
