@@ -73,7 +73,7 @@ public class DgraphTemplate {
         }
     }
 
-    public void executeUpsert(String query, DgraphProto.Mutation ...mutations) {
+    public void executeUpsert(String query, DgraphProto.Mutation... mutations) {
         try (var txn = dgraphClient.newTransaction()) {
             try {
                 var request = DgraphProto.Request.newBuilder()
@@ -92,7 +92,7 @@ public class DgraphTemplate {
         }
     }
 
-    public boolean executeUpsertReturnSuccess(String query, DgraphProto.Mutation ...mutations) {
+    public boolean executeUpsertReturnSuccess(String query, DgraphProto.Mutation... mutations) {
         try (var txn = dgraphClient.newTransaction()) {
             try {
                 var request = DgraphProto.Request.newBuilder()
