@@ -1,5 +1,6 @@
 package dev.huyhoangg.midia.business.user;
 
+import dev.huyhoangg.midia.codegen.types.Post;
 import dev.huyhoangg.midia.codegen.types.RegisterUserInput;
 import dev.huyhoangg.midia.codegen.types.RegisterUserResp;
 import dev.huyhoangg.midia.domain.event.UserEmailVerificationPayload;
@@ -39,12 +40,14 @@ public class UserCommonServiceImpl implements UserCommonService {
     private final UserProfileRepository upRepo;
     private final SearchUserRepository suRepo;
 
+    private static final int MIN_AGE = 12;
+
     @Override
     public RegisterUserResp registerUser(RegisterUserInput input) {
         if (userRepository.existsByUsername(input.getUsername())) throw new IllegalArgumentException("Username exists");
         if (userRepository.existsByEmail(input.getEmail())) throw new IllegalArgumentException("Email already taken");
         var userDob = input.getDob();
-        if (userDob != null && !userDob.isBefore(LocalDate.now().minusYears(12))) {
+        if (userDob != null && !userDob.isBefore(LocalDate.now().minusYears(MIN_AGE))) {
             throw new IllegalArgumentException("User must be at least 12 years old");
         }
         var role = roleRepository.findByName("USER").orElseThrow(() -> new RuntimeException("Role User not available"));
@@ -87,7 +90,6 @@ public class UserCommonServiceImpl implements UserCommonService {
     @Override
     public dev.huyhoangg.midia.codegen.types.User getMyInfo() {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
-        log.info("authentication: {}", authentication);
         var jwt = (Jwt) authentication.getPrincipal();
         var userId = jwt.getSubject();
 
@@ -129,6 +131,13 @@ public class UserCommonServiceImpl implements UserCommonService {
     @Override
     public dev.huyhoangg.midia.codegen.types.User getUserByEmail(String email) {
         var user = userRepository.findByEmail(email).orElseThrow(UserNotExistsException::new);
+        return userMapper.toGraphQLUserType(user);
+    }
+
+    @Override
+    public dev.huyhoangg.midia.codegen.types.User getUserByPost(Post post) {
+        var postId = post.getId();
+        var user = userRepository.findByPostId(postId).orElseThrow(UserNotExistsException::new);
         return userMapper.toGraphQLUserType(user);
     }
 

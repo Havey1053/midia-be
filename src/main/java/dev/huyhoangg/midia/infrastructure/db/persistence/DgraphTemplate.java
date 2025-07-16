@@ -10,7 +10,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
 import java.util.Optional;
 
 @Component
@@ -32,6 +31,7 @@ public class DgraphTemplate {
         try (var txn = dgraphClient.newReadOnlyTransaction()) {
             return action.apply(txn);
         } catch (JsonProcessingException | RuntimeException e) {
+            log.error("Error mapping Dgraph response : {}", e.getMessage(), e);
             throw new RuntimeException("Error mapping Dgraph response", e);
         }
     }

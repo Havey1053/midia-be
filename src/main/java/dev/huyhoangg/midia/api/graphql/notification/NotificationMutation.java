@@ -17,10 +17,10 @@ public class NotificationMutation {
 
     @DgsMutation
     @PreAuthorize("isAuthenticated()")
-    public boolean markNotificationAsRead(@InputArgument String id) {
-        validateNotificationId(id);
+    public boolean markNotificationAsRead(@InputArgument String notificationId) {
+        validateNotificationId(notificationId);
         try {
-            notificationService.markAsRead(id);
+            notificationService.markAsRead(notificationId);
             return true;
         } catch (NotificationException e) {
             throw e;

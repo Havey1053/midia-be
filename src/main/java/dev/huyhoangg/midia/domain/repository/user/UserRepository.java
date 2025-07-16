@@ -22,4 +22,6 @@ public interface UserRepository {
     User save(User user);
 
     Collection<SocialAccount> findSocialAccountsByUserUid(String uid);
+
+    Optional<User> findByPostId(String postId);
 }
