@@ -47,4 +47,7 @@ public class Post extends DgraphBaseModel {
     @DgraphPredicate("post.attachments")
     @Relationship
     private Set<Attachment> attachments;
+
+    @DgraphPredicate("post.like_count")
+    private int likeCount;
 }
