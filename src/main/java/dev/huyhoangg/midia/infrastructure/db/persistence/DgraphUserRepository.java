@@ -175,6 +175,37 @@ public class DgraphUserRepository implements UserRepository {
     }
 
     @Override
+    public Optional<User> findByPostId(String postId) {
+        var query = """
+                find_author_by_post_id($post_id: string) {
+                    var(func: type(Post)) @filter(eq(post.id, $post_id)) {
+                        post.author {
+                            user_id as uid
+                        }
+                    }
+                
+                    q(func: uid(user_id)) @filter(type(User)) {
+                        uid
+                        dgraph.type
+                        expand(_all_) {
+                            uid
+                            dgraph.type
+                            expand(UserProfile, UserStats, Role)
+                        }
+                    }
+                }
+                """;
+
+        return dgraphTemplate.executeReadOnlyQueryReturnOptional(txn -> {
+            var vars = Collections.singletonMap("$post_id", postId);
+            var response = txn.queryWithVars(query, vars);
+            var result =
+                    mappingProcessor.fromDefaultQueryResponse(response.getJson().toStringUtf8(), User.class);
+            return result.iterator().next();
+        });
+    }
+
+    @Override
     public Optional<User> findUserByUid(String uid) {
         var query = String.format(
                 """

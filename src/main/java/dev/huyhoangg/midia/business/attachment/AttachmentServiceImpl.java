@@ -49,7 +49,6 @@ public class AttachmentServiceImpl implements AttachmentService {
         if (file.isEmpty()) {
             throw new IllegalArgumentException("File is empty");
         }
-
         var filename = file.getOriginalFilename();
 
         if (filename == null || filename.isBlank()) {
@@ -82,11 +81,13 @@ public class AttachmentServiceImpl implements AttachmentService {
         var buffer = inputStream.readAllBytes();
         var originalFuture = objectStorageService.put(
                 appendExtension(baseKey, extension), new ByteArrayInputStream(buffer), contentType);
-        var user = new User();
-        user.setUid(userUid);
 
         return originalFuture.thenApply(originalKey -> {
             attachmentEventProducer.sendAttachmentCreatedEvent(new AttachmentCreatedPayload(id, originalKey));
+            User user = new User();
+            user.setUid(userUid);
+            user.setIsLocked(null);
+            user.setIsEmailVerified(null);
 
             var attachment = Attachment.builder()
                     .id(id)
@@ -98,6 +99,16 @@ public class AttachmentServiceImpl implements AttachmentService {
                     .build();
             return attachmentRepository.save(attachment);
         });
+    }
+
+    @Override
+    public Attachment getAttachmentById(String id) {
+        return attachmentRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public java.util.List<Attachment> getAllAttachments() {
+        return attachmentRepository.findAll();
     }
 
     private String getFolder(String extension) {

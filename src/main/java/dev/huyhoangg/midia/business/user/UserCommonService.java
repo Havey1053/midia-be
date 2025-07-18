@@ -1,10 +1,6 @@
 package dev.huyhoangg.midia.business.user;
 
-import dev.huyhoangg.midia.codegen.types.RegisterUserInput;
-import dev.huyhoangg.midia.codegen.types.RegisterUserResp;
-import dev.huyhoangg.midia.codegen.types.UpdatePasswordResp;
-import dev.huyhoangg.midia.codegen.types.User;
-import dev.huyhoangg.midia.codegen.types.UserProfile;
+import dev.huyhoangg.midia.codegen.types.*;
 
 import java.util.List;
 
@@ -26,7 +22,13 @@ public interface UserCommonService {
 
     User getUserByEmail(String email);
 
+    User getUserByPost(Post post);
+
     List<dev.huyhoangg.midia.domain.model.user.User> searchUserByKeyword(String kw);
 
     UpdatePasswordResp updatePassword(dev.huyhoangg.midia.codegen.types.UpdatePasswordInput input);
+
+    UserProfile editUserProfile(String userId, dev.huyhoangg.midia.domain.model.user.UserProfile profile);
+
+    dev.huyhoangg.midia.domain.model.user.User editUserInformation(String id, String username, String email);
 }

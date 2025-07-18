@@ -55,7 +55,8 @@ public class SecurityConfig {
         "/swagger-ui/**",
         "/favicon.ico",
         "/api/send-reset-email",
-        "/api/check-email-exists"
+        "/api/check-email-exists",
+        "/api/v1/attachments"
     };
 
     private final CorsProperties corsProperties;

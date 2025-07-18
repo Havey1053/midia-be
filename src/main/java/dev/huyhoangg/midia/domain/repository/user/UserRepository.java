@@ -24,4 +24,6 @@ public interface UserRepository {
     void updatePassword(String userId, String newPassword);
 
     Collection<SocialAccount> findSocialAccountsByUserUid(String uid);
+
+    Optional<User> findByPostId(String postId);
 }

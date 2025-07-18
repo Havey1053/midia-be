@@ -8,4 +8,8 @@ import java.util.concurrent.CompletableFuture;
 public interface AttachmentService {
 
     CompletableFuture<Attachment> createAttachmentFromFile(MultipartFile file);
+
+    Attachment getAttachmentById(String id);
+    
+    java.util.List<Attachment> getAllAttachments();
 } 
