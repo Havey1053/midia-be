@@ -53,11 +53,17 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
+    public dev.huyhoangg.midia.codegen.types.Post getPost(String postId) {
+        return postMapper.toGraphQLPost(postRepository
+                .findById(postId)
+                .orElseThrow(() -> new RuntimeException("Post not found with id: " + postId)));
+    }
+
+    @Override
     public CreatePostResp createPost(CreatePostInput input) {
         var jwt = (Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         var userId = jwt.getSubject();
-        User currentUser =
-                userRepository.findById(userId).orElseThrow(UserNotExistsException::new);
+        User currentUser = userRepository.findById(userId).orElseThrow(UserNotExistsException::new);
 
         Post post = Post.builder()
                 .id(UUID.randomUUID().toString())
