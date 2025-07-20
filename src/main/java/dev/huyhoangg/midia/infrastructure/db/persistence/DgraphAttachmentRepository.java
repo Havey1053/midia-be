@@ -1,5 +1,7 @@
 package dev.huyhoangg.midia.infrastructure.db.persistence;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.protobuf.ByteString;
 import dev.huyhoangg.midia.dgraph.processor.DgraphMappingProcessor;
 import dev.huyhoangg.midia.dgraph.query.QueryBuilder;
@@ -14,6 +16,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
 import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -22,6 +25,7 @@ import java.util.Optional;
 public class DgraphAttachmentRepository implements AttachmentRepository {
     private final DgraphMappingProcessor mappingProcessor;
     private final DgraphTemplate dgraphTemplate;
+    private final ObjectMapper objectMapper;
 
     @Override
     public Attachment save(Attachment attachment) {
@@ -65,6 +69,31 @@ public class DgraphAttachmentRepository implements AttachmentRepository {
             var response = txn.queryWithVars(query, vars);
             var result = mappingProcessor.fromDefaultQueryResponse(response.getJson().toStringUtf8(), Attachment.class);
             return result.iterator().next();
+        });
+    }
+
+    @Override
+    public List<Attachment> findByPostId(String postId) {
+        var query = """
+                query find_attachment_by_post_id($post_id: string) {
+                    var(func: type(Post)) @filter(eq(id, $post_id)) {
+                        post.attachments {
+                            attachmentId as uid
+                        }
+                    }
+                
+                    q(func: uid(attachmentId)) @filter(type(Attachment)) {
+                        uid
+                        dgraph.type
+                        expand(_all_)
+                    }
+                }
+                """;
+        return dgraphTemplate.executeReadOnlyQuery(txn -> {
+            var vars = Collections.singletonMap("$post_id", postId);
+            var response = txn.queryWithVars(query, vars);
+            var result = objectMapper.readTree(response.getJson().toStringUtf8()).get("q").toString();
+            return objectMapper.readValue(result, new TypeReference<>() {});
         });
     }
 

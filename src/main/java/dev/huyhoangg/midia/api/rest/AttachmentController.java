@@ -90,7 +90,7 @@ public class AttachmentController {
     public ResponseEntity<Map<String, String>> getAttachmentUrls(@RequestBody ArrayList<String> ids) {
         Map<String, String> result = new HashMap<>();
         for (String id : ids) {
-            var attachment = attachmentService.getAttachmentById(id);
+            var attachment = attachmentService.getAttachment(id);
             if (attachment != null) {
                 String objectKey = attachment.getOriginalLink();
                 String url = objectStorageService.getObjectUrl(objectKey); // trả về signed URL

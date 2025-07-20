@@ -18,6 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.*;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -75,6 +76,17 @@ public class AttachmentServiceImpl implements AttachmentService {
         }
     }
 
+    @Override
+    public Attachment getAttachment(String id) {
+        return attachmentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Attachment not found"));
+    }
+
+    @Override
+    public List<Attachment> getAttachmentsByPostId(String postId) {
+        return attachmentRepository.findByPostId(postId);
+    }
+
     @Async("asyncExecutor")
     protected CompletableFuture<Attachment> createAttachmentForImage(
             String id, String userUid, String folderName, String extension, String contentType, InputStream inputStream)
@@ -129,16 +141,6 @@ public class AttachmentServiceImpl implements AttachmentService {
                     .build();
             return attachmentRepository.save(attachment);
         });
-    }
-
-    @Override
-    public Attachment getAttachmentById(String id) {
-        return attachmentRepository.findById(id).orElse(null);
-    }
-
-    @Override
-    public java.util.List<Attachment> getAllAttachments() {
-        return attachmentRepository.findAll();
     }
 
     private String getFolder(String extension) {
