@@ -1,5 +1,10 @@
 spring:
- cloud:
-   gcp:
-     credentials:
-       location: file:/D:/midia/groovy-legacy-464200-f1-84fef894bb47.json
+  cloud:
+    gcp:
+      credentials:
+        location: classpath:/gc-sa-462516-r4-5eaf3a0b86f0.json
+
+logging:
+  level:
+    root: info
+    dev.huyhoangg.midia: debug

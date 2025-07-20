@@ -1,8 +1,6 @@
 package dev.huyhoangg.midia.business.user;
 
 import dev.huyhoangg.midia.codegen.types.Post;
-import dev.huyhoangg.midia.codegen.types.RegisterUserInput;
-import dev.huyhoangg.midia.codegen.types.RegisterUserResp;
 import dev.huyhoangg.midia.codegen.types.UpdatePasswordResp;
 import dev.huyhoangg.midia.domain.event.UserEmailVerificationPayload;
 import dev.huyhoangg.midia.domain.model.user.User;
@@ -44,7 +42,8 @@ public class UserCommonServiceImpl implements UserCommonService {
     private static final int MIN_AGE = 12;
 
     @Override
-    public RegisterUserResp registerUser(RegisterUserInput input) {
+    public dev.huyhoangg.midia.codegen.types.RegisterUserResp registerUser(
+            dev.huyhoangg.midia.codegen.types.RegisterUserInput input) {
         if (userRepository.existsByUsername(input.getUsername())) throw new IllegalArgumentException("Username exists");
         if (userRepository.existsByEmail(input.getEmail())) throw new IllegalArgumentException("Email already taken");
         var userDob = input.getDob();
@@ -69,9 +68,11 @@ public class UserCommonServiceImpl implements UserCommonService {
                 .updatedAt(Instant.now())
                 .build();
         userRepository.save(user);
+
         userEventProducer.produceUserEmailVerifiedEvent(
                 new UserEmailVerificationPayload(user.getId(), user.getEmail(), userProfile.getFullName()));
-        return RegisterUserResp.newBuilder()
+
+        return dev.huyhoangg.midia.codegen.types.RegisterUserResp.newBuilder()
                 .id(user.getId())
                 .message("User registered successfully")
                 .build();

@@ -15,6 +15,7 @@ type Mutation {
     createPost(input: CreatePostInput!): CreatePostResp
     # User
     editUserProfile(input: EditUserInput): UserProfile
+    toggleFollow(targetUserId: ID!): Boolean!
 }
 
 type Query {

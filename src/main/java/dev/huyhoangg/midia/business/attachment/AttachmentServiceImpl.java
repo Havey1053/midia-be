@@ -65,7 +65,9 @@ public class AttachmentServiceImpl implements AttachmentService {
             if (folderName.equals("images/")) {
                 return createAttachmentForImage(id, currentUserUid, folderName, extension, contentType, inputStream);
             }
-
+            if (folderName.equals("videos/")) {
+                return createAttachmentForVideo(id, currentUserUid, folderName, extension, contentType, inputStream);
+            }
             throw new IllegalArgumentException("Unsupported file type");
         } catch (IOException e) {
             log.error("Failed to upload file", e);
@@ -93,6 +95,34 @@ public class AttachmentServiceImpl implements AttachmentService {
                     .id(id)
                     .originalLink(originalKey)
                     .type(AttachmentType.IMAGE)
+                    .createdBy(user)
+                    .createdAt(Instant.now())
+                    .updatedAt(Instant.now())
+                    .build();
+            return attachmentRepository.save(attachment);
+        });
+    }
+
+    @Async("asyncExecutor")
+    protected CompletableFuture<Attachment> createAttachmentForVideo(
+            String id, String userUid, String folderName, String extension, String contentType, InputStream inputStream)
+            throws IOException {
+        var baseKey = folderName + id;
+        var buffer = inputStream.readAllBytes();
+        var originalFuture = objectStorageService.put(
+                appendExtension(baseKey, extension), new ByteArrayInputStream(buffer), contentType);
+
+        return originalFuture.thenApply(originalKey -> {
+            attachmentEventProducer.sendAttachmentCreatedEvent(new AttachmentCreatedPayload(id, originalKey));
+            User user = new User();
+            user.setUid(userUid);
+            user.setIsLocked(null);
+            user.setIsEmailVerified(null);
+
+            var attachment = Attachment.builder()
+                    .id(id)
+                    .originalLink(originalKey)
+                    .type(AttachmentType.VIDEO)
                     .createdBy(user)
                     .createdAt(Instant.now())
                     .updatedAt(Instant.now())
