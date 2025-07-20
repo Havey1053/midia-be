@@ -148,9 +148,9 @@ type Attachment @connection {
     id: ID!
     originalLink: String!
     optimizedLinks: JSON
-    createdAt: String!
-    updatedAt: String
-    deletedAt: String
+    createdAt: Instant!
+    updatedAt: Instant
+    deletedAt: Instant
 }
 
 """
