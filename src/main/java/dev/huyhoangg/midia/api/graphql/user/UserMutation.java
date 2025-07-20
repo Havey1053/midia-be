@@ -4,6 +4,7 @@ import com.netflix.graphql.dgs.DgsComponent;
 import com.netflix.graphql.dgs.DgsMutation;
 import com.netflix.graphql.dgs.InputArgument;
 import dev.huyhoangg.midia.business.user.UserCommonService;
+import dev.huyhoangg.midia.business.user.UserInteractionService;
 import dev.huyhoangg.midia.codegen.types.EditUserInput;
 import dev.huyhoangg.midia.codegen.types.RegisterUserInput;
 import dev.huyhoangg.midia.codegen.types.RegisterUserResp;
@@ -18,6 +19,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 @RequiredArgsConstructor
 public class UserMutation {
     private final UserCommonService userCommonService;
+    private final UserInteractionService userInteractionService;
 
     @DgsMutation
     public RegisterUserResp registerUser(@InputArgument RegisterUserInput input) {
@@ -44,5 +46,12 @@ public class UserMutation {
                 .phoneNumber(p.getPhoneNumber())
                 .username(u.getUsername())
                 .build();
+    }
+
+    @DgsMutation
+    @PreAuthorize("isAuthenticated()")
+    public Boolean toggleFollow(@InputArgument String targetUserId) {
+        var currentUser = userCommonService.getMyInfo();
+        return userInteractionService.toggleFollow(currentUser.getId(), targetUserId);
     }
 }
