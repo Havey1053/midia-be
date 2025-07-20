@@ -54,4 +54,11 @@ public class UserMutation {
         var currentUser = userCommonService.getMyInfo();
         return userInteractionService.toggleFollow(currentUser.getId(), targetUserId);
     }
+
+    @DgsMutation
+    @PreAuthorize("isAuthenticated()")
+    public Boolean toggleFollow(@InputArgument String targetUserId) {
+        var currentUser = userCommonService.getMyInfo();
+        return userInteractionService.toggleFollow(currentUser.getId(), targetUserId);
+    }
 }
