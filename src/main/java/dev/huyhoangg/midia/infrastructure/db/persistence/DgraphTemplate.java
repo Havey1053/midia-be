@@ -2,14 +2,12 @@ package dev.huyhoangg.midia.infrastructure.db.persistence;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import dev.huyhoangg.midia.infrastructure.db.DgraphExecuteException;
-import io.dgraph.DgraphClient;
-import io.dgraph.DgraphProto;
-import io.dgraph.Transaction;
-import io.dgraph.TxnException;
+import io.dgraph.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.util.Arrays;
 import java.util.Optional;
 
 @Component
@@ -75,19 +73,39 @@ public class DgraphTemplate {
         }
     }
 
-    public void executeUpsert(String query, DgraphProto.Mutation mutation) {
+    public void executeUpsert(String query, DgraphProto.Mutation ...mutations) {
         try (var txn = dgraphClient.newTransaction()) {
             try {
                 var request = DgraphProto.Request.newBuilder()
                         .setQuery(query)
-                        .addMutations(mutation)
+                        .addAllMutations(Arrays.stream(mutations).toList())
                         .setCommitNow(true)
                         .build();
                 txn.doRequest(request);
                 txn.close();
             } catch (TxnException e) {
-                log.debug("Error executing upsert", e);
+                log.error("Error executing upsert", e);
                 throw new DgraphExecuteException(e);
+            } finally {
+                txn.discard();
+            }
+        }
+    }
+
+    public boolean executeUpsertReturnSuccess(String query, DgraphProto.Mutation ...mutations) {
+        try (var txn = dgraphClient.newTransaction()) {
+            try {
+                var request = DgraphProto.Request.newBuilder()
+                        .setQuery(query)
+                        .addAllMutations(Arrays.stream(mutations).toList())
+                        .setCommitNow(true)
+                        .build();
+                txn.doRequest(request);
+                txn.close();
+                return true;
+            } catch (Exception e) {
+                log.error("Error executing upsert", e);
+                return false;
             } finally {
                 txn.discard();
             }
