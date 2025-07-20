@@ -38,15 +38,14 @@ public class UserMutation {
                 .build());
 
         User u = userCommonService.editUserInformation(input.getUserId(), input.getUsername(), input.getEmail());
-        p.setUsername(u.getUsername());
-        return p;
-    }
-
-    @DgsMutation
-    @PreAuthorize("isAuthenticated()")
-    public Boolean toggleFollow(@InputArgument String targetUserId) {
-        var currentUser = userCommonService.getMyInfo();
-        return userInteractionService.toggleFollow(currentUser.getId(), targetUserId);
+        return dev.huyhoangg.midia.codegen.types.UserProfile.newBuilder()
+                .bio(p.getBio())
+                .avatarUrl(p.getAvatarUrl())
+                .birthDate(p.getBirthDate())
+                .fullName(p.getFullName())
+                .phoneNumber(p.getPhoneNumber())
+                .username(u.getUsername())
+                .build();
     }
 
     @DgsMutation
