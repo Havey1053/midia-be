@@ -164,6 +164,7 @@ type Post @connection {
     visibility: PostVisibility!
     author: User!
     attachments: [Attachment!]
+    comments(first: Int!, after: String): CommentConnection!
     totalLikes: Long!
     totalComments: Long!
     createdAt: Instant!
@@ -198,4 +199,36 @@ input EditUserInput {
     email: String
     phoneNumber: String
     gender: String
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+  startCursor: String
+  endCursor: String
+}
+
+"""
+Comment
+"""
+type Comment @connection {
+  id: ID!
+  author: User!
+  content: String!
+  parent: Comment
+  replies(first: Int!, after: String): CommentConnection!
+  createdAt: Instant!
+  updatedAt: Instant
+  deletedAt: Instant
+  totalLikes: Long!
+}
+
+type CommentConnection {
+  edges: [CommentEdge!]!
+  pageInfo: PageInfo!
+}
+
+type CommentEdge {
+  node: Comment!
+  cursor: String!
 }
