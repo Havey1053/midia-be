@@ -17,6 +17,7 @@ import graphql.relay.Connection;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.util.Assert;
 
 import java.util.List;
@@ -33,7 +34,23 @@ public class PostQuery {
     private final ObjectStorageService objectStorageService;
     private final ObjectMapper objectMapper;
 
+    @DgsQuery
+    @PreAuthorize("isAuthenticated()")
+    public Post post(@InputArgument String postId) {
+        return postService.getPost(postId);
+    }
+
+    @DgsQuery
+    @PreAuthorize("isAuthenticated()")
+    public Connection<Post> postsByUser(@InputArgument String userId, DgsDataFetchingEnvironment dfe) {
+        var first = dfe.getArgumentOrDefault("first", 10);
+        String after = dfe.getArgument("after");
+        var sortDirection = SortDirection.valueOf(dfe.getArgumentOrDefault("sortDirection", Sort.DESC.name()));
+        return postService.getPostsByAuthorId(userId, first, after, sortDirection);
+    }
+
     @DgsData(parentType = "User", field = "posts")
+    @PreAuthorize("isAuthenticated()")
     public Connection<Post> postsByAuthor(DgsDataFetchingEnvironment dfe) {
         User user = dfe.getSource();
         var first = dfe.getArgumentOrDefault("first", 10);
@@ -44,12 +61,14 @@ public class PostQuery {
     }
 
     @DgsData(parentType = "Post")
+    @PreAuthorize("isAuthenticated()")
     public User author(DgsDataFetchingEnvironment dfe) {
         Post post = dfe.getSource();
         return userCommonService.getUserByPost(post);
     }
 
     @DgsData(parentType = "Post")
+    @PreAuthorize("isAuthenticated()")
     public List<Attachment> attachments(DgsDataFetchingEnvironment dfe) {
         Post post = dfe.getSource();
         if (post != null) {
