@@ -1,9 +1,14 @@
 package dev.huyhoangg.midia.api.graphql.post;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.netflix.graphql.dgs.*;
 
+import dev.huyhoangg.midia.business.attachment.AttachmentService;
 import dev.huyhoangg.midia.business.post.PostService;
+import dev.huyhoangg.midia.business.storage.ObjectStorageService;
 import dev.huyhoangg.midia.business.user.UserCommonService;
+import dev.huyhoangg.midia.codegen.types.Attachment;
 import dev.huyhoangg.midia.codegen.types.Post;
 import dev.huyhoangg.midia.codegen.types.Sort;
 import dev.huyhoangg.midia.codegen.types.User;
@@ -14,13 +19,19 @@ import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.util.Assert;
 
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
 @DgsComponent
 @RequiredArgsConstructor
 @Slf4j
 public class PostQuery {
-
     private final PostService postService;
     private final UserCommonService userCommonService;
+    private final AttachmentService attachmentService;
+    private final ObjectStorageService objectStorageService;
+    private final ObjectMapper objectMapper;
 
     @DgsData(parentType = "User", field = "posts")
     public Connection<Post> postsByAuthor(DgsDataFetchingEnvironment dfe) {
@@ -36,5 +47,41 @@ public class PostQuery {
     public User author(DgsDataFetchingEnvironment dfe) {
         Post post = dfe.getSource();
         return userCommonService.getUserByPost(post);
+    }
+
+    @DgsData(parentType = "Post")
+    public List<Attachment> attachments(DgsDataFetchingEnvironment dfe) {
+        Post post = dfe.getSource();
+        if (post != null) {
+            var attachments = attachmentService.getAttachmentsByPostId(post.getId());
+
+            return attachments.stream().map(this::toAttachment).toList();
+        }
+        return null;
+    }
+
+    private Attachment toAttachment(dev.huyhoangg.midia.domain.model.attachment.Attachment attachment) {
+        if (attachment == null) {
+            return null;
+        }
+
+        Map<String, Object> optimizedLinks = null;
+        var converted =
+                objectMapper.convertValue(attachment.getOptimizedLinks(), new TypeReference<Map<String, String>>() {});
+
+        if (converted != null) {
+            optimizedLinks = converted.entrySet().stream()
+                    .collect(Collectors.toMap(
+                            Map.Entry::getKey, entry -> objectStorageService.getObjectUrl(entry.getValue())));
+        }
+
+        return Attachment.newBuilder()
+                .id(attachment.getId())
+                .originalLink(objectStorageService.getObjectUrl(attachment.getOriginalLink()))
+                .optimizedLinks(optimizedLinks)
+                .createdAt(attachment.getCreatedAt())
+                .updatedAt(attachment.getUpdatedAt())
+                .deletedAt(attachment.getDeletedAt())
+                .build();
     }
 }
