@@ -126,14 +126,12 @@ public class DgraphPostRepository implements PostRepository {
             if (isAfter) {
                 vars.put("$after", ConnectionUtil.getValueFromConnectionCursor(new DefaultConnectionCursor(after)));
             }
-            log.info("query: {}", finalQuery);
 
             var response = txn.queryWithVars(finalQuery, vars);
             var json = objectMapper.readTree(response.getJson().toStringUtf8());
             var postPayload = json.get("q").get(0).get("posts");
             var posts = objectMapper.readValue(postPayload.toString(), new TypeReference<List<Post>>() {});
 
-            log.info("posts: {}", posts);
             List<Edge<Post>> edges = posts.stream()
                     .map(post -> {
                         var cursor = ConnectionUtil.connectionCursor(
