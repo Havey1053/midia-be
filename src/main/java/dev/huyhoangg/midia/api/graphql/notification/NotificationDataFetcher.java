@@ -5,6 +5,7 @@ import com.netflix.graphql.dgs.DgsQuery;
 import com.netflix.graphql.dgs.DgsSubscription;
 import dev.huyhoangg.midia.business.notification.NotificationService;
 import dev.huyhoangg.midia.business.user.UserCommonService;
+import dev.huyhoangg.midia.business.user.UserConversionUtil;
 import dev.huyhoangg.midia.codegen.types.Notification;
 import dev.huyhoangg.midia.codegen.types.NotificationBatch;
 import dev.huyhoangg.midia.codegen.types.NotificationType;
@@ -19,6 +20,7 @@ import reactor.core.publisher.Flux;
 public class NotificationDataFetcher {
     private final NotificationService notificationService;
     private final UserCommonService userCommonService;
+    private final UserConversionUtil userConversionUtil;
 
     @DgsQuery
     @PreAuthorize("isAuthenticated()")
@@ -82,24 +84,12 @@ public class NotificationDataFetcher {
                     .message(domain.getMessage() != null ? domain.getMessage() : "")
                     .isRead(domain.isRead())
                     .createdAt(domain.getCreatedAt() != null ? domain.getCreatedAt().toString() : "")
-                    .actor(domain.getActor() != null ? convertUser(domain.getActor()) : null)
+                    .actor(domain.getActor() != null ? userConversionUtil.toMinimalGraphQLUserType(domain.getActor()) : null)
                     .post(domain.getPost() != null ? convertPost(domain.getPost()) : null)
                     .build();
         } catch (IllegalArgumentException e) {
             throw new NotificationException.InvalidNotificationTypeException(domain.getType());
         }
-    }
-
-    private dev.huyhoangg.midia.codegen.types.User convertUser(
-            dev.huyhoangg.midia.domain.model.user.User user) {
-        if (user == null) {
-            return null;
-        }
-
-        return dev.huyhoangg.midia.codegen.types.User.newBuilder()
-                .id(user.getId() != null ? user.getId() : "")
-                .username(user.getUsername() != null ? user.getUsername() : "")
-                .build();
     }
 
     private dev.huyhoangg.midia.codegen.types.Post convertPost(
@@ -111,6 +101,11 @@ public class NotificationDataFetcher {
         return dev.huyhoangg.midia.codegen.types.Post.newBuilder()
                 .id(post.getId() != null ? post.getId() : "")
                 .caption(post.getCaption() != null ? post.getCaption() : "")
+                .visibility(dev.huyhoangg.midia.codegen.types.PostVisibility.PUBLIC)
+                .createdAt(post.getCreatedAt() != null ? post.getCreatedAt() : java.time.Instant.now())
+                .totalLikes(post.getTotalLikes() != null ? post.getTotalLikes() : 0L)
+                .totalComments(post.getTotalComments() != null ? post.getTotalComments() : 0L)
+                .author(post.getAuthor() != null ? userConversionUtil.toMinimalGraphQLUserType(post.getAuthor()) : userConversionUtil.toMinimalGraphQLUserType(new dev.huyhoangg.midia.domain.model.user.User()))
                 .build();
     }
-} 
+}
