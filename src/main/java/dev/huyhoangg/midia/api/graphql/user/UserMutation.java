@@ -10,6 +10,8 @@ import dev.huyhoangg.midia.codegen.types.EditUserInput;
 import dev.huyhoangg.midia.codegen.types.RegisterUserInput;
 import dev.huyhoangg.midia.codegen.types.RegisterUserResp;
 import dev.huyhoangg.midia.codegen.types.UpdatePasswordResp;
+import dev.huyhoangg.midia.domain.model.user.User;
+import dev.huyhoangg.midia.domain.model.user.UserProfile;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -31,6 +33,20 @@ public class UserMutation {
     @DgsMutation
     public UpdatePasswordResp updatePassword(@InputArgument("input") dev.huyhoangg.midia.codegen.types.UpdatePasswordInput input) {
         return userCommonService.updatePassword(input);
+    }
+    @PreAuthorize("isAuthenticated()")
+    public dev.huyhoangg.midia.codegen.types.UserProfile editUserProfile(@InputArgument EditUserInput input) {
+        dev.huyhoangg.midia.codegen.types.UserProfile p = userCommonService.editUserProfile(input.getUserId(), UserProfile.builder()
+                .bio(input.getBio())
+                .avatarUrl(input.getAvatarUrl())
+                .phoneNumber(input.getPhoneNumber())
+                .fullName(input.getFullName())
+                .gender(input.getGender())
+                .build());
+
+        User u = userCommonService.editUserInformation(input.getUserId(), input.getUsername(), input.getEmail());
+        p.setUsername(u.getUsername());
+        return p;
     }
 
     @DgsMutation

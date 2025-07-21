@@ -48,7 +48,7 @@ public class DgraphUserProfileRepository implements UserProfileRepository {
         }).orElseThrow(UserNotExistsException::new);
 
         var p = user.getProfile();
-        p.setAvatarUrl(profile.getAvatarUrl() == null ? p.getAvatarUrl() : profile.getAvatarUrl());
+        p.setAvatarUrl(profile.getAvatarUrl());
         p.setFullName(profile.getFullName() == null ? p.getFullName() : profile.getFullName());
 
         dgraphTemplate.executeMutation(txn -> {
