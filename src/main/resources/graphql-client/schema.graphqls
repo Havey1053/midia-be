@@ -16,6 +16,11 @@ type Mutation {
     # User
     editUserProfile(input: EditUserInput): UserProfile
     toggleFollow(targetUserId: ID!): Boolean!
+
+    # Comment
+    createComment(input: CommentInput!): Comment!
+    deleteComment(id: ID!): Boolean!
+
 }
 
 type Query {
@@ -164,6 +169,7 @@ type Post @connection {
     visibility: PostVisibility!
     author: User!
     attachments: [Attachment!]
+    comments(first: Int!, after: String): CommentConnection!
     totalLikes: Long!
     totalComments: Long!
     createdAt: Instant!
@@ -198,4 +204,26 @@ input EditUserInput {
     email: String
     phoneNumber: String
     gender: String
+}
+
+
+"""
+Comment
+"""
+type Comment @connection {
+  id: ID!
+  author: User!
+  content: String!
+  parent: Comment
+  replies(first: Int!, after: String): CommentConnection!
+  createdAt: Instant!
+  updatedAt: Instant
+  deletedAt: Instant
+  totalLikes: Long!
+}
+
+input CommentInput {
+  postId: ID!
+  parentId: ID
+  content: String!
 }
