@@ -3,15 +3,18 @@ package dev.huyhoangg.midia.api.graphql.user;
 import com.netflix.graphql.dgs.DgsComponent;
 import com.netflix.graphql.dgs.DgsMutation;
 import com.netflix.graphql.dgs.InputArgument;
+
 import dev.huyhoangg.midia.business.user.UserCommonService;
 import dev.huyhoangg.midia.business.user.UserInteractionService;
 import dev.huyhoangg.midia.codegen.types.EditUserInput;
 import dev.huyhoangg.midia.codegen.types.RegisterUserInput;
 import dev.huyhoangg.midia.codegen.types.RegisterUserResp;
+import dev.huyhoangg.midia.codegen.types.UpdatePasswordResp;
 import dev.huyhoangg.midia.domain.model.user.User;
 import dev.huyhoangg.midia.domain.model.user.UserProfile;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 @Slf4j
@@ -20,6 +23,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 public class UserMutation {
     private final UserCommonService userCommonService;
     private final UserInteractionService userInteractionService;
+    private final RedisTemplate<String, String> redisTemplate;
 
     @DgsMutation
     public RegisterUserResp registerUser(@InputArgument RegisterUserInput input) {
@@ -27,6 +31,9 @@ public class UserMutation {
     }
 
     @DgsMutation
+    public UpdatePasswordResp updatePassword(@InputArgument("input") dev.huyhoangg.midia.codegen.types.UpdatePasswordInput input) {
+        return userCommonService.updatePassword(input);
+    }
     @PreAuthorize("isAuthenticated()")
     public dev.huyhoangg.midia.codegen.types.UserProfile editUserProfile(@InputArgument EditUserInput input) {
         dev.huyhoangg.midia.codegen.types.UserProfile p = userCommonService.editUserProfile(input.getUserId(), UserProfile.builder()

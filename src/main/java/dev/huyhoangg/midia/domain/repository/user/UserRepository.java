@@ -21,6 +21,8 @@ public interface UserRepository {
 
     User save(User user);
 
+    void updatePassword(String userId, String newPassword);
+
     Collection<SocialAccount> findSocialAccountsByUserUid(String uid);
 
     Optional<User> findByPostId(String postId);

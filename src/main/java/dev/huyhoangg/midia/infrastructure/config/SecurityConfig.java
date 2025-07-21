@@ -55,6 +55,7 @@ public class SecurityConfig {
             "/swagger-ui/**",
             "/favicon.ico",
             "/api/v1/verify-email/**",
+            "/api/v1/reset-password"
     };
 
     private final CorsProperties corsProperties;

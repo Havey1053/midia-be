@@ -6,7 +6,7 @@ type Mutation {
     login(input: LoginInput!): LoginResp
     refreshToken(refreshToken: String): RefreshTokenResp
     logout(accessToken: String, refreshToken: String): String
-
+    updatePassword(input: UpdatePasswordInput!): UpdatePasswordResp
     # Notification
     markNotificationAsRead(notificationId: ID!): Boolean!
     markAllNotificationsAsRead: Boolean!
@@ -206,6 +206,16 @@ input EditUserInput {
     gender: String
 }
 
+input UpdatePasswordInput {
+    userId: String!
+    resetToken: String!
+    newPassword: String! @Size(min: 8, message: "Password must be at least 8 characters long")
+}
+
+type UpdatePasswordResp {
+    success: Boolean!
+    message: String
+}
 
 """
 Comment

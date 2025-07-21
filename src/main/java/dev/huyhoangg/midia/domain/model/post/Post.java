@@ -1,15 +1,17 @@
 package dev.huyhoangg.midia.domain.model.post;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import dev.huyhoangg.midia.dgraph.annotation.DgraphNode;
 import dev.huyhoangg.midia.dgraph.annotation.DgraphPredicate;
 import dev.huyhoangg.midia.dgraph.annotation.Relationship;
 import dev.huyhoangg.midia.domain.model.DgraphBaseModel;
 import dev.huyhoangg.midia.domain.model.attachment.Attachment;
 import dev.huyhoangg.midia.domain.model.user.User;
+import lombok.*;
+
 import java.time.Instant;
 import java.util.Set;
-import lombok.*;
 
 @Getter
 @Setter

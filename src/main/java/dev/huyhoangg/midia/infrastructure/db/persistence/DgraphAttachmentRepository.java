@@ -29,7 +29,7 @@ public class DgraphAttachmentRepository implements AttachmentRepository {
 
     @Override
     public Attachment save(Attachment attachment) {
-        var uid = dgraphTemplate.executeMutation(txn -> {
+        var uid = dgraphTemplate.executeMutationWithRetry(txn -> {
             var isUpdate = attachment.getUid() != null && !attachment.getUid().isBlank();
             if (!isUpdate) {
                 attachment.setUid("_:" + attachment.getId());
@@ -41,14 +41,17 @@ public class DgraphAttachmentRepository implements AttachmentRepository {
                     .build();
             var response = txn.mutate(mutation);
             txn.commit();
-
             if (!isUpdate) {
-                return response.getUidsMap().get(attachment.getId());
+                var newUid = response.getUidsMap().get(attachment.getId());
+                if (newUid == null || newUid.startsWith("_:")) {
+                    log.error("Dgraph did not return a real uid for attachment id: {}, got: {}", attachment.getId(), newUid);
+                    throw new RuntimeException("Failed to create attachment: Dgraph did not return a real uid");
+                }
+                return newUid;
             }
-
             return attachment.getUid();
         });
-        return findByUid(uid).orElseThrow();
+        return findByUid(uid).orElseThrow(() -> new RuntimeException("Attachment not found after creation, uid: " + uid));
     }
 
     @Override
@@ -117,4 +120,17 @@ public class DgraphAttachmentRepository implements AttachmentRepository {
             return result.iterator().next();
         });
     }
-} 
+
+    public java.util.List<Attachment> findAll() {
+        var query = QueryBuilder.builder()
+                .queryName("find_all_attachments")
+                .forType(Attachment.class)
+                .build();
+
+        return dgraphTemplate.executeReadOnlyQuery(txn -> {
+            var response = txn.query(query);
+            var result = mappingProcessor.fromDefaultQueryResponse(response.getJson().toStringUtf8(), Attachment.class);
+            return new java.util.ArrayList<>(result);
+        });
+    }
+}
