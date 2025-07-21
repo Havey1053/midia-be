@@ -291,7 +291,11 @@ public class DgraphUserRepository implements UserRepository {
                 q(func: type(User), orderdesc: created_at, first: $first)
                 @filter(lt(created_at, $after)) {
                     uid
-                    expand(_all_)
+                    expand(User) {
+                         uid
+                         dgraph.type
+                         expand(UserProfile, UserStats, Role)
+                    }
                 }
             }
         """;
