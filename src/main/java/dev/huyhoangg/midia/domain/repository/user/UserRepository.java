@@ -21,7 +21,11 @@ public interface UserRepository {
 
     User save(User user);
 
+    void updatePassword(String userId, String newPassword);
+
     Collection<SocialAccount> findSocialAccountsByUserUid(String uid);
 
     Optional<User> findByPostId(String postId);
+
+    graphql.relay.Connection<dev.huyhoangg.midia.codegen.types.User> findAllPaginated(Integer first, String after);
 }

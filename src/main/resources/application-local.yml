@@ -8,3 +8,5 @@ logging:
   level:
     root: info
     dev.huyhoangg.midia: debug
+gcs:
+  bucket: midia-bucket-1

@@ -6,6 +6,8 @@ import dev.huyhoangg.midia.codegen.types.Post;
 import dev.huyhoangg.midia.domain.repository.SortDirection;
 import graphql.relay.Connection;
 
+import java.util.List;
+
 public interface PostService {
 
     CreatePostResp createPost(CreatePostInput input);
@@ -13,4 +15,5 @@ public interface PostService {
     Connection<Post> getPostsByAuthorId(String authorId, Integer first, String after, SortDirection sortDirection);
 
     Post getPost(String postId);
+
 }

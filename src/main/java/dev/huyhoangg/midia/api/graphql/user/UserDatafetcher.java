@@ -33,7 +33,7 @@ public class UserDatafetcher {
 
     @DgsQuery
     @PreAuthorize("hasRole('ADMIN')")
-    public List<User> users(@InputArgument Integer first, @InputArgument Integer offset) {
-        return null;
+    public graphql.relay.Connection<User> users(@InputArgument Integer first, @InputArgument String after) {
+        return userCommonService.getUsersConnection(first, after);
     }
 }

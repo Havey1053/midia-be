@@ -1,6 +1,7 @@
 package dev.huyhoangg.midia.infrastructure.db.persistence;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.protobuf.ByteString;
 
@@ -18,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;
+import dev.huyhoangg.midia.business.user.UserMapper;
 
 @Repository
 @RequiredArgsConstructor
@@ -26,6 +28,7 @@ public class DgraphUserRepository implements UserRepository {
     private final DgraphMappingProcessor mappingProcessor;
     private final DgraphTemplate dgraphTemplate;
     private final ObjectMapper objectMapper;
+    private final UserMapper userMapper;
 
     @Override
     public boolean existsByEmail(String email) {
@@ -42,8 +45,7 @@ public class DgraphUserRepository implements UserRepository {
             var response = txn.queryWithVars(query, vars);
             var jsonTree = objectMapper.readTree(response.getJson().toStringUtf8());
             var result = objectMapper.readValue(
-                    jsonTree.get("q").toString(), new TypeReference<List<Map<String, Object>>>() {
-                    });
+                    jsonTree.get("q").toString(), new TypeReference<List<Map<String, Object>>>() {});
             return !result.isEmpty();
         });
     }
@@ -63,8 +65,7 @@ public class DgraphUserRepository implements UserRepository {
             var response = txn.queryWithVars(query, vars);
             var jsonTree = objectMapper.readTree(response.getJson().toStringUtf8());
             var result = objectMapper.readValue(
-                    jsonTree.get("q").toString(), new TypeReference<List<Map<String, Object>>>() {
-                    });
+                    jsonTree.get("q").toString(), new TypeReference<List<Map<String, Object>>>() {});
             return !result.isEmpty();
         });
     }
@@ -228,6 +229,106 @@ public class DgraphUserRepository implements UserRepository {
             var result =
                     mappingProcessor.fromDefaultQueryResponse(response.getJson().toStringUtf8(), User.class);
             return result.iterator().next();
+        });
+    }
+
+
+    @Override
+    public void updatePassword(String userId, String newPassword) {
+        try {
+            dgraphTemplate.executeMutation(txn -> {
+                // Lấy tất cả node User có id này
+                var checkQuery = String.format(
+                        """
+                {
+                    q(func: eq(id, \"%s\")) @filter(type(User)) {
+                        uid
+                    }
+                }
+                """,
+                        userId);
+
+                var checkResponse = txn.query(checkQuery);
+                var jsonTree = objectMapper.readTree(checkResponse.getJson().toStringUtf8());
+                var userArray = jsonTree.get("q");
+
+                if (userArray == null || userArray.size() == 0) {
+                    throw new RuntimeException("User not found with ID: " + userId);
+                }
+
+                // Update password cho tất cả node có cùng id
+                for (JsonNode userData : userArray) {
+                    var uid = userData.get("uid").asText();
+                    var updateJson = String.format(
+                            """
+                {
+                    \"uid\": \"%s\",
+                    \"user.password\": \"%s\",
+                    \"updated_at\": \"%s\"
+                }
+                """,
+                            uid, newPassword, java.time.Instant.now().toString());
+
+                    var mutation = DgraphProto.Mutation.newBuilder()
+                            .setSetJson(ByteString.copyFromUtf8(updateJson))
+                            .build();
+
+                    txn.mutate(mutation);
+                }
+                txn.commit();
+                return null;
+            });
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to update password for user: " + userId, e);
+        }
+    }
+
+    @Override
+    public graphql.relay.Connection<dev.huyhoangg.midia.codegen.types.User> findAllPaginated(Integer first, String after) {
+        // Query for all users, ordered by created_at desc, with cursor-based pagination
+        String baseQuery = """
+            query all_users_order_by_created_at($first: int = 1000, $after: string) {
+                q(func: type(User), orderdesc: created_at, first: $first)
+                @filter(lt(created_at, $after)) {
+                    uid
+                    expand(_all_)
+                }
+            }
+        """;
+        boolean isAfter = after != null && !after.isBlank();
+        String query = baseQuery;
+        if (!isAfter) {
+            query = query.replace("@filter(lt(created_at, $after))", "");
+        }
+        final int finalFirst = first == null ? 1000 + 1 : first + 1;
+        final String finalQuery = query;
+        return dgraphTemplate.executeReadOnlyQuery(txn -> {
+            var vars = new java.util.HashMap<String, String>();
+            vars.put("$first", String.valueOf(finalFirst));
+            if (isAfter) {
+                vars.put("$after", dev.huyhoangg.midia.infrastructure.util.ConnectionUtil.getValueFromConnectionCursor(new graphql.relay.DefaultConnectionCursor(after)));
+            }
+            var response = txn.queryWithVars(finalQuery, vars);
+            var json = objectMapper.readTree(response.getJson().toStringUtf8());
+            var userPayload = json.get("q");
+            var users = objectMapper.readValue(userPayload.toString(), new com.fasterxml.jackson.core.type.TypeReference<java.util.List<dev.huyhoangg.midia.domain.model.user.User>>() {});
+            java.util.List<graphql.relay.Edge<dev.huyhoangg.midia.codegen.types.User>> edges = new java.util.ArrayList<>();
+            for (var user : users) {
+                var gqlUser = userMapper.toGraphQLUserType(user);
+                var cursor = dev.huyhoangg.midia.infrastructure.util.ConnectionUtil.connectionCursor(user.getCreatedAt().toString());
+                edges.add(new graphql.relay.DefaultEdge<>(gqlUser, cursor));
+            }
+            boolean hasNextPage = edges.size() > (first != null ? first : 1000);
+            if (hasNextPage) {
+                edges.remove(edges.size() - 1);
+            }
+            graphql.relay.PageInfo pageInfo = new graphql.relay.DefaultPageInfo(
+                edges.isEmpty() ? null : edges.get(0).getCursor(),
+                edges.isEmpty() ? null : edges.get(edges.size() - 1).getCursor(),
+                isAfter,
+                hasNextPage
+            );
+            return new graphql.relay.DefaultConnection<>(edges, pageInfo);
         });
     }
 }

@@ -7,6 +7,7 @@ import dev.huyhoangg.midia.domain.model.user.User;
 import dev.huyhoangg.midia.infrastructure.config.JacksonConfig;
 import dev.huyhoangg.midia.infrastructure.db.DgraphConfig;
 import io.dgraph.DgraphClient;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -19,13 +20,14 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest(classes = {
-        DgraphTemplate.class,
-        DgraphUserRepository.class,
-        DgraphConfig.class,
-        JacksonConfig.class,
-        DgraphMappingProcessor.class
-})
+@SpringBootTest(
+        classes = {
+            DgraphTemplate.class,
+            DgraphUserRepository.class,
+            DgraphConfig.class,
+            JacksonConfig.class,
+            DgraphMappingProcessor.class
+        })
 @Testcontainers
 class DgraphUserRepositoryTest extends AbstractBaseIntegrationTest {
 
@@ -39,12 +41,10 @@ class DgraphUserRepositoryTest extends AbstractBaseIntegrationTest {
     }
 
     @Test
-    void existsByUsername() {
-    }
+    void existsByUsername() {}
 
     @Test
-    void findById() {
-    }
+    void findById() {}
 
     @Test
     void save_success() {

@@ -1,6 +1,7 @@
 package dev.huyhoangg.midia.business.user;
 
 import dev.huyhoangg.midia.codegen.types.Post;
+import dev.huyhoangg.midia.codegen.types.UpdatePasswordResp;
 import dev.huyhoangg.midia.domain.event.UserEmailVerificationPayload;
 import dev.huyhoangg.midia.domain.model.user.User;
 import dev.huyhoangg.midia.domain.model.user.UserProfile;
@@ -160,6 +161,44 @@ public class UserCommonServiceImpl implements UserCommonService {
     }
 
     @Override
+    public UpdatePasswordResp updatePassword(dev.huyhoangg.midia.codegen.types.UpdatePasswordInput input) {
+        String userId = input.getUserId();
+        String resetToken = input.getResetToken();
+        String newPassword = input.getNewPassword();
+        String redisKey = "reset-password:" + userId;
+        try {
+            // Kiểm tra token reset password
+            String tokenInRedis = redisTemplate.opsForValue().get(redisKey);
+            if (tokenInRedis == null || !tokenInRedis.equals(resetToken)) {
+                return new UpdatePasswordResp(false, "Invalid or expired reset token");
+            }
+            // Xoá token sau khi dùng
+            redisTemplate.delete(redisKey);
+
+            // Validate password strength
+            if (newPassword == null || newPassword.length() < 8) {
+                return new UpdatePasswordResp(false, "Password must be at least 8 characters long");
+            }
+
+            // Check if user exists
+            var user = userRepository.findById(userId).orElse(null);
+            if (user == null) {
+                return new UpdatePasswordResp(false, "User not found");
+            }
+
+            // Encode new password
+            var encodedPassword = passwordEncoder.encode(newPassword);
+            // Update password in database
+            userRepository.updatePassword(userId, encodedPassword);
+
+            return new UpdatePasswordResp(true, "Password updated successfully");
+        } catch (Exception e) {
+            log.error("Failed to update password for user {}: {}", userId, e.getMessage());
+            return new UpdatePasswordResp(false, "Failed to update password: " + e.getMessage());
+        }
+    }
+
+    @Override
     public dev.huyhoangg.midia.codegen.types.UserProfile editUserProfile(String userId, UserProfile profile) {
         log.info("editUserProfile: userId={}, profile={}", userId, profile);
         UserProfile p = upRepo.updateProfile(profile, userId);
@@ -182,4 +221,10 @@ public class UserCommonServiceImpl implements UserCommonService {
 
         return userRepository.save(user);
     }
+
+    @Override
+    public graphql.relay.Connection<dev.huyhoangg.midia.codegen.types.User> getUsersConnection(Integer first, String after) {
+        return userRepository.findAllPaginated(first, after);
+    }
+
 }
