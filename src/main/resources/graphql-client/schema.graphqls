@@ -201,12 +201,6 @@ input EditUserInput {
     gender: String
 }
 
-type PageInfo {
-  hasNextPage: Boolean!
-  hasPreviousPage: Boolean!
-  startCursor: String
-  endCursor: String
-}
 
 """
 Comment
@@ -223,12 +217,8 @@ type Comment @connection {
   totalLikes: Long!
 }
 
-type CommentConnection {
-  edges: [CommentEdge!]!
-  pageInfo: PageInfo!
-}
-
-type CommentEdge {
-  node: Comment!
-  cursor: String!
+input CommentInput {
+  postId: ID!
+  parentId: ID
+  content: String!
 }

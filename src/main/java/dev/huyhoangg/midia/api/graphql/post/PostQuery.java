@@ -11,7 +11,7 @@ import dev.huyhoangg.midia.business.post.PostService;
 import dev.huyhoangg.midia.business.storage.ObjectStorageService;
 import dev.huyhoangg.midia.business.user.UserCommonService;
 import dev.huyhoangg.midia.codegen.types.Attachment;
-import dev.huyhoangg.midia.codegen.types.CommentConnection;
+import dev.huyhoangg.midia.codegen.types.Comment;
 import dev.huyhoangg.midia.codegen.types.Post;
 import dev.huyhoangg.midia.codegen.types.Sort;
 import dev.huyhoangg.midia.codegen.types.User;
@@ -86,11 +86,11 @@ public class PostQuery {
 
     @DgsData(parentType = "Post", field = "comments")
     @PreAuthorize("isAuthenticated()")
-    public CommentConnection comments(DgsDataFetchingEnvironment dfe) {
+    public Connection<Comment> comments(DgsDataFetchingEnvironment dfe) {
         Post post = dfe.getSource();
         Integer first = dfe.getArgument("first");
         String after = dfe.getArgument("after");
-
+        
         var connection = commentService.getCommentsByPostId(post.getId(), first, after);
         return commentMapper.toCommentConnection(connection);
     }
