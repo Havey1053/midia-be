@@ -48,12 +48,14 @@ public class SecurityConfig {
     }
 
     private static final String[] PUBLIC_ENDPOINTS = {
-        "/graphql",
-        "/graphiql/**",
-        "/actuator/**",
-        "/v3/api-docs/**",
-        "/swagger-ui/**",
-        "/favicon.ico",
+            "/graphql",
+            "/graphiql/**",
+            "/actuator/**",
+            "/v3/api-docs/**",
+            "/swagger-ui/**",
+            "/favicon.ico",
+            "/api/v1/verify-email/**",
+            "/api/v1/reset-password"
     };
 
     private final CorsProperties corsProperties;
@@ -62,7 +64,7 @@ public class SecurityConfig {
     private final HttpCookieOAuth2AuthorizationRequestRepository oAuth2AuthorizationRequestRepository;
     private final CustomOAuth2UserService customOAuth2UserService;
     private final ObjectMapper objectMapper;
-    private final CustomJwtDecoder customJwtDecoder;    
+    private final CustomJwtDecoder customJwtDecoder;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
