@@ -35,4 +35,8 @@ public interface UserCommonService {
     dev.huyhoangg.midia.domain.model.user.User editUserInformation(String id, String username, String email);
 
     graphql.relay.Connection<User> getUsersConnection(Integer first, String after);
+
+    List<dev.huyhoangg.midia.codegen.types.SocialAccount> getSocialAccounts(String userUid);
+
+    List<dev.huyhoangg.midia.codegen.types.SocialAccount> getSocialAccountsByUserId(String userId);
 }

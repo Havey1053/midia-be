@@ -38,6 +38,7 @@ public class UserCommonServiceImpl implements UserCommonService {
     private final UserMapper userMapper;
     private final UserProfileRepository upRepo;
     private final SearchUserRepository suRepo;
+    private final SocialAccountMapper socialAccountMapper;
 
     private static final int MIN_AGE = 12;
 
@@ -225,6 +226,18 @@ public class UserCommonServiceImpl implements UserCommonService {
     @Override
     public graphql.relay.Connection<dev.huyhoangg.midia.codegen.types.User> getUsersConnection(Integer first, String after) {
         return userRepository.findAllPaginated(first, after);
+    }
+
+    @Override
+    public List<dev.huyhoangg.midia.codegen.types.SocialAccount> getSocialAccounts(String userUid) {
+        var socialAccounts = userRepository.findSocialAccountsByUserUid(userUid);
+        return socialAccountMapper.toGraphQLSocialAccountTypes(List.copyOf(socialAccounts));
+    }
+
+    @Override
+    public List<dev.huyhoangg.midia.codegen.types.SocialAccount> getSocialAccountsByUserId(String userId) {
+        var user = userRepository.findById(userId).orElseThrow(UserNotExistsException::new);
+        return getSocialAccounts(user.getUid());
     }
 
 }

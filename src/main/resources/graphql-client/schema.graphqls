@@ -85,6 +85,7 @@ type User @connection {
     profile: UserProfile!
     email: String
     stats: UserStats!
+    socialAccounts: [SocialAccount!]
     followers(first: Int, after: String): UserConnection
     followings(first: Int, after: String): UserConnection
     posts(first: Int, after: String, sort: Sort): PostConnection
@@ -103,6 +104,12 @@ type UserStats {
     totalFollowings: Long!
     totalFollowers: Long!
     totalPosts: Long!
+}
+
+type SocialAccount {
+    provider: String!
+    sub: String!
+    linkedAt: String!
 }
 
 input RegisterUserInput {
