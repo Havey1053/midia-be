@@ -13,4 +13,6 @@ public interface AttachmentRepository {
     List<Attachment> findByPostId(String postId);
 
     void deleteById(String id);
-} 
+
+    java.util.List<Attachment> findAll();
+}

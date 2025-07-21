@@ -52,7 +52,7 @@ public class DgraphPostRepository implements PostRepository {
         if (!isUpdate) {
             post.setUid("_:" + post.getId());
         }
-        return dgraphTemplate.executeMutation(txn -> {
+        return dgraphTemplate.executeMutationWithRetry(txn -> {
             var jsonReq = mappingProcessor.toDgraphNode(post);
             log.info("jsonReq: {}", jsonReq);
             var createPost = DgraphProto.Mutation.newBuilder()

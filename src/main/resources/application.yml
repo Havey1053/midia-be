@@ -92,7 +92,7 @@ dgs:
 
 jwt:
   signer-key: "3ac67e1f13d6744c9e5158c0508a91da54696589d871c20750f16a24838c49322096f9e541173311b2f11c94bc11734d157b7174bb78b0e2a57d3a2dd4f40ef0"
-  valid-duration: 360 # in seconds
+  valid-duration: 3600 # in seconds
   refresh-duration: 3600 # in seconds
   issuer: "midia.io.vn"
 
@@ -106,6 +106,10 @@ dgraph:
 email-verification:
   url: ${web-frontend-url}/email-verify
   valid-duration: 900 # in seconds
+
+reset-password:
+  url: http://localhost:5173/update-password
+  valid-duration: 900 
 
 gcs:
   bucket: ${GCS_BUCKET_NAME:default}

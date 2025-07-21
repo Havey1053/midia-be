@@ -13,4 +13,4 @@ public interface AttachmentService {
     Attachment getAttachment(String id);
 
     List<Attachment> getAttachmentsByPostId(String postId);
-} 
+}
