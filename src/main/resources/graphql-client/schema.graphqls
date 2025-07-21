@@ -26,7 +26,9 @@ type Query {
     users(first: Int, offset: Int): [User]
     searchUser(params: String): [SearchUserResp]
     # Post
-    
+    post(postId: ID!): Post
+    postsByUser(userId: ID!, first: Int, after: String, sort: Sort): PostConnection
+
     # Notification
     notifications: NotificationBatch!
     unreadNotificationCount: Int!

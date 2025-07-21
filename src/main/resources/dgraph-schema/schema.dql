@@ -22,7 +22,7 @@
 <user.role>: uid .
 <user.social_accounts>: [uid] .
 <user.stats>: uid .
-<user.user_name>: string @index(trigram, hash) .
+<user.user_name>: string @index(trigram, exact) .
 <user.posts>: [uid] .
 
 <user_profile.avatar_url>: string .

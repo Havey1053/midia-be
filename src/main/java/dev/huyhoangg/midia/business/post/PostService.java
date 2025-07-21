@@ -14,4 +14,6 @@ public interface PostService {
 
     Connection<Post> getPostsByAuthorId(String authorId, Integer first, String after, SortDirection sortDirection);
 
+    Post getPost(String postId);
+
 }

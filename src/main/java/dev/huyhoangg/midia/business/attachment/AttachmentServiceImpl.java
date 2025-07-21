@@ -100,8 +100,6 @@ public class AttachmentServiceImpl implements AttachmentService {
             attachmentEventProducer.sendAttachmentCreatedEvent(new AttachmentCreatedPayload(id, originalKey));
             User user = new User();
             user.setUid(userUid);
-            user.setIsLocked(null);
-            user.setIsEmailVerified(null);
 
             var attachment = Attachment.builder()
                     .id(id)
@@ -128,8 +126,6 @@ public class AttachmentServiceImpl implements AttachmentService {
             attachmentEventProducer.sendAttachmentCreatedEvent(new AttachmentCreatedPayload(id, originalKey));
             User user = new User();
             user.setUid(userUid);
-            user.setIsLocked(null);
-            user.setIsEmailVerified(null);
 
             var attachment = Attachment.builder()
                     .id(id)
