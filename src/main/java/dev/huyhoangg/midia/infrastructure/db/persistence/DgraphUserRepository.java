@@ -42,7 +42,8 @@ public class DgraphUserRepository implements UserRepository {
             var response = txn.queryWithVars(query, vars);
             var jsonTree = objectMapper.readTree(response.getJson().toStringUtf8());
             var result = objectMapper.readValue(
-                    jsonTree.get("q").toString(), new TypeReference<List<Map<String, Object>>>() {});
+                    jsonTree.get("q").toString(), new TypeReference<List<Map<String, Object>>>() {
+                    });
             return !result.isEmpty();
         });
     }
@@ -62,7 +63,8 @@ public class DgraphUserRepository implements UserRepository {
             var response = txn.queryWithVars(query, vars);
             var jsonTree = objectMapper.readTree(response.getJson().toStringUtf8());
             var result = objectMapper.readValue(
-                    jsonTree.get("q").toString(), new TypeReference<List<Map<String, Object>>>() {});
+                    jsonTree.get("q").toString(), new TypeReference<List<Map<String, Object>>>() {
+                    });
             return !result.isEmpty();
         });
     }
@@ -154,18 +156,18 @@ public class DgraphUserRepository implements UserRepository {
     public Collection<SocialAccount> findSocialAccountsByUserUid(String uid) {
         var query = String.format(
                 """
-                {
-                    var(func: uid(%s)) @filter(type(User)) {
-                        sa as user.social_accounts
-                    }
-
-                    q(func: uid(sa)) @filter(type(SocialAccount)) {
-                        uid
-                        dgraph.type
-                        expand(_all_)
-                    }
-                }
-                """,
+                        {
+                            var(func: uid(%s)) @filter(type(User)) {
+                                sa as user.social_accounts
+                            }
+                        
+                            q(func: uid(sa)) @filter(type(SocialAccount)) {
+                                uid
+                                dgraph.type
+                                expand(_all_)
+                            }
+                        }
+                        """,
                 uid);
         return dgraphTemplate.executeReadOnlyQuery(txn -> {
             var response = txn.query(query);
@@ -208,18 +210,18 @@ public class DgraphUserRepository implements UserRepository {
     public Optional<User> findUserByUid(String uid) {
         var query = String.format(
                 """
-                    {
-                        q(func: uid(%s)) @filter(type(User)) {
-                            uid
-                            dgraph.type
-                            expand(User) {
-                                uid
-                                dgraph.type
-                                expand(UserProfile, UserStats, Role)
+                            {
+                                q(func: uid(%s)) @filter(type(User)) {
+                                    uid
+                                    dgraph.type
+                                    expand(User) {
+                                        uid
+                                        dgraph.type
+                                        expand(UserProfile, UserStats, Role)
+                                    }
+                                }
                             }
-                        }
-                    }
-                """,
+                        """,
                 uid);
         return dgraphTemplate.executeReadOnlyQueryReturnOptional(txn -> {
             var response = txn.query(query);
