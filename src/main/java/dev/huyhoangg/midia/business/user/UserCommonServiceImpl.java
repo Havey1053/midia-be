@@ -240,4 +240,47 @@ public class UserCommonServiceImpl implements UserCommonService {
         return getSocialAccounts(user.getUid());
     }
 
+    @Override
+    public dev.huyhoangg.midia.codegen.types.User editUserRole(String userId, String roleName) {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        var jwt = (Jwt) authentication.getPrincipal();
+        var currentUserId = jwt.getSubject();
+        
+        if (currentUserId.equals(userId)) {
+            throw new IllegalArgumentException("Administrators cannot change their own role");
+        }
+        
+        var user = userRepository.findById(userId).orElseThrow(() -> new UserNotExistsException("User not found: " + userId));
+        var role = roleRepository.findByName(roleName).orElseThrow(() -> new RoleNotExistsException("Role not found: " + roleName));
+        
+        user.setRole(role);
+        user.setUpdatedAt(Instant.now());
+        var updatedUser = userRepository.save(user);
+        
+        return userMapper.toGraphQLUserType(updatedUser);
+    }
+
+    @Override
+    public Boolean assignRoleToUsers(String roleName, List<String> userIds) {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        var jwt = (Jwt) authentication.getPrincipal();
+        var currentUserId = jwt.getSubject();
+        
+        if (userIds.contains(currentUserId)) {
+            throw new IllegalArgumentException("Administrators cannot change their own role");
+        }
+        
+        var role = roleRepository.findByName(roleName).orElseThrow(() -> new RoleNotExistsException("Role not found: " + roleName));
+        
+        for (String userId : userIds) {
+            var user = userRepository.findById(userId);
+            if (user.isPresent()) {
+                user.get().setRole(role);
+                user.get().setUpdatedAt(Instant.now());
+                userRepository.save(user.get());
+            }
+        }
+        
+        return true;
+    }
 }

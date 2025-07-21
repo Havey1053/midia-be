@@ -39,4 +39,8 @@ public interface UserCommonService {
     List<dev.huyhoangg.midia.codegen.types.SocialAccount> getSocialAccounts(String userUid);
 
     List<dev.huyhoangg.midia.codegen.types.SocialAccount> getSocialAccountsByUserId(String userId);
+
+    dev.huyhoangg.midia.codegen.types.User editUserRole(String userId, String roleName);
+
+    Boolean assignRoleToUsers(String roleName, List<String> userIds);
 }
