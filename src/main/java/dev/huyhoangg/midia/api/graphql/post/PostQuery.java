@@ -5,10 +5,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.netflix.graphql.dgs.*;
 
 import dev.huyhoangg.midia.business.attachment.AttachmentService;
+import dev.huyhoangg.midia.business.comment.CommentMapper;
+import dev.huyhoangg.midia.business.comment.CommentService;
 import dev.huyhoangg.midia.business.post.PostService;
 import dev.huyhoangg.midia.business.storage.ObjectStorageService;
 import dev.huyhoangg.midia.business.user.UserCommonService;
 import dev.huyhoangg.midia.codegen.types.Attachment;
+import dev.huyhoangg.midia.codegen.types.Comment;
 import dev.huyhoangg.midia.codegen.types.Post;
 import dev.huyhoangg.midia.codegen.types.Sort;
 import dev.huyhoangg.midia.codegen.types.User;
@@ -31,8 +34,10 @@ public class PostQuery {
     private final PostService postService;
     private final UserCommonService userCommonService;
     private final AttachmentService attachmentService;
+    private final CommentService commentService;
     private final ObjectStorageService objectStorageService;
     private final ObjectMapper objectMapper;
+    private final CommentMapper commentMapper;
 
     @DgsQuery
     @PreAuthorize("isAuthenticated()")
@@ -77,6 +82,17 @@ public class PostQuery {
             return attachments.stream().map(this::toAttachment).toList();
         }
         return null;
+    }
+
+    @DgsData(parentType = "Post", field = "comments")
+    @PreAuthorize("isAuthenticated()")
+    public Connection<Comment> comments(DgsDataFetchingEnvironment dfe) {
+        Post post = dfe.getSource();
+        Integer first = dfe.getArgument("first");
+        String after = dfe.getArgument("after");
+        
+        var connection = commentService.getCommentsByPostId(post.getId(), first, after);
+        return commentMapper.toCommentConnection(connection);
     }
 
     private Attachment toAttachment(dev.huyhoangg.midia.domain.model.attachment.Attachment attachment) {

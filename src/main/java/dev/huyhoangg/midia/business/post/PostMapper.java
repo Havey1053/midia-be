@@ -15,5 +15,6 @@ public interface PostMapper {
 
     @Mapping(target = "author", source = "author")
     @Mapping(target = "attachments", ignore = true)
+    @Mapping(target = "comments", ignore = true)
     dev.huyhoangg.midia.codegen.types.Post toGraphQLPost(Post post);
 }

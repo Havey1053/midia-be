@@ -1,0 +1,60 @@
+package dev.huyhoangg.midia.domain.model.comment;
+
+
+import dev.huyhoangg.midia.codegen.types.User;
+import dev.huyhoangg.midia.dgraph.annotation.DgraphNode;
+import dev.huyhoangg.midia.dgraph.annotation.DgraphPredicate;
+import dev.huyhoangg.midia.dgraph.annotation.Relationship;
+import dev.huyhoangg.midia.domain.model.DgraphBaseModel;
+import dev.huyhoangg.midia.domain.model.post.Post;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
+
+import java.time.Instant;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@ToString
+@DgraphNode
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class Comment extends DgraphBaseModel {
+    @DgraphPredicate("id")
+    private String id;
+
+    @DgraphPredicate("comment.content")
+    private String content;
+
+    @DgraphPredicate("comment.author")
+    @Relationship(eagerFetch = true)
+    private User author;
+
+    @DgraphPredicate("created_at")
+    private Instant createdAt;
+
+    @DgraphPredicate("updated_at")
+    private Instant updatedAt;
+
+    @DgraphPredicate("deleted_at")
+    private Instant deletedAt;
+
+    @DgraphPredicate("comment.parent")
+    @Relationship
+    private Comment parent;
+
+    @DgraphPredicate("comment.post")
+    @Relationship
+    private Post post;
+
+    @DgraphPredicate("comment.total_likes")
+    @Builder.Default
+    private Long totalLikes = 0L;
+}
