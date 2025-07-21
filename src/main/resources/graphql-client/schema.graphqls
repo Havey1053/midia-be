@@ -16,6 +16,11 @@ type Mutation {
     # User
     editUserProfile(input: EditUserInput): UserProfile
     toggleFollow(targetUserId: ID!): Boolean!
+
+    # Comment
+    createComment(input: CommentInput!): Comment!
+    deleteComment(id: ID!): Boolean!
+
 }
 
 type Query {

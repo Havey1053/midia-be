@@ -6,10 +6,11 @@ import com.netflix.graphql.dgs.DgsComponent;
 import com.netflix.graphql.dgs.DgsMutation;
 import com.netflix.graphql.dgs.InputArgument;
 
+import dev.huyhoangg.midia.business.comment.CommentMapper;
 import dev.huyhoangg.midia.business.comment.CommentService;
 import dev.huyhoangg.midia.business.user.UserCommonService;
+import dev.huyhoangg.midia.codegen.types.Comment;
 import dev.huyhoangg.midia.codegen.types.CommentInput;
-import dev.huyhoangg.midia.domain.model.comment.Comment;
 import lombok.RequiredArgsConstructor;
 
 @DgsComponent
@@ -18,11 +19,12 @@ public class CommentMutation {
 
     private final CommentService commentService;
     private final UserCommonService userCommonService;
+    private final CommentMapper commentMapper;
 
     @DgsMutation
     @PreAuthorize("isAuthenticated()")
     public Comment createComment(@InputArgument CommentInput input) {
-        Comment comment = commentService.createComment(input);
+        Comment comment = commentMapper.toGraphQLComment(commentService.createComment(input));
         return comment;
     }
 
