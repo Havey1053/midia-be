@@ -27,10 +27,13 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Service
 @RequiredArgsConstructor
 public class PostServiceImpl implements PostService {
+    private static final Logger log = LoggerFactory.getLogger(PostServiceImpl.class);
     private final PostRepository postRepository;
     private final UserRepository userRepository;
     private final AttachmentRepository attachmentRepository;
@@ -44,6 +47,14 @@ public class PostServiceImpl implements PostService {
         List<Edge<dev.huyhoangg.midia.codegen.types.Post>> edges = postConnection.getEdges().stream()
                 .map(postModelEdge -> {
                     var postModel = postModelEdge.getNode();
+                    // Log object Post sau khi mapping từ Dgraph
+                    log.info("[PostServiceImpl] Post mapped from Dgraph: id={}, caption={}, visibility={}, author={}, created_at={}",
+                        postModel.getId(),
+                        postModel.getCaption(),
+                        postModel.getVisibility(),
+                        postModel.getAuthor(),
+                        postModel.getCreatedAt()
+                    );
                     var post = postMapper.toGraphQLPost(postModel);
                     return new DefaultEdge<>(post, postModelEdge.getCursor());
                 })

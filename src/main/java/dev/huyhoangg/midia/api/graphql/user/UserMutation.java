@@ -4,12 +4,14 @@ import com.netflix.graphql.dgs.DgsComponent;
 import com.netflix.graphql.dgs.DgsMutation;
 import com.netflix.graphql.dgs.InputArgument;
 
+import dev.huyhoangg.midia.business.notification.annotation.PostNotify;
 import dev.huyhoangg.midia.business.user.UserCommonService;
 import dev.huyhoangg.midia.business.user.UserInteractionService;
 import dev.huyhoangg.midia.codegen.types.EditUserInput;
 import dev.huyhoangg.midia.codegen.types.RegisterUserInput;
 import dev.huyhoangg.midia.codegen.types.RegisterUserResp;
 import dev.huyhoangg.midia.codegen.types.UpdatePasswordResp;
+import dev.huyhoangg.midia.domain.model.notification.NotificationType;
 import dev.huyhoangg.midia.codegen.types.User;
 import dev.huyhoangg.midia.domain.model.user.UserProfile;
 import java.util.List;
@@ -35,6 +37,7 @@ public class UserMutation {
     public UpdatePasswordResp updatePassword(@InputArgument("input") dev.huyhoangg.midia.codegen.types.UpdatePasswordInput input) {
         return userCommonService.updatePassword(input);
     }
+
     @PreAuthorize("isAuthenticated()")
     public dev.huyhoangg.midia.codegen.types.UserProfile editUserProfile(@InputArgument EditUserInput input) {
         dev.huyhoangg.midia.codegen.types.UserProfile p = userCommonService.editUserProfile(input.getUserId(), UserProfile.builder()
@@ -70,6 +73,7 @@ public class UserMutation {
 
     @DgsMutation
     @PreAuthorize("isAuthenticated()")
+    @PostNotify(type = NotificationType.FOLLOW)
     public Boolean toggleFollow(@InputArgument String targetUserId) {
         var currentUser = userCommonService.getMyInfo();
         return userInteractionService.toggleFollow(currentUser.getId(), targetUserId);

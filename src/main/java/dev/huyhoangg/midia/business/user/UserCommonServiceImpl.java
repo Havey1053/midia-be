@@ -142,9 +142,10 @@ public class UserCommonServiceImpl implements UserCommonService {
 
     @Override
     public dev.huyhoangg.midia.codegen.types.User getUserByPost(Post post) {
-        var postId = post.getId();
-        var user = userRepository.findByPostId(postId).orElseThrow(UserNotExistsException::new);
-        return userMapper.toGraphQLUserType(user);
+        if (post.getAuthor() != null) {
+            return post.getAuthor();
+        }
+        throw new UserNotExistsException();
     }
 
     @Override

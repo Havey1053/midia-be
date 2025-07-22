@@ -33,11 +33,12 @@ type Query {
     userProfile(userId: ID!): UserProfile
     user(userId: ID!): User
     users(first: Int, after: String): UserConnection
+    suggestUsers(first: Int, after: String): UserConnection
     searchUser(params: String): [SearchUserResp]
     # Post
     post(postId: ID!): Post
     postsByUser(userId: ID!, first: Int, after: String, sort: Sort): PostConnection
-
+    newsFeed(first: Int, after: String): PostConnection
     # Notification
     notifications: NotificationBatch!
     unreadNotificationCount: Int!
@@ -89,7 +90,6 @@ type User @connection {
     profile: UserProfile!
     email: String
     stats: UserStats!
-    socialAccounts: [SocialAccount!]
     followers(first: Int, after: String): UserConnection
     followings(first: Int, after: String): UserConnection
     posts(first: Int, after: String, sort: Sort): PostConnection
