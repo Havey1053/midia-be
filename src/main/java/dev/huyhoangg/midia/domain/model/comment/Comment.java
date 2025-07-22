@@ -15,6 +15,7 @@ import lombok.Setter;
 import lombok.ToString;
 
 import java.time.Instant;
+import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
@@ -57,4 +58,8 @@ public class Comment extends DgraphBaseModel {
     @DgraphPredicate("comment.total_likes")
     @Builder.Default
     private Long totalLikes = 0L;
+
+    @DgraphPredicate("comment.liked_by")
+    @Relationship
+    private List<User> likedBy;
 }

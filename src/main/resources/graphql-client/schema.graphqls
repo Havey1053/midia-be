@@ -230,6 +230,7 @@ type Comment @connection {
   updatedAt: Instant
   deletedAt: Instant
   totalLikes: Long!
+  likes(first: Int!, after: String): UserConnection!
 }
 
 input CommentInput {

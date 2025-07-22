@@ -28,11 +28,28 @@ public class CommentMutation {
         return comment;
     }
 
-
     @DgsMutation
     @PreAuthorize("isAuthenticated()")
     public Boolean deleteComment(@InputArgument String id) {
         String userId = userCommonService.getMyInfo().getId();
         return commentService.deleteComment(id, userId);
+    }
+
+    @DgsMutation
+    @PreAuthorize("isAuthenticated()")
+    public Boolean likeComment(@InputArgument String commentId) {
+        var jwt = (Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        var userId = jwt.getSubject();
+        commentService.likeComment(commentId, userId);
+        return true;
+    }
+
+    @DgsMutation
+    @PreAuthorize("isAuthenticated()")
+    public Boolean unlikeComment(@InputArgument String commentId) {
+        var jwt = (Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        var userId = jwt.getSubject();
+        commentService.unlikeComment(commentId, userId);
+        return true;
     }
 }

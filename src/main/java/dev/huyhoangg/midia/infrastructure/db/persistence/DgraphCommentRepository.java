@@ -2,6 +2,7 @@ package dev.huyhoangg.midia.infrastructure.db.persistence;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.google.protobuf.ByteString;
 
 import dev.huyhoangg.midia.dgraph.processor.DgraphMappingProcessor;
@@ -9,6 +10,7 @@ import dev.huyhoangg.midia.dgraph.query.QueryBuilder;
 import dev.huyhoangg.midia.dgraph.query.QueryParamType;
 import dev.huyhoangg.midia.dgraph.query.QueryParams;
 import dev.huyhoangg.midia.domain.model.comment.Comment;
+import dev.huyhoangg.midia.domain.model.user.User;
 import dev.huyhoangg.midia.domain.repository.comment.CommentRepository;
 import dev.huyhoangg.midia.infrastructure.util.ConnectionUtil;
 import graphql.relay.Connection;
@@ -56,6 +58,18 @@ public class DgraphCommentRepository implements CommentRepository {
                      replies : comment.replies(orderdesc: created_at, first: $first)
                      @filter(lt(created_at, $after))
                      {
+                         uid
+                         expand(_all_)
+                     }
+                 }
+            }
+            """;
+
+    private static final String FIND_LIKES_BY_COMMENT_ID_ORDER_BY_LIKED_AT = """
+            query find_likes_by_comment_order_by_liked_at($commentId: string, $first: int = 1000, $after: string) {
+                 q(func: uid($commentId)) {
+                     likes: comment.liked_by @facets(liked_at) (orderdesc: liked_at, first: $first)
+                     @filter(lt(liked_at, $after)) {
                          uid
                          expand(_all_)
                      }
@@ -253,5 +267,144 @@ public class DgraphCommentRepository implements CommentRepository {
         Comment comment = findById(id).orElseThrow(() -> new RuntimeException("Comment not found"));
         comment.setDeletedAt(Instant.now());
         save(comment);
+    }
+
+    @Override
+    public void addLike(String commentId, String userId) {
+        dgraphTemplate.executeMutation(txn -> {
+            var query = """
+                query {
+                  comment(func: eq(id, $commentId)) {
+                    uid
+                    totalLikes: comment.total_likes
+                    likedBy: comment.liked_by @filter(eq(id, $userId)) {
+                      uid
+                    }
+                  }
+                  user(func: eq(id, $userId)) {
+                    uid
+                  }
+                }
+                """;
+            var vars = Map.of("$commentId", commentId, "$userId", userId);
+            var response = txn.queryWithVars(query, vars);
+            var json = objectMapper.readTree(response.getJson().toStringUtf8());
+
+            var commentNode = json.get("comment").get(0);
+            if (commentNode == null) throw new RuntimeException("Comment not found");
+            String commentUid = commentNode.get("uid").asText();
+            long currentTotalLikes = commentNode.get("totalLikes").asLong();
+            boolean likeExists = commentNode.get("likedBy").size() > 0;
+
+            var userNode = json.get("user").get(0);
+            if (userNode == null) throw new RuntimeException("User not found");
+            String userUid = userNode.get("uid").asText();
+
+            if (!likeExists) {
+                var mutation = DgraphProto.Mutation.newBuilder()
+                        .setSetNquads(ByteString.copyFromUtf8(String.format(
+                                "<%s> <comment.liked_by> <%s> (liked_at=\"%s\") .\n" +
+                                "<%s> <comment.total_likes> \"%d\" .",
+                                commentUid, userUid, Instant.now().toString(),
+                                commentUid, currentTotalLikes + 1)))
+                        .build();
+                txn.mutate(mutation);
+            }
+            txn.commit();
+        });
+    }
+
+    @Override
+    public void removeLike(String commentId, String userId) {
+        dgraphTemplate.executeMutation(txn -> {
+            var query = """
+                query {
+                  comment(func: eq(id, $commentId)) {
+                    uid
+                    totalLikes: comment.total_likes
+                    likedBy: comment.liked_by @filter(eq(id, $userId)) {
+                      uid
+                    }
+                  }
+                  user(func: eq(id, $userId)) {
+                    uid
+                  }
+                }
+                """;
+            var vars = Map.of("$commentId", commentId, "$userId", userId);
+            var response = txn.queryWithVars(query, vars);
+            var json = objectMapper.readTree(response.getJson().toStringUtf8());
+
+            var commentNode = json.get("comment").get(0);
+            if (commentNode == null) throw new RuntimeException("Comment not found");
+            String commentUid = commentNode.get("uid").asText();
+            long currentTotalLikes = commentNode.get("totalLikes").asLong();
+            boolean likeExists = commentNode.get("likedBy").size() > 0;
+
+            var userNode = json.get("user").get(0);
+            if (userNode == null) throw new RuntimeException("User not found");
+            String userUid = userNode.get("uid").asText();
+
+            if (likeExists && currentTotalLikes > 0) {
+                var mutation = DgraphProto.Mutation.newBuilder()
+                        .setDelNquads(ByteString.copyFromUtf8(String.format(
+                                "<%s> <comment.liked_by> <%s> .", commentUid, userUid)))
+                        .setSetNquads(ByteString.copyFromUtf8(String.format(
+                                "<%s> <comment.total_likes> \"%d\" .",
+                                commentUid, currentTotalLikes - 1)))
+                        .build();
+                txn.mutate(mutation);
+            }
+            txn.commit();
+        });
+    }
+
+    @Override
+    public Connection<User> findLikesByCommentIdOrderByLikedAt(
+            String commentId, Integer first, String after) {
+        var query = FIND_LIKES_BY_COMMENT_ID_ORDER_BY_LIKED_AT;
+        var isAfter = after != null && !after.isBlank();
+        if (!isAfter) {
+            query = query.replace("@filter(lt(liked_at, $after))", "");
+        }
+
+        var finalQuery = query;
+        var finalFirst = first == null ? DEFAULT_UNLIMITED + 1 : first + 1;
+
+        return dgraphTemplate.executeReadOnlyQuery(txn -> {
+            var vars = new HashMap<String, String>();
+            vars.put("$commentId", commentId);
+            vars.put("$first", String.valueOf(finalFirst));
+            if (isAfter) {
+                vars.put("$after", ConnectionUtil.getValueFromConnectionCursor(new DefaultConnectionCursor(after)));
+            }
+
+            var response = txn.queryWithVars(finalQuery, vars);
+            var json = objectMapper.readTree(response.getJson().toStringUtf8());
+            var likesPayload = json.get("q").get(0).get("likes");
+            var users = objectMapper.readValue(likesPayload.toString(),
+                    new TypeReference<List<User>>() {});
+
+            List<Edge<User>> edges = new ArrayList<>();
+            for (int i = 0; i < likesPayload.size(); i++) {
+                var likeNode = likesPayload.get(i);
+                var user = users.get(i);
+                var likedAt = likeNode.get("facets").get("liked_at").asText();
+                var cursor = ConnectionUtil.connectionCursor(likedAt);
+                edges.add(new DefaultEdge<>(user, cursor));
+            }
+
+            if (edges.size() > first) {
+                edges.removeLast();
+            }
+
+            var pageInfo = new DefaultPageInfo(
+                    edges.isEmpty() ? null : edges.getFirst().getCursor(),
+                    edges.isEmpty() ? null : edges.getLast().getCursor(),
+                    isAfter,
+                    ((ArrayNode) likesPayload).size() > (first == null ? DEFAULT_UNLIMITED : first));
+
+            return new DefaultConnection<>(edges, pageInfo);
+        });
     }
 }
