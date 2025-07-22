@@ -19,7 +19,6 @@ import java.util.stream.Collectors;
         uses = {UserMapper.class}
 )
 public interface CommentMapper {
-    @Mapping(target = "author", ignore = true)
     @Mapping(target = "_parent", ignore = true)
     @Mapping(target = "replies", ignore = true)
     @Mapping(target = "likes", ignore = true)
