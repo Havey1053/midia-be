@@ -1,8 +1,13 @@
 package dev.huyhoangg.midia.business.user;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.protobuf.ByteString;
 
+import dev.huyhoangg.midia.codegen.types.User;
+import dev.huyhoangg.midia.domain.repository.user.UserRepository;
 import dev.huyhoangg.midia.infrastructure.db.persistence.DgraphTemplate;
+import dev.huyhoangg.midia.infrastructure.util.ConnectionUtil;
+import graphql.relay.*;
 import io.dgraph.DgraphProto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -10,12 +15,18 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Service
 @Lazy
 @RequiredArgsConstructor
 @Slf4j
 public class UserInteractionServiceImpl implements UserInteractionService {
     private final DgraphTemplate dgraphTemplate;
+    private final UserRepository userRepository;
+    private final ObjectMapper objectMapper;
+    private final UserMapper userMapper;
 
     @Override
     public boolean toggleFollow(String currentUserId, String targetUserId) {
@@ -80,5 +91,46 @@ public class UserInteractionServiceImpl implements UserInteractionService {
     @Override
     public boolean toggleBlock(String currentUserId, String targetUserId) {
         return false;
+    }
+
+    @Override
+    public Connection<User> suggestUsers(String userId, Integer first, Integer offset) {
+        var user = userRepository.findById(userId).orElseThrow(UserNotExistsException::new);
+
+        if (user.getStats().getTotalFollowings() == 0) {
+            return getInitialSuggestion(user.getId(), first, offset);
+        }
+
+        return getSuggestion(user.getId(), first, offset);
+    }
+
+    private Connection<User> getInitialSuggestion(String userId, Integer first, Integer offset) {
+        var users = userRepository.findUsersOrderByTotalFollowersExceptUser(userId, first + 1, offset);
+
+        return buildConnection(users, first, offset);
+    }
+
+    private Connection<User> getSuggestion(String userId, Integer first, Integer offset) {
+        var users = userRepository.suggestUsers(userId, first + 1, offset);
+
+        return buildConnection(users, first, offset);
+    }
+
+    private Connection<User> buildConnection(List<dev.huyhoangg.midia.domain.model.user.User> users, Integer first, Integer offset) {
+        var hasNextPage = users.size() > first;
+        var paginatedUsers = hasNextPage ? users.subList(0, first) : users;
+        List<Edge<User>> edges = new ArrayList<>();
+        for (var i = 0; i < paginatedUsers.size(); i++) {
+            var user = userMapper.toGraphQLUserType(paginatedUsers.get(i));
+            var cursor = ConnectionUtil.encodeOffset(offset + i);
+            edges.add(new DefaultEdge<>(user, cursor));
+        }
+
+        var startCursor = edges.isEmpty() ? null : edges.getFirst().getCursor();
+        var endCursor = edges.isEmpty() ? null : edges.getLast().getCursor();
+
+        var pageInfo = new DefaultPageInfo(startCursor, endCursor, offset > 0, hasNextPage);
+
+        return new DefaultConnection<>(edges, pageInfo);
     }
 }
