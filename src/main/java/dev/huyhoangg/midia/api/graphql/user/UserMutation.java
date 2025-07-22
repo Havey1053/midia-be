@@ -74,4 +74,10 @@ public class UserMutation {
         var currentUser = userCommonService.getMyInfo();
         return userInteractionService.toggleFollow(currentUser.getId(), targetUserId);
     }
+
+    @DgsMutation
+    @PreAuthorize("hasRole('ADMIN')")
+    public User adminAddUser(@InputArgument dev.huyhoangg.midia.codegen.types.AdminAddUserInput input) {
+        return userCommonService.adminAddUser(input);
+    }
 }

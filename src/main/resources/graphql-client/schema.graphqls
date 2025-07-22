@@ -19,6 +19,7 @@ type Mutation {
     assignRoleToUsers(roleName: String!, userIds: [ID!]!): Boolean
     toggleUserStatus(userId: ID!): User
     toggleFollow(targetUserId: ID!): Boolean!
+    adminAddUser(input: AdminAddUserInput!): User
 
     # Comment
     createComment(input: CommentInput!): Comment!
@@ -220,6 +221,13 @@ input UpdatePasswordInput {
     userId: String!
     resetToken: String!
     newPassword: String! @Size(min: 8, message: "Password must be at least 8 characters long")
+}
+
+input AdminAddUserInput {
+    fullName: String! @NotBlank(message: "Full name must not be blank")
+    email: String! @Email(message: "Invalid email address")
+    password: String! @Size(min: 8, message: "Password must be at least 8 characters long")
+    roleName: String! @NotBlank(message: "Role name must not be blank")
 }
 
 type UpdatePasswordResp {

@@ -302,4 +302,42 @@ public class UserCommonServiceImpl implements UserCommonService {
         
         return userMapper.toGraphQLUserType(updatedUser);
     }
+
+    @Override
+    public dev.huyhoangg.midia.codegen.types.User adminAddUser(dev.huyhoangg.midia.codegen.types.AdminAddUserInput input) {
+        if (userRepository.existsByEmail(input.getEmail())) {
+            throw new IllegalArgumentException("Email already taken");
+        }
+
+        var role = roleRepository.findByName(input.getRoleName().trim())
+                .orElseThrow(() -> new RoleNotExistsException("Role not found: " + input.getRoleName()));
+
+        String username = input.getEmail().split("@")[0];
+        int counter = 1;
+        while (userRepository.existsByUsername(username)) {
+            username = input.getEmail().split("@")[0] + counter;
+            counter++;
+        }
+
+        var userProfile = UserProfile.builder()
+                .fullName(input.getFullName().trim())
+                .build();
+
+        var user = User.builder()
+                .id(UUID.randomUUID().toString())
+                .username(username)
+                .profile(userProfile)
+                .email(input.getEmail().trim())
+                .password(passwordEncoder.encode(input.getPassword()))
+                .role(role)
+                .stats(new UserStats())
+                .isEmailVerified(true)
+                .isLocked(false)
+                .createdAt(Instant.now())
+                .updatedAt(Instant.now())
+                .build();
+
+        var savedUser = userRepository.save(user);
+        return userMapper.toGraphQLUserType(savedUser);
+    }
 }
