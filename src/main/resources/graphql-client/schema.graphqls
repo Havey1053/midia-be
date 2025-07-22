@@ -25,6 +25,8 @@ type Mutation {
     # Comment
     createComment(input: CommentInput!): Comment!
     deleteComment(id: ID!): Boolean!
+    likeComment(commentId: ID!): Boolean!
+    unlikeComment(commentId: ID!): Boolean!
 
 }
 
@@ -256,6 +258,7 @@ type Comment @connection {
   updatedAt: Instant
   deletedAt: Instant
   totalLikes: Long!
+  likes(first: Int!, after: String): UserConnection!
 }
 
 input CommentInput {

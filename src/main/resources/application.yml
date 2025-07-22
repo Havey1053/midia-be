@@ -108,7 +108,7 @@ email-verification:
   valid-duration: 900 # in seconds
 
 reset-password:
-  url: http://localhost:5173/update-password
+  url: ${web-frontend-url}/update-password
   valid-duration: 900 
 
 gcs:

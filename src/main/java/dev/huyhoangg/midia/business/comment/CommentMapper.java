@@ -22,6 +22,7 @@ public interface CommentMapper {
     @Mapping(target = "author", ignore = true)
     @Mapping(target = "_parent", ignore = true)
     @Mapping(target = "replies", ignore = true)
+    @Mapping(target = "likes", ignore = true)
     dev.huyhoangg.midia.codegen.types.Comment toGraphQLComment(Comment comment);
     
     default Connection<dev.huyhoangg.midia.codegen.types.Comment> toCommentConnection(Connection<Comment> connection) {
