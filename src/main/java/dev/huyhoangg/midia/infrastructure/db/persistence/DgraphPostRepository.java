@@ -41,26 +41,12 @@ public class DgraphPostRepository implements PostRepository {
                         id: id
                         post.caption
                         post.visibility
+                        post.author { id }
                         created_at
                         updated_at
                         deleted_at
                         post.total_likes: post.total_likes
                         post.total_comments: post.total_comments
-                        post.attachments: post.attachments {
-                            uid
-                            id
-                            attachment.original_link: attachment.original_link
-                        }
-                        post.author: post.author {
-                            uid
-                            id
-                            user.user_name: user.user_name
-                            user.email: user.email
-                            user.role {
-                                uid
-                                role.name
-                            }
-                        }
                     }
                 }
            }
