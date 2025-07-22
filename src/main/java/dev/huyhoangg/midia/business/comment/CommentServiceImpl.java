@@ -90,4 +90,19 @@ public class CommentServiceImpl implements CommentService {
         commentRepository.deleteById(id);
         return true;
     }
+
+    @Override
+    public void likeComment(String commentId, String userId) {
+        commentRepository.addLike(commentId, userId);
+    }
+
+    @Override
+    public void unlikeComment(String commentId, String userId) {
+        commentRepository.removeLike(commentId, userId);
+    }
+
+    @Override
+    public Connection<dev.huyhoangg.midia.domain.model.user.User> getLikesByCommentId(String commentId, Integer first, String after) {
+        return commentRepository.findLikesByCommentIdOrderByLikedAt(commentId, first, after);
+    }
 }
