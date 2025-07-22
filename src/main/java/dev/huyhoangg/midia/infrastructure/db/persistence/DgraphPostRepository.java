@@ -34,13 +34,19 @@ public class DgraphPostRepository implements PostRepository {
     private static final Integer DEFAULT_UNLIMITED = 1000;
     private static final String FIND_POST_BY_AUTHOR_ID_ORDER_BY_CREATED_AT =
            """
-           query find_posts_by_author_order_by_created_at($authorId: string, $first: int = 1000, $after: string) {
+           query find_posts_by_author_order_by_created_at($authorId: string, $first: int = 1200, $after: string) {
                 q(func: type(User)) @filter(eq(id, $authorId)) {
-                    posts : user.posts(orderdesc: created_at, first: $first)
-                    @filter(lt(created_at, $after))
-                    {
+                    posts: user.posts(orderdesc: created_at, first: $first) @filter(lt(created_at, $after)) {
                         uid
-                        expand(_all_)
+                        id: id
+                        post.caption
+                        post.visibility
+                        post.author { id }
+                        created_at
+                        updated_at
+                        deleted_at
+                        post.total_likes: post.total_likes
+                        post.total_comments: post.total_comments
                     }
                 }
            }

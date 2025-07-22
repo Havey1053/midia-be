@@ -6,8 +6,6 @@ import dev.huyhoangg.midia.codegen.types.Post;
 import dev.huyhoangg.midia.domain.repository.SortDirection;
 import graphql.relay.Connection;
 
-import java.util.List;
-
 public interface PostService {
 
     CreatePostResp createPost(CreatePostInput input);
