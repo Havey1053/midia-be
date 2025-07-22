@@ -1,4 +1,4 @@
-<created_at>: datetime .
+<created_at>: datetime @index(hour) .
 <deleted_at>: datetime @index(hour) .
 <id>: string @index(exact) @upsert .
 <updated_at>: datetime .
