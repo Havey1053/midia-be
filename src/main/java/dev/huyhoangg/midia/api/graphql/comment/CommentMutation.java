@@ -1,8 +1,6 @@
 package dev.huyhoangg.midia.api.graphql.comment;
 
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.jwt.Jwt;
 
 import com.netflix.graphql.dgs.DgsComponent;
 import com.netflix.graphql.dgs.DgsMutation;
@@ -40,8 +38,7 @@ public class CommentMutation {
     @DgsMutation
     @PreAuthorize("isAuthenticated()")
     public Boolean likeComment(@InputArgument String commentId) {
-        var jwt = (Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        var userId = jwt.getSubject();
+        String userId = userCommonService.getMyInfo().getId();
         commentService.likeComment(commentId, userId);
         return true;
     }
@@ -49,8 +46,7 @@ public class CommentMutation {
     @DgsMutation
     @PreAuthorize("isAuthenticated()")
     public Boolean unlikeComment(@InputArgument String commentId) {
-        var jwt = (Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        var userId = jwt.getSubject();
+        String userId = userCommonService.getMyInfo().getId();
         commentService.unlikeComment(commentId, userId);
         return true;
     }
