@@ -2,6 +2,7 @@ package dev.huyhoangg.midia.api.graphql.user;
 
 import com.netflix.graphql.dgs.*;
 import dev.huyhoangg.midia.business.user.UserCommonService;
+import dev.huyhoangg.midia.codegen.types.SocialAccount;
 import dev.huyhoangg.midia.business.user.UserInteractionService;
 import dev.huyhoangg.midia.codegen.types.User;
 import dev.huyhoangg.midia.codegen.types.UserProfile;
@@ -49,7 +50,14 @@ public class UserDatafetcher {
 
     @DgsQuery
     @PreAuthorize("hasRole('ADMIN')")
-    public List<User> users(@InputArgument Integer first, @InputArgument Integer offset) {
-        return null;
+    public graphql.relay.Connection<User> users(@InputArgument Integer first, @InputArgument String after) {
+        return userCommonService.getUsersConnection(first, after);
+    }
+
+    @DgsData(parentType = "User", field = "socialAccounts")
+    @PreAuthorize("isAuthenticated()")
+    public List<SocialAccount> socialAccounts(DgsDataFetchingEnvironment dfe) {
+        User user = dfe.getSource();
+        return userCommonService.getSocialAccountsByUserId(user.getId());
     }
 }

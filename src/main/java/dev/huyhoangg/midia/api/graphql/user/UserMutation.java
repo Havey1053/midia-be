@@ -12,8 +12,9 @@ import dev.huyhoangg.midia.codegen.types.RegisterUserInput;
 import dev.huyhoangg.midia.codegen.types.RegisterUserResp;
 import dev.huyhoangg.midia.codegen.types.UpdatePasswordResp;
 import dev.huyhoangg.midia.domain.model.notification.NotificationType;
-import dev.huyhoangg.midia.domain.model.user.User;
+import dev.huyhoangg.midia.codegen.types.User;
 import dev.huyhoangg.midia.domain.model.user.UserProfile;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -47,9 +48,27 @@ public class UserMutation {
                 .gender(input.getGender())
                 .build());
 
-        User u = userCommonService.editUserInformation(input.getUserId(), input.getUsername(), input.getEmail());
+        dev.huyhoangg.midia.domain.model.user.User u = userCommonService.editUserInformation(input.getUserId(), input.getUsername(), input.getEmail());
         p.setUsername(u.getUsername());
         return p;
+    }
+
+    @DgsMutation
+    @PreAuthorize("hasRole('ADMIN')")
+    public User editUserRole(@InputArgument String userId, @InputArgument String roleName) {
+        return userCommonService.editUserRole(userId, roleName);
+    }
+
+    @DgsMutation
+    @PreAuthorize("hasRole('ADMIN')")
+    public Boolean assignRoleToUsers(@InputArgument String roleName, @InputArgument List<String> userIds) {
+        return userCommonService.assignRoleToUsers(roleName, userIds);
+    }
+
+    @DgsMutation
+    @PreAuthorize("hasRole('ADMIN')")
+    public User toggleUserStatus(@InputArgument String userId) {
+        return userCommonService.toggleUserStatus(userId);
     }
 
     @DgsMutation
@@ -58,5 +77,11 @@ public class UserMutation {
     public Boolean toggleFollow(@InputArgument String targetUserId) {
         var currentUser = userCommonService.getMyInfo();
         return userInteractionService.toggleFollow(currentUser.getId(), targetUserId);
+    }
+
+    @DgsMutation
+    @PreAuthorize("hasRole('ADMIN')")
+    public User adminAddUser(@InputArgument dev.huyhoangg.midia.codegen.types.AdminAddUserInput input) {
+        return userCommonService.adminAddUser(input);
     }
 }
