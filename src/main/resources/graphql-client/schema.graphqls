@@ -29,11 +29,12 @@ type Query {
     userProfile(userId: ID!): UserProfile
     user(userId: ID!): User
     users(first: Int, offset: Int): [User]
+    suggestUsers(first: Int, after: String): UserConnection
     searchUser(params: String): [SearchUserResp]
     # Post
     post(postId: ID!): Post
     postsByUser(userId: ID!, first: Int, after: String, sort: Sort): PostConnection
-
+    newsFeed(first: Int, after: String): PostConnection
     # Notification
     notifications: NotificationBatch!
     unreadNotificationCount: Int!
