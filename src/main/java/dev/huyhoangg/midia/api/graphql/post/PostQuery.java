@@ -25,6 +25,7 @@ import org.springframework.util.Assert;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @DgsComponent
@@ -52,6 +53,13 @@ public class PostQuery {
         String after = dfe.getArgument("after");
         var sortDirection = SortDirection.valueOf(dfe.getArgumentOrDefault("sortDirection", Sort.DESC.name()));
         return postService.getPostsByAuthorId(userId, first, after, sortDirection);
+    }
+
+    @DgsQuery
+    @PreAuthorize("isAuthenticated()")
+    public Connection<Post> newsFeed(@InputArgument Optional<Integer> first, @InputArgument Optional<String> after) {
+        var currentUser = userCommonService.getMyInfo();
+        return postService.getNewsFeedByUserId(currentUser.getId(), first.orElse(10), after.orElse(null));
     }
 
     @DgsData(parentType = "User", field = "posts")

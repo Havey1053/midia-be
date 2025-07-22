@@ -38,8 +38,15 @@ public class UserCommonServiceImpl implements UserCommonService {
     private final UserMapper userMapper;
     private final UserProfileRepository upRepo;
     private final SearchUserRepository suRepo;
+    private final SocialAccountMapper socialAccountMapper;
 
     private static final int MIN_AGE = 12;
+
+    private String getCurrentUserIdFromJwt() {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        var jwt = (Jwt) authentication.getPrincipal();
+        return jwt.getSubject();
+    }
 
     @Override
     public dev.huyhoangg.midia.codegen.types.RegisterUserResp registerUser(
@@ -91,10 +98,7 @@ public class UserCommonServiceImpl implements UserCommonService {
 
     @Override
     public dev.huyhoangg.midia.codegen.types.User getMyInfo() {
-        var authentication = SecurityContextHolder.getContext().getAuthentication();
-        var jwt = (Jwt) authentication.getPrincipal();
-        var userId = jwt.getSubject();
-
+        var userId = getCurrentUserIdFromJwt();
         var user = userRepository.findById(userId).orElseThrow(UserNotExistsException::new);
         return userMapper.toGraphQLUserType(user);
     }
@@ -146,10 +150,7 @@ public class UserCommonServiceImpl implements UserCommonService {
 
     @Override
     public String getCurrentUserUid() {
-        var authentication = SecurityContextHolder.getContext().getAuthentication();
-        var jwt = (Jwt) authentication.getPrincipal();
-        var userId = jwt.getSubject();
-
+        var userId = getCurrentUserIdFromJwt();
         var user = userRepository.findById(userId).orElseThrow(UserNotExistsException::new);
         return user.getUid();
     }
@@ -223,4 +224,103 @@ public class UserCommonServiceImpl implements UserCommonService {
         return userRepository.save(user);
     }
 
+    @Override
+    public graphql.relay.Connection<dev.huyhoangg.midia.codegen.types.User> getUsersConnection(Integer first, String after) {
+        return userRepository.findAllPaginated(first, after);
+    }
+
+    @Override
+    public List<dev.huyhoangg.midia.codegen.types.SocialAccount> getSocialAccounts(String userUid) {
+        var socialAccounts = userRepository.findSocialAccountsByUserUid(userUid);
+        return socialAccountMapper.toGraphQLSocialAccountTypes(List.copyOf(socialAccounts));
+    }
+
+    @Override
+    public List<dev.huyhoangg.midia.codegen.types.SocialAccount> getSocialAccountsByUserId(String userId) {
+        var user = userRepository.findById(userId).orElseThrow(UserNotExistsException::new);
+        return getSocialAccounts(user.getUid());
+    }
+
+    @Override
+    public dev.huyhoangg.midia.codegen.types.User editUserRole(String userId, String roleName) {
+        var currentUserId = getCurrentUserIdFromJwt();
+        if (currentUserId.equals(userId)) {
+            throw new IllegalArgumentException("Administrators cannot change their own role");
+        }
+        var user = userRepository.findById(userId).orElseThrow(() -> new UserNotExistsException("User not found: " + userId));
+        var role = roleRepository.findByName(roleName).orElseThrow(() -> new RoleNotExistsException("Role not found: " + roleName));
+        user.setRole(role);
+        user.setUpdatedAt(Instant.now());
+        var updatedUser = userRepository.save(user);
+        return userMapper.toGraphQLUserType(updatedUser);
+    }
+
+    @Override
+    public Boolean assignRoleToUsers(String roleName, List<String> userIds) {
+        var currentUserId = getCurrentUserIdFromJwt();
+        if (userIds.contains(currentUserId)) {
+            throw new IllegalArgumentException("Administrators cannot change their own role");
+        }
+        var role = roleRepository.findByName(roleName).orElseThrow(() -> new RoleNotExistsException("Role not found: " + roleName));
+        for (String userId : userIds) {
+            var user = userRepository.findById(userId);
+            if (user.isPresent()) {
+                user.get().setRole(role);
+                user.get().setUpdatedAt(Instant.now());
+                userRepository.save(user.get());
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public dev.huyhoangg.midia.codegen.types.User toggleUserStatus(String userId) {
+        var currentUserId = getCurrentUserIdFromJwt();
+        if (currentUserId.equals(userId)) {
+            throw new IllegalArgumentException("Administrators cannot change their own status");
+        }
+        var user = userRepository.findById(userId).orElseThrow(() -> new UserNotExistsException("User not found: " + userId));
+        user.setIsLocked(!user.getIsLocked());
+        user.setUpdatedAt(Instant.now());
+        var updatedUser = userRepository.save(user);
+        return userMapper.toGraphQLUserType(updatedUser);
+    }
+
+    @Override
+    public dev.huyhoangg.midia.codegen.types.User adminAddUser(dev.huyhoangg.midia.codegen.types.AdminAddUserInput input) {
+        if (userRepository.existsByEmail(input.getEmail())) {
+            throw new IllegalArgumentException("Email already taken");
+        }
+
+        var role = roleRepository.findByName(input.getRoleName().trim())
+                .orElseThrow(() -> new RoleNotExistsException("Role not found: " + input.getRoleName()));
+
+        String username = input.getEmail().split("@")[0];
+        int counter = 1;
+        while (userRepository.existsByUsername(username)) {
+            username = input.getEmail().split("@")[0] + counter;
+            counter++;
+        }
+
+        var userProfile = UserProfile.builder()
+                .fullName(input.getFullName().trim())
+                .build();
+
+        var user = User.builder()
+                .id(UUID.randomUUID().toString())
+                .username(username)
+                .profile(userProfile)
+                .email(input.getEmail().trim())
+                .password(passwordEncoder.encode(input.getPassword()))
+                .role(role)
+                .stats(new UserStats())
+                .isEmailVerified(true)
+                .isLocked(false)
+                .createdAt(Instant.now())
+                .updatedAt(Instant.now())
+                .build();
+
+        var savedUser = userRepository.save(user);
+        return userMapper.toGraphQLUserType(savedUser);
+    }
 }

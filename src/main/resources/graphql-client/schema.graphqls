@@ -16,7 +16,11 @@ type Mutation {
     deletePost(id: ID!): DeletePostResp
     # User
     editUserProfile(input: EditUserInput): UserProfile
+    editUserRole(userId: ID!, roleName: String!): User
+    assignRoleToUsers(roleName: String!, userIds: [ID!]!): Boolean
+    toggleUserStatus(userId: ID!): User
     toggleFollow(targetUserId: ID!): Boolean!
+    adminAddUser(input: AdminAddUserInput!): User
 
     # Comment
     createComment(input: CommentInput!): Comment!
@@ -29,12 +33,13 @@ type Query {
     me: User
     userProfile(userId: ID!): UserProfile
     user(userId: ID!): User
-    users(first: Int, offset: Int): [User]
+    users(first: Int, after: String): UserConnection
+    suggestUsers(first: Int, after: String): UserConnection
     searchUser(params: String): [SearchUserResp]
     # Post
     post(postId: ID!): Post
     postsByUser(userId: ID!, first: Int, after: String, sort: Sort): PostConnection
-
+    newsFeed(first: Int, after: String): PostConnection
     # Notification
     notifications: NotificationBatch!
     unreadNotificationCount: Int!
@@ -89,6 +94,7 @@ type User @connection {
     followers(first: Int, after: String): UserConnection
     followings(first: Int, after: String): UserConnection
     posts(first: Int, after: String, sort: Sort): PostConnection
+    socialAccounts: [SocialAccount!]!
 }
 
 type UserProfile {
@@ -104,6 +110,12 @@ type UserStats {
     totalFollowings: Long!
     totalFollowers: Long!
     totalPosts: Long!
+}
+
+type SocialAccount {
+    provider: String!
+    sub: String!
+    linkedAt: String!
 }
 
 input RegisterUserInput {
@@ -217,6 +229,13 @@ input UpdatePasswordInput {
     userId: String!
     resetToken: String!
     newPassword: String! @Size(min: 8, message: "Password must be at least 8 characters long")
+}
+
+input AdminAddUserInput {
+    fullName: String! @NotBlank(message: "Full name must not be blank")
+    email: String! @Email(message: "Invalid email address")
+    password: String! @Size(min: 8, message: "Password must be at least 8 characters long")
+    roleName: String! @NotBlank(message: "Role name must not be blank")
 }
 
 type UpdatePasswordResp {
