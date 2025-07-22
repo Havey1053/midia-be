@@ -4,6 +4,7 @@ import dev.huyhoangg.midia.domain.model.user.SocialAccount;
 import dev.huyhoangg.midia.domain.model.user.User;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 public interface UserRepository {
@@ -26,4 +27,8 @@ public interface UserRepository {
     Collection<SocialAccount> findSocialAccountsByUserUid(String uid);
 
     Optional<User> findByPostId(String postId);
+
+    List<User> suggestUsers(String userId, Integer first, Integer offset);
+
+    List<User> findUsersOrderByTotalFollowersExceptUser(String userId, Integer first, Integer offset);
 }

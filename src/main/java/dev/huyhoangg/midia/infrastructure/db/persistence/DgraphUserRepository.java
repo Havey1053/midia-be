@@ -12,6 +12,7 @@ import dev.huyhoangg.midia.dgraph.query.QueryParams;
 import dev.huyhoangg.midia.domain.model.user.SocialAccount;
 import dev.huyhoangg.midia.domain.model.user.User;
 import dev.huyhoangg.midia.domain.repository.user.UserRepository;
+import graphql.relay.*;
 import io.dgraph.DgraphProto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -43,8 +44,7 @@ public class DgraphUserRepository implements UserRepository {
             var response = txn.queryWithVars(query, vars);
             var jsonTree = objectMapper.readTree(response.getJson().toStringUtf8());
             var result = objectMapper.readValue(
-                    jsonTree.get("q").toString(), new TypeReference<List<Map<String, Object>>>() {
-                    });
+                    jsonTree.get("q").toString(), new TypeReference<List<Map<String, Object>>>() {});
             return !result.isEmpty();
         });
     }
@@ -64,8 +64,7 @@ public class DgraphUserRepository implements UserRepository {
             var response = txn.queryWithVars(query, vars);
             var jsonTree = objectMapper.readTree(response.getJson().toStringUtf8());
             var result = objectMapper.readValue(
-                    jsonTree.get("q").toString(), new TypeReference<List<Map<String, Object>>>() {
-                    });
+                    jsonTree.get("q").toString(), new TypeReference<List<Map<String, Object>>>() {});
             return !result.isEmpty();
         });
     }
@@ -161,7 +160,7 @@ public class DgraphUserRepository implements UserRepository {
                             var(func: uid(%s)) @filter(type(User)) {
                                 sa as user.social_accounts
                             }
-                        
+
                             q(func: uid(sa)) @filter(type(SocialAccount)) {
                                 uid
                                 dgraph.type
@@ -178,14 +177,15 @@ public class DgraphUserRepository implements UserRepository {
 
     @Override
     public Optional<User> findByPostId(String postId) {
-        var query = """
+        var query =
+                """
                 find_author_by_post_id($post_id: string) {
                     var(func: type(Post)) @filter(eq(post.id, $post_id)) {
                         post.author {
                             user_id as uid
                         }
                     }
-                
+
                     q(func: uid(user_id)) @filter(type(User)) {
                         uid
                         dgraph.type
@@ -204,6 +204,75 @@ public class DgraphUserRepository implements UserRepository {
             var result =
                     mappingProcessor.fromDefaultQueryResponse(response.getJson().toStringUtf8(), User.class);
             return result.iterator().next();
+        });
+    }
+
+    @Override
+    public List<User> suggestUsers(String userId, Integer first, Integer offset) {
+        var query =
+                """
+                query suggestion($userId: string, $first: int = 10, $offset: int = 0) {
+                 	var(func: type(User)) @filter(eq(id, $userId)) {
+                 		my_followings as user.followings @filter(type(User) AND NOT has(deleted_at))
+                 	}
+
+                 	var(func: uid(my_followings)) {
+                 		second_degree as user.followings @filter(type(User) AND NOT has(deleted_at))
+                 	}
+
+                    friends_of_friends(func: uid(second_degree), first: $first, offset: $offset) @filter(not(uid(my_followings))) {
+                        uid
+                        expand(_all_) {
+                            expand(Role, UserProfile, UserStats)
+                        }
+                    }
+                }
+                """;
+
+        return dgraphTemplate.executeReadOnlyQuery(txn -> {
+            var vars = new HashMap<String, String>();
+            vars.put("$userId", userId);
+            vars.put("$first", first.toString());
+            vars.put("$offset", offset.toString());
+            var response = txn.queryWithVars(query, vars);
+            var json = objectMapper.readTree(response.getJson().toStringUtf8());
+            var friends = json.get("friends_of_friends");
+
+            return objectMapper.readValue(friends.toString(), new TypeReference<>() {});
+        });
+    }
+
+    @Override
+    public List<User> findUsersOrderByTotalFollowersExceptUser(String userId, Integer first, Integer offset) {
+        var query = """
+                query initial($userId: string, $first: int, $offset: int) {
+                    var(func: type(User)) {
+                        user.stats {
+                          total_follower as user_stats.total_followers\s
+                        }
+    
+                        total_follower_val as max(val(total_follower))
+                    }
+
+                    users(func: type(User), orderdesc: val(total_follower_val), first: $first, offset: $offset)
+                    @filter(not(eq(id, $userId))) {
+                        uid
+                        expand(_all_) {
+                            expand(Role, UserProfile, UserStats)
+                        }
+                    }
+                }
+                """;
+        return dgraphTemplate.executeReadOnlyQuery(txn -> {
+            var vars = new HashMap<String, String>();
+            vars.put("$userId", userId);
+            vars.put("$first", first.toString());
+            vars.put("$offset", offset.toString());
+            var response = txn.queryWithVars(query, vars);
+            var json = objectMapper.readTree(response.getJson().toStringUtf8());
+            var friends = json.get("users");
+
+            return objectMapper.readValue(friends.toString(), new TypeReference<>() {});
         });
     }
 
