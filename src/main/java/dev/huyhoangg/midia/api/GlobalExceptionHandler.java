@@ -5,6 +5,7 @@ import jakarta.validation.ConstraintViolationException;
 import com.netflix.graphql.types.errors.ErrorType;
 
 import dev.huyhoangg.midia.business.auth.UnauthenticatedException;
+import dev.huyhoangg.midia.business.user.RoleNotExistsException;
 import dev.huyhoangg.midia.business.user.UserNotExistsException;
 import graphql.GraphQLError;
 
@@ -69,8 +70,21 @@ public class GlobalExceptionHandler {
                 .build();
     }
 
+    @GraphQlExceptionHandler(RoleNotExistsException.class)
+    public GraphQLError handleRoleNotExistsExceptionGraphQL(RoleNotExistsException ex) {
+        return GraphQLError.newError()
+                .errorType(ErrorType.BAD_REQUEST)
+                .message(ex.getMessage())
+                .build();
+    }
+
     @ExceptionHandler(UserNotExistsException.class)
     public ResponseEntity<Map<String, String>> handleUserNotExistsException(UserNotExistsException ex) {
+        return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));
+    }
+
+    @ExceptionHandler(RoleNotExistsException.class)
+    public ResponseEntity<Map<String, String>> handleRoleNotExistsException(RoleNotExistsException ex) {
         return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));
     }
 
