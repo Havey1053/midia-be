@@ -69,7 +69,9 @@ public class PostQuery {
     @PreAuthorize("isAuthenticated()")
     public User author(DgsDataFetchingEnvironment dfe) {
         Post post = dfe.getSource();
-        return userCommonService.getUserByPost(post);
+        String authorId = post.getAuthor() != null ? post.getAuthor().getId() : null;
+        if (authorId == null) return null;
+        return userCommonService.getUserById(authorId);
     }
 
     @DgsData(parentType = "Post")

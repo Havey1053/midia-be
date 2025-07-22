@@ -16,4 +16,14 @@ public class ConnectionUtil {
         var decodedKey = Base64.getDecoder().decode(cursor.getValue());
         return new String(decodedKey);
     }
+
+    public static ConnectionCursor encodeOffset(Integer offset) {
+        var encodedKey = Base64.getEncoder().encodeToString(offset.toString().getBytes());
+        return new DefaultConnectionCursor(encodedKey);
+    }
+
+    public static Integer getOffsetFromConnectionCursor(String cursorValue) {
+        var decodedKey = Base64.getDecoder().decode(cursorValue);
+        return Integer.parseInt(new String(decodedKey));
+    }
 }

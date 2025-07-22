@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
 
 @Mapper(componentModel = "spring", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE, unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface UserMapper {
-    @Mapping(target = "role", expression = "java(user.getRole().getName())")
+    @Mapping(target = "role", expression = "java(user.getRole() != null ? user.getRole().getName() : null)")
     @Mapping(target = "followers", ignore = true)
     @Mapping(target = "followings", ignore = true)
     @Mapping(target = "posts", ignore = true)
