@@ -43,4 +43,6 @@ public interface UserCommonService {
     dev.huyhoangg.midia.codegen.types.User editUserRole(String userId, String roleName);
 
     Boolean assignRoleToUsers(String roleName, List<String> userIds);
+
+    dev.huyhoangg.midia.codegen.types.User toggleUserStatus(String userId);
 }

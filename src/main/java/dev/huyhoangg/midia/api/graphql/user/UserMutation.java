@@ -63,6 +63,12 @@ public class UserMutation {
     }
 
     @DgsMutation
+    @PreAuthorize("hasRole('ADMIN')")
+    public User toggleUserStatus(@InputArgument String userId) {
+        return userCommonService.toggleUserStatus(userId);
+    }
+
+    @DgsMutation
     @PreAuthorize("isAuthenticated()")
     public Boolean toggleFollow(@InputArgument String targetUserId) {
         var currentUser = userCommonService.getMyInfo();

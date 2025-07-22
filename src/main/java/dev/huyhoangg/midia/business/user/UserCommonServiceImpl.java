@@ -283,4 +283,23 @@ public class UserCommonServiceImpl implements UserCommonService {
         
         return true;
     }
+
+    @Override
+    public dev.huyhoangg.midia.codegen.types.User toggleUserStatus(String userId) {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        var jwt = (Jwt) authentication.getPrincipal();
+        var currentUserId = jwt.getSubject();
+        
+        if (currentUserId.equals(userId)) {
+            throw new IllegalArgumentException("Administrators cannot change their own status");
+        }
+        
+        var user = userRepository.findById(userId).orElseThrow(() -> new UserNotExistsException("User not found: " + userId));
+        
+        user.setIsLocked(!user.getIsLocked());
+        user.setUpdatedAt(Instant.now());
+        var updatedUser = userRepository.save(user);
+        
+        return userMapper.toGraphQLUserType(updatedUser);
+    }
 }

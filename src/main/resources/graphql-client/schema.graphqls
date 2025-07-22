@@ -17,6 +17,7 @@ type Mutation {
     editUserProfile(input: EditUserInput): UserProfile
     editUserRole(userId: ID!, roleName: String!): User
     assignRoleToUsers(roleName: String!, userIds: [ID!]!): Boolean
+    toggleUserStatus(userId: ID!): User
     toggleFollow(targetUserId: ID!): Boolean!
 
     # Comment
