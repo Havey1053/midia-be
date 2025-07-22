@@ -26,4 +26,11 @@ public class ConnectionUtil {
         var decodedKey = Base64.getDecoder().decode(cursorValue);
         return Integer.parseInt(new String(decodedKey));
     }
+
+    public static String getCursorValueFromConnectionCursor(String cursorValue) {
+        if (cursorValue == null) return null;
+
+        var decodedKey = Base64.getDecoder().decode(cursorValue);
+        return new String(decodedKey);
+    }
 }
