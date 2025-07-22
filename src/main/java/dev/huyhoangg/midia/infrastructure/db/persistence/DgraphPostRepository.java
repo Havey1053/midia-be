@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.*;
@@ -140,6 +141,7 @@ public class DgraphPostRepository implements PostRepository {
     }
 
     @Override
+    @Transactional
     public void deleteById(String id) {
         Post post = findById(id).orElseThrow(() -> new RuntimeException("Post not found"));
         post.setDeletedAt(Instant.now());

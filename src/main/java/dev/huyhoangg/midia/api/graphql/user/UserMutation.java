@@ -26,7 +26,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 public class UserMutation {
     private final UserCommonService userCommonService;
     private final UserInteractionService userInteractionService;
-    private final RedisTemplate<String, String> redisTemplate;
 
     @DgsMutation
     public RegisterUserResp registerUser(@InputArgument RegisterUserInput input) {
