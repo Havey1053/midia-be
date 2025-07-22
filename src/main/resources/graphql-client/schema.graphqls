@@ -20,6 +20,8 @@ type Mutation {
     # Comment
     createComment(input: CommentInput!): Comment!
     deleteComment(id: ID!): Boolean!
+    likeComment(commentId: ID!): Boolean!
+    unlikeComment(commentId: ID!): Boolean!
 
 }
 
