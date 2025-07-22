@@ -7,6 +7,7 @@ import dev.huyhoangg.midia.dgraph.annotation.DgraphPredicate;
 import dev.huyhoangg.midia.dgraph.annotation.Relationship;
 import dev.huyhoangg.midia.domain.model.DgraphBaseModel;
 import dev.huyhoangg.midia.domain.model.attachment.Attachment;
+import dev.huyhoangg.midia.domain.model.comment.Comment;
 import dev.huyhoangg.midia.domain.model.user.User;
 import lombok.*;
 
@@ -47,6 +48,10 @@ public class Post extends DgraphBaseModel {
     @DgraphPredicate("post.attachments")
     @Relationship
     private Set<Attachment> attachments;
+
+    @DgraphPredicate("post.comments")
+    @Relationship
+    private Set<Comment> comments;
 
     @DgraphPredicate("post.total_likes")
     @Builder.Default

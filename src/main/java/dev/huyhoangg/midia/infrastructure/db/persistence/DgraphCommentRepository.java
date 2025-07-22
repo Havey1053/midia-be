@@ -1,6 +1,7 @@
 package dev.huyhoangg.midia.infrastructure.db.persistence;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.google.protobuf.ByteString;
@@ -40,17 +41,30 @@ public class DgraphCommentRepository implements CommentRepository {
     private static final Integer DEFAULT_UNLIMITED = 1000;
 
     private static final String FIND_COMMENTS_BY_POST_ID_ORDER_BY_CREATED_AT = """
-            query find_comments_by_post_order_by_created_at($postId: string, $first: int = 1000, $after: string) {
-                 q(func: type(Post)) @filter(eq(id, $postId)) {
-                     comments : post.comments(orderdesc: created_at, first: $first)
-                     @filter(lt(created_at, $after) AND eq(comment.parent, ""))
-                     {
+        query find_comments_by_post_order_by_created_at($postId: string, $first: int = 1000, $after: string) {
+             q(func: type(Post)) @filter(eq(id, $postId)) {
+                 comments : post.comments(orderdesc: created_at, first: $first)
+                 @filter(lt(created_at, $after)) {
+                     uid
+                     id
+                     comment.content
+                     created_at
+                     updated_at
+                     deleted_at
+                     comment.total_likes
+                     comment.author {
                          uid
-                         expand(_all_)
+                         id
+                         user.user_name
+                         user.profile {
+                             uid
+                             user_profile.avatar_url
+                         }
                      }
                  }
-            }
-            """;
+             }
+        }
+        """;
 
     private static final String FIND_REPLIES_BY_PARENT_ID_ORDER_BY_CREATED_AT = """
             query find_replies_by_parent_order_by_created_at($parentId: string, $first: int = 1000, $after: string) {
@@ -175,42 +189,59 @@ public class DgraphCommentRepository implements CommentRepository {
         var finalQuery = query;
         var finalFirst = first == null ? DEFAULT_UNLIMITED + 1 : first + 1;
 
-        return (Connection<Comment>) dgraphTemplate.executeReadOnlyQuery(txn -> {
-            var vars = new HashMap<String, String>();
-            vars.put("$postId", postId);
-            vars.put("$first", String.valueOf(finalFirst));
-            if (isAfter) {
-                vars.put("$after", ConnectionUtil.getValueFromConnectionCursor(new DefaultConnectionCursor(after)));
-            }
-            log.info("query: {}", finalQuery);
+        try {
+            return (Connection<Comment>) dgraphTemplate.executeReadOnlyQuery(txn -> {
+                var vars = new HashMap<String, String>();
+                vars.put("$postId", postId);
+                vars.put("$first", String.valueOf(finalFirst));
+                if (isAfter) {
+                    vars.put("$after", ConnectionUtil.getValueFromConnectionCursor(new DefaultConnectionCursor(after)));
+                }
+                log.info("query: {}", finalQuery);
 
-            var response = txn.queryWithVars(finalQuery, vars);
-            var json = objectMapper.readTree(response.getJson().toStringUtf8());
-            var commentsPayload = json.get("q").get(0).get("comments");
-            var comments = objectMapper.readValue(commentsPayload.toString(),
-                    new TypeReference<List<Comment>>() {
-                    });
+                var response = txn.queryWithVars(finalQuery, vars);
+                var json = objectMapper.readTree(response.getJson().toStringUtf8());
+                JsonNode qNode = json.get("q");
+                if (qNode == null || !qNode.isArray() || qNode.size() == 0) {
+                    return new DefaultConnection<>(Collections.emptyList(), new DefaultPageInfo(null, null, false, false));
+                }
 
-            log.info("comments: {}", comments);
-            List<Edge<Comment>> edges = comments.stream()
-                    .map(comment -> {
-                        var cursor = ConnectionUtil.connectionCursor(comment.getUid());
-                        return new DefaultEdge<>(comment, cursor);
-                    })
-                    .collect(Collectors.toList());
+                JsonNode postNode = qNode.get(0);
+                if (postNode == null) {
+                    return new DefaultConnection<>(Collections.emptyList(), new DefaultPageInfo(null, null, false, false));
+                }
 
-            if (edges.size() > first) {
-                edges.removeLast();
-            }
+                JsonNode commentsPayload = postNode.get("comments");
 
-            var pageInfo = new DefaultPageInfo(
-                    edges.isEmpty() ? null : edges.getFirst().getCursor(),
-                    edges.isEmpty() ? null : edges.getLast().getCursor(),
-                    isAfter,
-                    comments.size() > (first == null ? DEFAULT_UNLIMITED : first));
+                List<Comment> comments;
+                if (commentsPayload == null || commentsPayload.isNull() || commentsPayload.isEmpty()) {
+                    comments = Collections.emptyList();
+                } else {
+                    comments = objectMapper.readValue(commentsPayload.toString(), new TypeReference<List<Comment>>() {});
+                }
 
-            return new DefaultConnection<>(edges, pageInfo);
-        });
+                List<Edge<Comment>> edges = comments.stream()
+                        .map(comment -> {
+                            var cursor = ConnectionUtil.connectionCursor(comment.getUid());
+                            return new DefaultEdge<>(comment, cursor);
+                        })
+                        .collect(Collectors.toList());
+
+                if (edges.size() > first) {
+                    edges.removeLast();
+                }
+
+                var pageInfo = new DefaultPageInfo(
+                        edges.isEmpty() ? null : edges.getFirst().getCursor(),
+                        edges.isEmpty() ? null : edges.getLast().getCursor(),
+                        isAfter,
+                        comments.size() > (first == null ? DEFAULT_UNLIMITED : first));
+
+                return new DefaultConnection<>(edges, pageInfo);
+            });
+        } catch (Exception e) {
+            return new DefaultConnection<>(Collections.emptyList(), new DefaultPageInfo(null, null, false, false));
+        }
     }
 
     @Override
