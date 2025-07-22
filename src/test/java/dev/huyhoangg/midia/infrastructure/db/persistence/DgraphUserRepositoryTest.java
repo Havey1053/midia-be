@@ -1,24 +1,23 @@
 package dev.huyhoangg.midia.infrastructure.db.persistence;
 
 import dev.huyhoangg.midia.AbstractBaseIntegrationTest;
+import dev.huyhoangg.midia.business.user.UserMapper;
 import dev.huyhoangg.midia.cmd.MigrateSchemaRunner;
 import dev.huyhoangg.midia.dgraph.processor.DgraphMappingProcessor;
 import dev.huyhoangg.midia.domain.model.user.User;
 import dev.huyhoangg.midia.infrastructure.config.JacksonConfig;
 import dev.huyhoangg.midia.infrastructure.db.DgraphConfig;
 import io.dgraph.DgraphClient;
-
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.time.Instant;
 import java.util.UUID;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(
         classes = {
@@ -33,6 +32,9 @@ class DgraphUserRepositoryTest extends AbstractBaseIntegrationTest {
 
     @Autowired
     private DgraphUserRepository dgraphUserRepository;
+
+    @MockitoBean
+    private UserMapper userMapper;
 
     @BeforeAll
     static void setUp(@Autowired DgraphClient dgraphClient) throws Exception {

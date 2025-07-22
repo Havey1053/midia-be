@@ -93,6 +93,7 @@ type User @connection {
     followers(first: Int, after: String): UserConnection
     followings(first: Int, after: String): UserConnection
     posts(first: Int, after: String, sort: Sort): PostConnection
+    socialAccounts: [SocialAccount!]!
 }
 
 type UserProfile {
