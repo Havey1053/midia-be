@@ -16,6 +16,7 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -126,12 +127,17 @@ public class UserInteractionServiceImpl implements UserInteractionService {
 
     private Connection<User> buildConnection(
             List<dev.huyhoangg.midia.domain.model.user.User> users, Integer first, Integer offset) {
+        if (users == null || users.isEmpty()) {
+            return new DefaultConnection<>(Collections.emptyList(),
+                    new DefaultPageInfo(null, null, offset > 0, false));
+        }
+
         var hasNextPage = users.size() > first;
         var paginatedUsers = hasNextPage ? users.subList(0, first) : users;
         List<Edge<User>> edges = new ArrayList<>();
         for (var i = 0; i < paginatedUsers.size(); i++) {
             var user = userMapper.toGraphQLUserType(paginatedUsers.get(i));
-            var cursor = ConnectionUtil.encodeOffset(offset + i);
+            var cursor = ConnectionUtil.encodeOffset(offset + i + 1);
             edges.add(new DefaultEdge<>(user, cursor));
         }
 
