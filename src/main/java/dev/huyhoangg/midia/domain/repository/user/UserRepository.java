@@ -28,6 +28,8 @@ public interface UserRepository {
 
     Optional<User> findByPostId(String postId);
 
+    graphql.relay.Connection<dev.huyhoangg.midia.codegen.types.User> findAllPaginated(Integer first, String after);
+
     List<User> suggestUsers(String userId, Integer first, Integer offset);
 
     List<User> findUsersOrderByTotalFollowersExceptUser(String userId, Integer first, Integer offset);
