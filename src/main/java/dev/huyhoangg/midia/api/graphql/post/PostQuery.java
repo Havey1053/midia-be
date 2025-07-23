@@ -16,6 +16,7 @@ import dev.huyhoangg.midia.codegen.types.Post;
 import dev.huyhoangg.midia.codegen.types.Sort;
 import dev.huyhoangg.midia.codegen.types.User;
 import dev.huyhoangg.midia.domain.repository.SortDirection;
+import dev.huyhoangg.midia.infrastructure.util.ConnectionUtil;
 import graphql.relay.Connection;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -59,7 +60,8 @@ public class PostQuery {
     @PreAuthorize("isAuthenticated()")
     public Connection<Post> newsFeed(@InputArgument Optional<Integer> first, @InputArgument Optional<String> after) {
         var currentUser = userCommonService.getMyInfo();
-        return postService.getNewsFeedByUserId(currentUser.getId(), first.orElse(10), after.orElse(null));
+        var offset = after.map(ConnectionUtil::getOffsetFromConnectionCursor).orElse(0);
+        return postService.getNewsFeedByUserId(currentUser.getId(), first.orElse(10), offset);
     }
 
     @DgsData(parentType = "User", field = "posts")

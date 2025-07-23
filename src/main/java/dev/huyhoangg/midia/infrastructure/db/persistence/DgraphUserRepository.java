@@ -285,23 +285,26 @@ public class DgraphUserRepository implements UserRepository {
     public List<User> findAllUsersHasLastLoginAtAfter(Instant instant) {
         var query =
                 """
-                query find_all_users_has_last_login_at_after($instant: string) {
-                    q(func: type(User)) @filter(
-                    has(user.last_login_at)
-                    AND gt(user.last_login_at, $instant)
-                    AND not(has(deleted_at)) {
-                        uid
-                        expand(_all_) {
-                            expand(Role, UserProfile, UserStats)
+                        query find_all_users_has_last_login_at_after($instant: string) {
+                            q(func: type(User)) @filter(
+                                has(user.last_login_at)
+                                AND gt(user.last_login_at, $instant)
+                                AND NOT has(deleted_at)
+                            ) {
+                                uid
+                                expand(_all_) {
+                                    expand(Role, UserStats, UserProfile)
+                                }
+                            }
                         }
-                    }
-                }
                 """;
         return dgraphTemplate.executeReadOnlyQuery(txn -> {
             var vars = Collections.singletonMap("$instant", instant.toString());
             var response = txn.queryWithVars(query, vars);
-            return mappingProcessor.fromDefaultQueryResponse(response.getJson().toStringUtf8(), User.class).stream()
-                    .toList();
+            var json = objectMapper.readTree(response.getJson().toStringUtf8());
+            var friends = json.get("q");
+
+            return objectMapper.readValue(friends.toString(), new TypeReference<>() {});
         });
     }
 
