@@ -1,6 +1,5 @@
 package dev.huyhoangg.midia.business.comment;
 
-import dev.huyhoangg.midia.business.user.UserMapper;
 import dev.huyhoangg.midia.codegen.types.CommentInput;
 import dev.huyhoangg.midia.domain.model.comment.Comment;
 import dev.huyhoangg.midia.domain.model.post.Post;
@@ -29,21 +28,20 @@ public class CommentServiceImpl implements CommentService {
     private final CommentRepository commentRepository;
     private final PostRepository postRepository;
     private final UserRepository userRepository;
-    private final UserMapper userMapper;
 
     @Override
     public Comment createComment(CommentInput input) {
         var jwt = (Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         var userId = jwt.getSubject();
-        var currentUser = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+        var currentUser = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
 
-        Post post = postRepository.findById(input.getPostId())
-                .orElseThrow(() -> new RuntimeException("Post not found"));
+        Post post =
+                postRepository.findById(input.getPostId()).orElseThrow(() -> new RuntimeException("Post not found"));
 
         Comment parent = null;
         if (input.getParentId() != null) {
-            parent = commentRepository.findById(input.getParentId())
+            parent = commentRepository
+                    .findById(input.getParentId())
                     .orElseThrow(() -> new RuntimeException("Parent comment not found"));
         }
 
@@ -106,7 +104,8 @@ public class CommentServiceImpl implements CommentService {
     }
 
     @Override
-    public Connection<dev.huyhoangg.midia.domain.model.user.User> getLikesByCommentId(String commentId, Integer first, String after) {
+    public Connection<dev.huyhoangg.midia.domain.model.user.User> getLikesByCommentId(
+            String commentId, Integer first, String after) {
         return commentRepository.findLikesByCommentIdOrderByLikedAt(commentId, first, after);
     }
 }

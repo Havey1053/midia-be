@@ -3,7 +3,6 @@ package dev.huyhoangg.midia.infrastructure.db.persistence;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.google.protobuf.ByteString;
 
 import dev.huyhoangg.midia.dgraph.processor.DgraphMappingProcessor;
@@ -40,7 +39,8 @@ public class DgraphCommentRepository implements CommentRepository {
 
     private static final Integer DEFAULT_UNLIMITED = 1000;
 
-    private static final String FIND_COMMENTS_BY_POST_ID_ORDER_BY_CREATED_AT = """
+    private static final String FIND_COMMENTS_BY_POST_ID_ORDER_BY_CREATED_AT =
+            """
         query find_comments_by_post_order_by_created_at($postId: string, $first: int = 1000, $after: string) {
              q(func: type(Post)) @filter(eq(id, $postId)) {
                  comments : post.comments(orderdesc: created_at, first: $first)
@@ -65,7 +65,8 @@ public class DgraphCommentRepository implements CommentRepository {
         }
         """;
 
-    private static final String FIND_REPLIES_BY_PARENT_ID_ORDER_BY_CREATED_AT = """
+    private static final String FIND_REPLIES_BY_PARENT_ID_ORDER_BY_CREATED_AT =
+            """
             query find_replies_by_parent_order_by_created_at($parentId: string, $first: int = 1000, $after: string) {
                  q(func: uid($parentId)) {
                      replies : comment.replies(orderdesc: created_at, first: $first)
@@ -78,7 +79,8 @@ public class DgraphCommentRepository implements CommentRepository {
             }
             """;
 
-    private static final String FIND_LIKES_BY_COMMENT_ID_ORDER_BY_LIKED_AT = """
+    private static final String FIND_LIKES_BY_COMMENT_ID_ORDER_BY_LIKED_AT =
+            """
             query find_likes_by_comment_order_by_liked_at($commentId: string, $first: int = 1000, $after: string) {
                  q(func: uid($commentId)) {
                      likes: comment.liked_by @facets(liked_at) (orderdesc: liked_at, first: $first)
@@ -110,7 +112,8 @@ public class DgraphCommentRepository implements CommentRepository {
             // Create post-comment relationship
             if (comment.getPost() != null) {
                 var createPostCommentRelationship = DgraphProto.Mutation.newBuilder()
-                        .setSetJson(ByteString.copyFromUtf8(String.format("""
+                        .setSetJson(ByteString.copyFromUtf8(String.format(
+                                """
                                 {
                                     "uid": "%s",
                                     "post.comments": [
@@ -119,7 +122,8 @@ public class DgraphCommentRepository implements CommentRepository {
                                         }
                                     ]
                                 }
-                                """, comment.getPost().getUid(), comment.getUid())))
+                                """,
+                                comment.getPost().getUid(), comment.getUid())))
                         .build();
                 mutations.add(createPostCommentRelationship);
             }
@@ -127,7 +131,8 @@ public class DgraphCommentRepository implements CommentRepository {
             // Create parent-reply relationship if this is a reply
             if (comment.getParent() != null) {
                 var createParentReplyRelationship = DgraphProto.Mutation.newBuilder()
-                        .setSetJson(ByteString.copyFromUtf8(String.format("""
+                        .setSetJson(ByteString.copyFromUtf8(String.format(
+                                """
                                 {
                                     "uid": "%s",
                                     "comment.replies": [
@@ -136,7 +141,8 @@ public class DgraphCommentRepository implements CommentRepository {
                                         }
                                     ]
                                 }
-                                """, comment.getParent().getUid(), comment.getUid())))
+                                """,
+                                comment.getParent().getUid(), comment.getUid())))
                         .build();
                 mutations.add(createParentReplyRelationship);
             }
@@ -168,62 +174,60 @@ public class DgraphCommentRepository implements CommentRepository {
         return dgraphTemplate.executeReadOnlyQueryReturnOptional(txn -> {
             var vars = Collections.singletonMap("$id", id);
             var response = txn.queryWithVars(query, vars);
-            var result = mappingProcessor.fromDefaultQueryResponse(
-                    response.getJson().toStringUtf8(), Comment.class);
+            var result =
+                    mappingProcessor.fromDefaultQueryResponse(response.getJson().toStringUtf8(), Comment.class);
             return result.iterator().next();
         });
     }
 
     @Override
-    public Connection<Comment> findByPostIdOrderByCreatedAt(
-            String postId, Integer first, String after) {
+    public Connection<Comment> findByPostIdOrderByCreatedAt(String postId, Integer first, String after) {
 
         var finalFirst = first == null ? DEFAULT_UNLIMITED + 1 : first + 1;
-            return dgraphTemplate.executeReadOnlyQuery(txn -> {
-                var vars = new HashMap<String, String>();
-                vars.put("$postId", postId);
-                vars.put("$first", String.valueOf(finalFirst));
-                vars.put("$after", "2099-01-01T00:00:00Z");
+        return dgraphTemplate.executeReadOnlyQuery(txn -> {
+            var vars = new HashMap<String, String>();
+            vars.put("$postId", postId);
+            vars.put("$first", String.valueOf(finalFirst));
+            vars.put("$after", "2099-01-01T00:00:00Z");
 
-                var response = txn.queryWithVars(FIND_COMMENTS_BY_POST_ID_ORDER_BY_CREATED_AT, vars);
-                var json = objectMapper.readTree(response.getJson().toStringUtf8());
-                JsonNode qNode = json.get("q");
-                if (qNode == null || !qNode.isArray() || qNode.isEmpty()) {
-                    return new DefaultConnection<>(Collections.emptyList(), new DefaultPageInfo(null, null, false, false));
-                }
+            var response = txn.queryWithVars(FIND_COMMENTS_BY_POST_ID_ORDER_BY_CREATED_AT, vars);
+            var json = objectMapper.readTree(response.getJson().toStringUtf8());
+            JsonNode qNode = json.get("q");
+            if (qNode == null || !qNode.isArray() || qNode.isEmpty()) {
+                return new DefaultConnection<>(Collections.emptyList(), new DefaultPageInfo(null, null, false, false));
+            }
 
-                JsonNode postNode = qNode.get(0);
-                if (postNode == null) {
-                    return new DefaultConnection<>(Collections.emptyList(), new DefaultPageInfo(null, null, false, false));
-                }
+            JsonNode postNode = qNode.get(0);
+            if (postNode == null) {
+                return new DefaultConnection<>(Collections.emptyList(), new DefaultPageInfo(null, null, false, false));
+            }
 
-                JsonNode commentsPayload = postNode.get("comments");
+            JsonNode commentsPayload = postNode.get("comments");
 
-                List<Comment> comments = objectMapper.readValue(commentsPayload.toString(), new TypeReference<List<Comment>>() {});
+            List<Comment> comments = objectMapper.readValue(commentsPayload.toString(), new TypeReference<>() {});
 
-                List<Edge<Comment>> edges = comments.stream()
-                        .map(comment -> {
-                            var cursor = ConnectionUtil.connectionCursor(comment.getUid());
-                            return new DefaultEdge<>(comment, cursor);
-                        })
-                        .collect(Collectors.toList());
+            List<Edge<Comment>> edges = comments.stream()
+                    .map(comment -> {
+                        var cursor = ConnectionUtil.connectionCursor(comment.getUid());
+                        return new DefaultEdge<>(comment, cursor);
+                    })
+                    .collect(Collectors.toList());
 
-                boolean hasNextPage = edges.size() > (first == null ? DEFAULT_UNLIMITED : first);
-                if (hasNextPage) {
-                    edges.removeLast();
-                }
-                var pageInfo = new DefaultPageInfo(
-                        edges.isEmpty() ? null : edges.getFirst().getCursor(),
-                        edges.isEmpty() ? null : edges.getLast().getCursor(),
-                        true,
-                        hasNextPage);
-                return new DefaultConnection<>(edges, pageInfo);
-            });
+            boolean hasNextPage = edges.size() > (first == null ? DEFAULT_UNLIMITED : first);
+            if (hasNextPage) {
+                edges.removeLast();
+            }
+            var pageInfo = new DefaultPageInfo(
+                    edges.isEmpty() ? null : edges.getFirst().getCursor(),
+                    edges.isEmpty() ? null : edges.getLast().getCursor(),
+                    true,
+                    hasNextPage);
+            return new DefaultConnection<>(edges, pageInfo);
+        });
     }
 
     @Override
-    public Connection<Comment> findRepliesByParentIdOrderByCreatedAt(
-            String parentId, Integer first, String after) {
+    public Connection<Comment> findRepliesByParentIdOrderByCreatedAt(String parentId, Integer first, String after) {
         var query = FIND_REPLIES_BY_PARENT_ID_ORDER_BY_CREATED_AT;
 
         var isAfter = after != null && !after.isBlank();
@@ -245,9 +249,7 @@ public class DgraphCommentRepository implements CommentRepository {
             var response = txn.queryWithVars(finalQuery, vars);
             var json = objectMapper.readTree(response.getJson().toStringUtf8());
             var repliesPayload = json.get("q").get(0).get("replies");
-            var replies = objectMapper.readValue(repliesPayload.toString(),
-                    new TypeReference<List<Comment>>() {
-                    });
+            var replies = objectMapper.readValue(repliesPayload.toString(), new TypeReference<List<Comment>>() {});
 
             List<Edge<Comment>> edges = replies.stream()
                     .map(reply -> {
@@ -264,7 +266,7 @@ public class DgraphCommentRepository implements CommentRepository {
                     edges.isEmpty() ? null : edges.getFirst().getCursor(),
                     edges.isEmpty() ? null : edges.getLast().getCursor(),
                     isAfter,
-                    replies.size() > (first == null ? DEFAULT_UNLIMITED : first));
+                    replies.size() > first);
 
             return new DefaultConnection<>(edges, pageInfo);
         });
@@ -280,7 +282,8 @@ public class DgraphCommentRepository implements CommentRepository {
     @Override
     public void addLike(String commentId, String userId) {
         dgraphTemplate.executeMutation(txn -> {
-            var query = """
+            var query =
+                    """
             query addLikeQuery($commentId: string, $userId: string) {
               comment(func: eq(id, $commentId)) {
                 uid
@@ -305,8 +308,7 @@ public class DgraphCommentRepository implements CommentRepository {
             long currentTotalLikes = commentNode.get("totalLikes").asLong();
 
             var likedByNode = commentNode.get("likedBy");
-            boolean likeExists = likedByNode != null && likedByNode.size() > 0;
-
+            boolean likeExists = likedByNode != null && !likedByNode.isEmpty();
 
             var userNode = json.get("user").get(0);
             if (userNode == null) throw new RuntimeException("User not found");
@@ -315,10 +317,9 @@ public class DgraphCommentRepository implements CommentRepository {
             if (!likeExists) {
                 var mutation = DgraphProto.Mutation.newBuilder()
                         .setSetNquads(ByteString.copyFromUtf8(String.format(
-                                "<%s> <comment.liked_by> <%s> (liked_at=\"%s\") .\n" +
-                                        "<%s> <comment.total_likes> \"%d\" .",
-                                commentUid, userUid, Instant.now().toString(),
-                                commentUid, currentTotalLikes + 1)))
+                                "<%s> <comment.liked_by> <%s> (liked_at=\"%s\") .\n"
+                                        + "<%s> <comment.total_likes> \"%d\" .",
+                                commentUid, userUid, Instant.now().toString(), commentUid, currentTotalLikes + 1)))
                         .build();
                 txn.mutate(mutation);
             }
@@ -329,7 +330,8 @@ public class DgraphCommentRepository implements CommentRepository {
     @Override
     public void removeLike(String commentId, String userId) {
         dgraphTemplate.executeMutation(txn -> {
-            var query = """
+            var query =
+                    """
                 query {
                   comment(func: eq(id, $commentId)) {
                     uid
@@ -351,7 +353,7 @@ public class DgraphCommentRepository implements CommentRepository {
             if (commentNode == null) throw new RuntimeException("Comment not found");
             String commentUid = commentNode.get("uid").asText();
             long currentTotalLikes = commentNode.get("totalLikes").asLong();
-            boolean likeExists = commentNode.get("likedBy").size() > 0;
+            boolean likeExists = !commentNode.get("likedBy").isEmpty();
 
             var userNode = json.get("user").get(0);
             if (userNode == null) throw new RuntimeException("User not found");
@@ -359,11 +361,10 @@ public class DgraphCommentRepository implements CommentRepository {
 
             if (likeExists && currentTotalLikes > 0) {
                 var mutation = DgraphProto.Mutation.newBuilder()
-                        .setDelNquads(ByteString.copyFromUtf8(String.format(
-                                "<%s> <comment.liked_by> <%s> .", commentUid, userUid)))
+                        .setDelNquads(ByteString.copyFromUtf8(
+                                String.format("<%s> <comment.liked_by> <%s> .", commentUid, userUid)))
                         .setSetNquads(ByteString.copyFromUtf8(String.format(
-                                "<%s> <comment.total_likes> \"%d\" .",
-                                commentUid, currentTotalLikes - 1)))
+                                "<%s> <comment.total_likes> \"%d\" .", commentUid, currentTotalLikes - 1)))
                         .build();
                 txn.mutate(mutation);
             }
@@ -372,8 +373,7 @@ public class DgraphCommentRepository implements CommentRepository {
     }
 
     @Override
-    public Connection<User> findLikesByCommentIdOrderByLikedAt(
-            String commentId, Integer first, String after) {
+    public Connection<User> findLikesByCommentIdOrderByLikedAt(String commentId, Integer first, String after) {
         var query = FIND_LIKES_BY_COMMENT_ID_ORDER_BY_LIKED_AT;
         var isAfter = after != null && !after.isBlank();
         if (!isAfter) {
@@ -394,8 +394,7 @@ public class DgraphCommentRepository implements CommentRepository {
             var response = txn.queryWithVars(finalQuery, vars);
             var json = objectMapper.readTree(response.getJson().toStringUtf8());
             var likesPayload = json.get("q").get(0).get("likes");
-            var users = objectMapper.readValue(likesPayload.toString(),
-                    new TypeReference<List<User>>() {});
+            var users = objectMapper.readValue(likesPayload.toString(), new TypeReference<List<User>>() {});
 
             List<Edge<User>> edges = new ArrayList<>();
             for (int i = 0; i < likesPayload.size(); i++) {
@@ -414,7 +413,7 @@ public class DgraphCommentRepository implements CommentRepository {
                     edges.isEmpty() ? null : edges.getFirst().getCursor(),
                     edges.isEmpty() ? null : edges.getLast().getCursor(),
                     isAfter,
-                    ((ArrayNode) likesPayload).size() > (first == null ? DEFAULT_UNLIMITED : first));
+                    likesPayload.size() > first);
 
             return new DefaultConnection<>(edges, pageInfo);
         });
