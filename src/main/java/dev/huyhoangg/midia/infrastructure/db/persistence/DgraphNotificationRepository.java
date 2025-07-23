@@ -2,7 +2,6 @@ package dev.huyhoangg.midia.infrastructure.db.persistence;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.protobuf.ByteString;
-
 import dev.huyhoangg.midia.dgraph.processor.DgraphMappingProcessor;
 import dev.huyhoangg.midia.dgraph.query.QueryBuilder;
 import dev.huyhoangg.midia.dgraph.query.QueryParamType;
@@ -12,11 +11,15 @@ import dev.huyhoangg.midia.domain.repository.notification.NotificationRepository
 import io.dgraph.DgraphProto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @Repository
 @RequiredArgsConstructor
@@ -29,53 +32,47 @@ public class DgraphNotificationRepository implements NotificationRepository {
     @Override
     public Notification save(Notification notification) {
         log.info("Saving notification - Pre-save ID: {}, Type: {}", notification.getId(), notification.getType());
-        var saveNotification = Notification.builder()
-                .id(notification.getId())
-                .type(notification.getType())
-                .message(notification.getMessage())
-                .isRead(notification.isRead())
-                .createdAt(notification.getCreatedAt())
-                .build();
 
-        var result = dgraphTemplate.executeMutation(trans -> {
-            var jsonReq = mappingProcessor.toDgraphNode(saveNotification);
+        if (notification.getUid() == null || notification.getUid().isBlank()) {
+            notification.setUid("_:" + notification.getId());
+        }
+
+        var savedNotification = dgraphTemplate.executeMutation(trans -> {
+            var jsonReq = mappingProcessor.toDgraphNode(notification);
             log.info("DGraph mutation JSON: {}", jsonReq);
-
-            var mutation = DgraphProto.Mutation.newBuilder()
+            var jsonMutation = DgraphProto.Mutation.newBuilder()
                     .setSetJson(ByteString.copyFromUtf8(jsonReq))
                     .build();
-            var rdf =
-                    """
-                    <?notificationUid> <notification.actor> <?actorUid>
-                    <?notificationUid> <notification.recipient> <?recipientUid>
-                    """
-                            .replace(
-                                    "?notificationUid",
-                                    notification
-                                            .getUid()
-                                            .replace(
-                                                    "?actorUid",
-                                                    notification
-                                                            .getActor()
-                                                            .getUid()
-                                                            .replace(
-                                                                    "?recipientUid",
-                                                                    notification
-                                                                            .getRecipient()
-                                                                            .getUid())));
-            var linkMutation = DgraphProto.Mutation.newBuilder()
-                    .setSetNquads(ByteString.copyFromUtf8(rdf))
+
+            var rdfBuilder = new StringBuilder();
+            rdfBuilder.append(String.format("<%s> <notification.actor> <%s> .%n", notification.getUid(), notification.getActor().getUid()));
+            rdfBuilder.append(String.format("<%s> <notification.recipient> <%s> .%n", notification.getUid(), notification.getRecipient().getUid()));
+
+            if (notification.getPost() != null && notification.getPost().getUid() != null) {
+                rdfBuilder.append(String.format("<%s> <notification.post> <%s> .%n", notification.getUid(), notification.getPost().getUid()));
+            }
+
+            var rdfMutation = DgraphProto.Mutation.newBuilder()
+                    .setSetNquads(ByteString.copyFromUtf8(rdfBuilder.toString()))
                     .build();
             var request = DgraphProto.Request.newBuilder()
-                    .addAllMutations(Arrays.asList(mutation, linkMutation))
+                    .addMutations(jsonMutation)
+                    .addMutations(rdfMutation)
+                    .setCommitNow(true)
                     .build();
-            trans.doRequest(request);
-            trans.commit();
+
+            var response = trans.doRequest(request);
+
+            String newUid = response.getUidsMap().get(notification.getId());
+            if (newUid != null && !newUid.isBlank()) {
+                notification.setUid(newUid);
+            }
+
             return notification;
         });
 
-        log.info("Notification saved - Post-save ID: {}, Type: {}", result.getId(), result.getType());
-        return result;
+        log.info("Notification saved - Post-save UID: {}, Type: {}", savedNotification.getUid(), savedNotification.getType());
+        return findById(savedNotification.getId()).orElse(savedNotification);
     }
 
     @Override
