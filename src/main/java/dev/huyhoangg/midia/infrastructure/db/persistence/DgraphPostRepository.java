@@ -40,6 +40,7 @@ public class DgraphPostRepository implements PostRepository {
                         post.caption
                         post.visibility
                         post.author { id }
+                        post.attachments { id }
                         created_at
                         updated_at
                         deleted_at
@@ -144,7 +145,14 @@ public class DgraphPostRepository implements PostRepository {
     @Transactional
     public void deleteById(String id) {
         Post post = findById(id).orElseThrow(() -> new RuntimeException("Post not found"));
-        post.setDeletedAt(Instant.now());
-        save(post);
+        dgraphTemplate.executeMutationWithRetry(txn -> {
+            String nquads = String.format("<%s> * * .", post.getUid());
+            var mutation = DgraphProto.Mutation.newBuilder()
+                .setDelNquads(ByteString.copyFromUtf8(nquads))
+                .build();
+            txn.mutate(mutation);
+            txn.commit();
+            return null;
+        });
     }
 }
