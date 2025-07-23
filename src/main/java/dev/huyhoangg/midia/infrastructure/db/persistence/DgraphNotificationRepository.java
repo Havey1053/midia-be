@@ -370,7 +370,9 @@ public class DgraphNotificationRepository implements NotificationRepository {
             String dgraphQuery =
                     """
                             query check_notification_exists($actorId: string, $recipientId: string, $type: string) {
-                                q(func: type(Notification)) @filter(uid_in(notification.actor, $actorId) AND uid_in(notification.recipient, $recipientId) AND eq(notification.type, $type)) {
+                                actor as var(func: eq(id, $actorId))
+                                recipient as var(func: eq(id, $recipientId))
+                                q(func: type(Notification)) @filter(uid_in(notification.actor, uid(actor)) AND uid_in(notification.recipient, uid(recipient)) AND eq(notification.type, $type)) {
                                     uid
                                 }
                             }

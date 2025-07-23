@@ -402,6 +402,71 @@ public class DgraphUserRepository implements UserRepository {
     }
 
     @Override
+    public Optional<User> findByIdWithFollowers(String id) {
+        var query = 
+                """
+                        query find_user_with_followers($id: string) {
+                            q(func: type(User)) @filter(eq(id, $id)) {
+                                uid
+                                dgraph.type
+                                id
+                                user.user_name
+                                user.email
+                                user.password
+                                user.is_locked
+                                user.is_email_verified
+                                created_at
+                                updated_at
+                                deleted_at
+                                user.profile {
+                                    uid
+                                    dgraph.type
+                                    expand(UserProfile)
+                                }
+                                user.stats {
+                                    uid
+                                    dgraph.type
+                                    expand(UserStats)
+                                }
+                                user.role {
+                                    uid
+                                    dgraph.type
+                                    expand(Role)
+                                }
+                                user.followers {
+                                    uid
+                                    dgraph.type
+                                    id
+                                    user.user_name
+                                    user.profile {
+                                        uid
+                                        dgraph.type
+                                        expand(UserProfile)
+                                    }
+                                    user.stats {
+                                        uid
+                                        dgraph.type
+                                        expand(UserStats)
+                                    }
+                                    user.role {
+                                        uid
+                                        dgraph.type
+                                        expand(Role)
+                                    }
+                                }
+                            }
+                        }
+                        """;
+
+        return dgraphTemplate.executeReadOnlyQueryReturnOptional(txn -> {
+            var vars = Collections.singletonMap("$id", id);
+            var response = txn.queryWithVars(query, vars);
+            var result = mappingProcessor.fromDefaultQueryResponse(response.getJson().toStringUtf8(), User.class);
+            return result.isEmpty() ? null : result.iterator().next();
+        });
+    }
+
+    @Override
     public graphql.relay.Connection<dev.huyhoangg.midia.codegen.types.User> findAllPaginated(
             Integer first, String after) {
         // Query for all users, ordered by created_at desc, with cursor-based pagination

@@ -38,4 +38,6 @@ public interface UserRepository {
     List<User> findAllUsersHasLastLoginAtAfter(Instant instant);
 
     void setLoginAt(String userId, Instant instant);
+
+    Optional<User> findByIdWithFollowers(String id);
 }
