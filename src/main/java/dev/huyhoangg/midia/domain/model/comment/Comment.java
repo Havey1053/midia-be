@@ -2,12 +2,12 @@ package dev.huyhoangg.midia.domain.model.comment;
 
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import dev.huyhoangg.midia.codegen.types.User;
 import dev.huyhoangg.midia.dgraph.annotation.DgraphNode;
 import dev.huyhoangg.midia.dgraph.annotation.DgraphPredicate;
 import dev.huyhoangg.midia.dgraph.annotation.Relationship;
 import dev.huyhoangg.midia.domain.model.DgraphBaseModel;
 import dev.huyhoangg.midia.domain.model.post.Post;
+import dev.huyhoangg.midia.domain.model.user.User;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;

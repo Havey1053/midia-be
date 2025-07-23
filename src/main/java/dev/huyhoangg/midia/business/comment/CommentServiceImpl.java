@@ -2,13 +2,14 @@ package dev.huyhoangg.midia.business.comment;
 
 import dev.huyhoangg.midia.business.user.UserMapper;
 import dev.huyhoangg.midia.codegen.types.CommentInput;
-import dev.huyhoangg.midia.codegen.types.User;
 import dev.huyhoangg.midia.domain.model.comment.Comment;
 import dev.huyhoangg.midia.domain.model.post.Post;
 import dev.huyhoangg.midia.domain.repository.comment.CommentRepository;
 import dev.huyhoangg.midia.domain.repository.post.PostRepository;
 import dev.huyhoangg.midia.domain.repository.user.UserRepository;
 import graphql.relay.Connection;
+import graphql.relay.DefaultConnection;
+import graphql.relay.DefaultPageInfo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -17,6 +18,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.Collections;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -33,8 +35,7 @@ public class CommentServiceImpl implements CommentService {
     public Comment createComment(CommentInput input) {
         var jwt = (Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         var userId = jwt.getSubject();
-        User currentUser = userRepository.findById(userId)
-                .map(userMapper::toGraphQLUserType)
+        var currentUser = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         Post post = postRepository.findById(input.getPostId())
@@ -56,13 +57,16 @@ public class CommentServiceImpl implements CommentService {
                 .updatedAt(Instant.now())
                 .totalLikes(0L)
                 .build();
-
         return commentRepository.save(comment);
     }
 
     @Override
     public Connection<Comment> getCommentsByPostId(String postId, Integer first, String after) {
-        return commentRepository.findByPostIdOrderByCreatedAt(postId, first, after);
+        Connection<Comment> connection = commentRepository.findByPostIdOrderByCreatedAt(postId, first, after);
+        if (connection == null) {
+            return new DefaultConnection<>(Collections.emptyList(), new DefaultPageInfo(null, null, false, false));
+        }
+        return connection;
     }
 
     @Override

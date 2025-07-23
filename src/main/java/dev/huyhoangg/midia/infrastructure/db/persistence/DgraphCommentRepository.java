@@ -53,12 +53,11 @@ public class DgraphCommentRepository implements CommentRepository {
                      deleted_at
                      comment.total_likes
                      comment.author {
-                         uid
                          id
                          user.user_name
                          user.profile {
-                             uid
                              user_profile.avatar_url
+                             user_profile.full_name
                          }
                      }
                  }
@@ -178,31 +177,18 @@ public class DgraphCommentRepository implements CommentRepository {
     @Override
     public Connection<Comment> findByPostIdOrderByCreatedAt(
             String postId, Integer first, String after) {
-        var query = FIND_COMMENTS_BY_POST_ID_ORDER_BY_CREATED_AT;
 
-        var isAfter = after != null && !after.isBlank();
-        if (!isAfter) {
-            query = query.replace("@filter(lt(created_at, $after) AND eq(comment.parent, \"\"))",
-                    "@filter(eq(comment.parent, \"\"))");
-        }
-
-        var finalQuery = query;
         var finalFirst = first == null ? DEFAULT_UNLIMITED + 1 : first + 1;
-
-        try {
-            return (Connection<Comment>) dgraphTemplate.executeReadOnlyQuery(txn -> {
+            return dgraphTemplate.executeReadOnlyQuery(txn -> {
                 var vars = new HashMap<String, String>();
                 vars.put("$postId", postId);
                 vars.put("$first", String.valueOf(finalFirst));
-                if (isAfter) {
-                    vars.put("$after", ConnectionUtil.getValueFromConnectionCursor(new DefaultConnectionCursor(after)));
-                }
-                log.info("query: {}", finalQuery);
+                vars.put("$after", "2099-01-01T00:00:00Z");
 
-                var response = txn.queryWithVars(finalQuery, vars);
+                var response = txn.queryWithVars(FIND_COMMENTS_BY_POST_ID_ORDER_BY_CREATED_AT, vars);
                 var json = objectMapper.readTree(response.getJson().toStringUtf8());
                 JsonNode qNode = json.get("q");
-                if (qNode == null || !qNode.isArray() || qNode.size() == 0) {
+                if (qNode == null || !qNode.isArray() || qNode.isEmpty()) {
                     return new DefaultConnection<>(Collections.emptyList(), new DefaultPageInfo(null, null, false, false));
                 }
 
@@ -213,12 +199,7 @@ public class DgraphCommentRepository implements CommentRepository {
 
                 JsonNode commentsPayload = postNode.get("comments");
 
-                List<Comment> comments;
-                if (commentsPayload == null || commentsPayload.isNull() || commentsPayload.isEmpty()) {
-                    comments = Collections.emptyList();
-                } else {
-                    comments = objectMapper.readValue(commentsPayload.toString(), new TypeReference<List<Comment>>() {});
-                }
+                List<Comment> comments = objectMapper.readValue(commentsPayload.toString(), new TypeReference<List<Comment>>() {});
 
                 List<Edge<Comment>> edges = comments.stream()
                         .map(comment -> {
@@ -227,21 +208,17 @@ public class DgraphCommentRepository implements CommentRepository {
                         })
                         .collect(Collectors.toList());
 
-                if (edges.size() > first) {
+                boolean hasNextPage = edges.size() > (first == null ? DEFAULT_UNLIMITED : first);
+                if (hasNextPage) {
                     edges.removeLast();
                 }
-
                 var pageInfo = new DefaultPageInfo(
                         edges.isEmpty() ? null : edges.getFirst().getCursor(),
                         edges.isEmpty() ? null : edges.getLast().getCursor(),
-                        isAfter,
-                        comments.size() > (first == null ? DEFAULT_UNLIMITED : first));
-
+                        true,
+                        hasNextPage);
                 return new DefaultConnection<>(edges, pageInfo);
             });
-        } catch (Exception e) {
-            return new DefaultConnection<>(Collections.emptyList(), new DefaultPageInfo(null, null, false, false));
-        }
     }
 
     @Override
@@ -304,19 +281,20 @@ public class DgraphCommentRepository implements CommentRepository {
     public void addLike(String commentId, String userId) {
         dgraphTemplate.executeMutation(txn -> {
             var query = """
-                query {
-                  comment(func: eq(id, $commentId)) {
-                    uid
-                    totalLikes: comment.total_likes
-                    likedBy: comment.liked_by @filter(eq(id, $userId)) {
-                      uid
-                    }
-                  }
-                  user(func: eq(id, $userId)) {
-                    uid
-                  }
+            query addLikeQuery($commentId: string, $userId: string) {
+              comment(func: eq(id, $commentId)) {
+                uid
+                totalLikes: comment.total_likes
+                likedBy: comment.liked_by @filter(eq(id, $userId)) {
+                  uid
                 }
-                """;
+              }
+              user(func: eq(id, $userId)) {
+                uid
+              }
+            }
+            """;
+
             var vars = Map.of("$commentId", commentId, "$userId", userId);
             var response = txn.queryWithVars(query, vars);
             var json = objectMapper.readTree(response.getJson().toStringUtf8());
@@ -325,7 +303,10 @@ public class DgraphCommentRepository implements CommentRepository {
             if (commentNode == null) throw new RuntimeException("Comment not found");
             String commentUid = commentNode.get("uid").asText();
             long currentTotalLikes = commentNode.get("totalLikes").asLong();
-            boolean likeExists = commentNode.get("likedBy").size() > 0;
+
+            var likedByNode = commentNode.get("likedBy");
+            boolean likeExists = likedByNode != null && likedByNode.size() > 0;
+
 
             var userNode = json.get("user").get(0);
             if (userNode == null) throw new RuntimeException("User not found");
@@ -335,7 +316,7 @@ public class DgraphCommentRepository implements CommentRepository {
                 var mutation = DgraphProto.Mutation.newBuilder()
                         .setSetNquads(ByteString.copyFromUtf8(String.format(
                                 "<%s> <comment.liked_by> <%s> (liked_at=\"%s\") .\n" +
-                                "<%s> <comment.total_likes> \"%d\" .",
+                                        "<%s> <comment.total_likes> \"%d\" .",
                                 commentUid, userUid, Instant.now().toString(),
                                 commentUid, currentTotalLikes + 1)))
                         .build();
