@@ -24,6 +24,7 @@
 <user.stats>: uid .
 <user.user_name>: string @index(trigram, exact) .
 <user.posts>: [uid] .
+<user.last_login_at>: datetime .
 
 <user_profile.avatar_url>: string .
 <user_profile.bio>: string .
@@ -136,6 +137,7 @@ type <User> {
 	user.stats
 	user.profile
 	user.posts
+	user.last_login_at
 }
 
 type <UserProfile> {

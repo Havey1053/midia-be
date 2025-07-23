@@ -1,5 +1,9 @@
 package dev.huyhoangg.midia.business.post;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import dev.huyhoangg.midia.business.user.UserNotExistsException;
 import dev.huyhoangg.midia.codegen.types.CreatePostInput;
 import dev.huyhoangg.midia.codegen.types.CreatePostResp;
@@ -15,18 +19,16 @@ import dev.huyhoangg.midia.infrastructure.util.ConnectionUtil;
 import graphql.relay.*;
 import lombok.RequiredArgsConstructor;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 @Service
 @RequiredArgsConstructor
@@ -36,6 +38,9 @@ public class PostServiceImpl implements PostService {
     private final UserRepository userRepository;
     private final AttachmentRepository attachmentRepository;
     private final PostMapper postMapper;
+    private final RedisTemplate<String, String> redisTemplate;
+    private final ObjectMapper objectMapper;
+    private final PostGeneratedService postGeneratedService;
 
     @Override
     public Connection<dev.huyhoangg.midia.codegen.types.Post> getPostsByAuthorId(
@@ -47,8 +52,8 @@ public class PostServiceImpl implements PostService {
         var paginatedPosts = hasNextPage ? posts.subList(0, first) : posts;
         List<Edge<dev.huyhoangg.midia.codegen.types.Post>> edges = paginatedPosts.stream()
                 .map(post -> {
-                    var cursor = ConnectionUtil.connectionCursor(
-                            post.getCreatedAt().toString());
+                    var cursor =
+                            ConnectionUtil.connectionCursor(post.getCreatedAt().toString());
                     var graphqlPost = postMapper.toGraphQLPost(post);
                     return new DefaultEdge<>(graphqlPost, cursor);
                 })
@@ -70,8 +75,29 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
-    public Connection<dev.huyhoangg.midia.codegen.types.Post> getNewsFeedByUserId(String userId, Integer first, String after) {
-        return null;
+    public Connection<dev.huyhoangg.midia.codegen.types.Post> getNewsFeedByUserId(
+            String userId, Integer first, Integer offset) {
+        var json = redisTemplate.opsForValue().get(String.format("newsfeed:%s", userId));
+
+        List<Post> posts;
+
+        if (json == null) {
+            posts = postGeneratedService.generateNewsFeedForUser(userId);
+        } else {
+            try {
+                posts = objectMapper.readValue(json, new TypeReference<>() {});
+            } catch (JsonProcessingException e) {
+                log.error("Failed to read newsfeed from redis", e);
+                posts = Collections.emptyList();
+            }
+
+        }
+
+        int end = Math.min(offset + first + 1, posts.size());
+        var pageSlice = posts.subList(offset, end);
+
+        return ConnectionUtil.buildConnectionForOffsetBased(
+                pageSlice, first, offset, postMapper::toGraphQLPostWithAttachments);
     }
 
     @Override

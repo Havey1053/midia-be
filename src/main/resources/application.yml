@@ -117,3 +117,9 @@ gcs:
 oauth2-login:
   redirect-uris:
     - ${web-frontend-url}/oauth2/redirect
+
+newsfeed:
+  generation:
+    batch-size: 100
+    cron-expression: "0 */1 * * * *" # every minute
+    cache-duration: 5 # in minutes
