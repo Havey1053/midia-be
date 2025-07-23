@@ -13,6 +13,9 @@ logging:
     root: info
     dev.huyhoangg.midia: debug
 
+cors:
+  allowed-origins: ${WEB_FRONTEND_URLS}
+
 newsfeed:
   generation:
     batch-size: 100
