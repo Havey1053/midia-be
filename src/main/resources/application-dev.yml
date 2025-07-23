@@ -6,9 +6,15 @@ spring:
   cloud:
     gcp:
       credentials:
-        location: file:D:/midia/groovy-legacy-464200-f1-84fef894bb47.json
+        location: classpath:/gc-sa-462516-r4-5eaf3a0b86f0.json
 
 logging:
   level:
     root: info
     dev.huyhoangg.midia: debug
+
+newsfeed:
+  generation:
+    batch-size: 100
+    cron-expression: "0 */15 * * * *" # every 15 minute
+    cache-duration: 16 # in minutes
