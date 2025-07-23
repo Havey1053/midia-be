@@ -445,6 +445,9 @@ public class DgraphUserRepository implements UserRepository {
             java.util.List<graphql.relay.Edge<dev.huyhoangg.midia.codegen.types.User>> edges =
                     new java.util.ArrayList<>();
             for (var user : users) {
+                if(user.getCreatedAt() == null) {
+                    continue;
+                }
                 var gqlUser = userMapper.toGraphQLUserType(user);
                 var cursor = dev.huyhoangg.midia.infrastructure.util.ConnectionUtil.connectionCursor(
                         user.getCreatedAt().toString());
