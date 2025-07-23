@@ -183,7 +183,7 @@ type Post @connection {
     visibility: PostVisibility!
     author: User!
     attachments: [Attachment!]
-    comments(first: Int!, after: String): CommentConnection!
+    comments(first: Int!, after: String): CommentConnection
     totalLikes: Long!
     totalComments: Long!
     createdAt: Instant!
@@ -251,7 +251,7 @@ type Comment @connection {
   updatedAt: Instant
   deletedAt: Instant
   totalLikes: Long!
-  likes(first: Int!, after: String): UserConnection!
+  likedBy (first: Int!, after: String): UserConnection
 }
 
 input CommentInput {

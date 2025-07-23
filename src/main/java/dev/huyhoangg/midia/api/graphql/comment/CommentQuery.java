@@ -28,8 +28,8 @@ public class CommentQuery {
         return commentMapper.toCommentConnection(connection);
     }
 
-       @DgsData(parentType = "Comment", field = "likes")
-    public Connection<User> likes(DgsDataFetchingEnvironment dfe) {
+       @DgsData(parentType = "Comment", field = "likedBy")
+    public Connection<User> likedBy(DgsDataFetchingEnvironment dfe) {
         dev.huyhoangg.midia.codegen.types.Comment comment = dfe.getSource();
         Integer first = dfe.getArgument("first");
         String after = dfe.getArgument("after");

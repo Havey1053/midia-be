@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 public interface CommentMapper {
     @Mapping(target = "_parent", ignore = true)
     @Mapping(target = "replies", ignore = true)
-    @Mapping(target = "likes", ignore = true)
+    @Mapping(target = "likedBy", ignore = true)
     dev.huyhoangg.midia.codegen.types.Comment toGraphQLComment(Comment comment);
     
     default Connection<dev.huyhoangg.midia.codegen.types.Comment> toCommentConnection(Connection<Comment> connection) {
