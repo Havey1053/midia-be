@@ -3,6 +3,7 @@ package dev.huyhoangg.midia.domain.repository.user;
 import dev.huyhoangg.midia.domain.model.user.SocialAccount;
 import dev.huyhoangg.midia.domain.model.user.User;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -33,4 +34,8 @@ public interface UserRepository {
     List<User> suggestUsers(String userId, Integer first, Integer offset);
 
     List<User> findUsersOrderByTotalFollowersExceptUser(String userId, Integer first, Integer offset);
+
+    List<User> findAllUsersHasLastLoginAtAfter(Instant instant);
+
+    void setLoginAt(String userId, Instant instant);
 }

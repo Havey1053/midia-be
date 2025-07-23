@@ -20,6 +20,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -322,5 +323,10 @@ public class UserCommonServiceImpl implements UserCommonService {
 
         var savedUser = userRepository.save(user);
         return userMapper.toGraphQLUserType(savedUser);
+    }
+
+    @Override
+    public List<User> getActiveUsers() {
+        return userRepository.findAllUsersHasLastLoginAtAfter(Instant.now().minus(Duration.ofDays(3)));
     }
 }

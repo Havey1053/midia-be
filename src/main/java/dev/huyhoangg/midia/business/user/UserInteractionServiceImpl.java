@@ -116,36 +116,12 @@ public class UserInteractionServiceImpl implements UserInteractionService {
     private Connection<User> getInitialSuggestion(String userId, Integer first, Integer offset) {
         var users = userRepository.findUsersOrderByTotalFollowersExceptUser(userId, first + 1, offset);
 
-        return buildConnection(users, first, offset);
+        return ConnectionUtil.buildConnectionForOffsetBased(users, first, offset, userMapper::toGraphQLUserType);
     }
 
     private Connection<User> getSuggestion(String userId, Integer first, Integer offset) {
         var users = userRepository.suggestUsers(userId, first + 1, offset);
 
-        return buildConnection(users, first, offset);
-    }
-
-    private Connection<User> buildConnection(
-            List<dev.huyhoangg.midia.domain.model.user.User> users, Integer first, Integer offset) {
-        if (users == null || users.isEmpty()) {
-            return new DefaultConnection<>(Collections.emptyList(),
-                    new DefaultPageInfo(null, null, offset > 0, false));
-        }
-
-        var hasNextPage = users.size() > first;
-        var paginatedUsers = hasNextPage ? users.subList(0, first) : users;
-        List<Edge<User>> edges = new ArrayList<>();
-        for (var i = 0; i < paginatedUsers.size(); i++) {
-            var user = userMapper.toGraphQLUserType(paginatedUsers.get(i));
-            var cursor = ConnectionUtil.encodeOffset(offset + i + 1);
-            edges.add(new DefaultEdge<>(user, cursor));
-        }
-
-        var startCursor = edges.isEmpty() ? null : edges.getFirst().getCursor();
-        var endCursor = edges.isEmpty() ? null : edges.getLast().getCursor();
-
-        var pageInfo = new DefaultPageInfo(startCursor, endCursor, offset > 0, hasNextPage);
-
-        return new DefaultConnection<>(edges, pageInfo);
+        return ConnectionUtil.buildConnectionForOffsetBased(users, first, offset, userMapper::toGraphQLUserType);
     }
 }
