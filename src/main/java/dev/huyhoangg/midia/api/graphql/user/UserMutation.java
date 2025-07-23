@@ -73,7 +73,7 @@ public class UserMutation {
 
     @DgsMutation
     @PreAuthorize("isAuthenticated()")
-    @PostNotify(type = NotificationType.FOLLOW)
+    @PostNotify(type = NotificationType.FOLLOW, recipientIdParam = "targetUserId")
     public Boolean toggleFollow(@InputArgument String targetUserId) {
         var currentUser = userCommonService.getMyInfo();
         return userInteractionService.toggleFollow(currentUser.getId(), targetUserId);
