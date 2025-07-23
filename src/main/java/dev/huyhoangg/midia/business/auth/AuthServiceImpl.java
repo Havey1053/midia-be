@@ -23,6 +23,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
+import java.time.Instant;
 
 @Service
 @RequiredArgsConstructor
@@ -45,6 +46,8 @@ public class AuthServiceImpl implements AuthService {
         if (user.getIsLocked()) {
             throw new LockedAccountException();
         }
+
+        userRepository.setLoginAt(user.getId(), Instant.now());
 
         return LoginResp.newBuilder()
                 .accessToken(jwtService.generateToken(user, false))

@@ -78,6 +78,14 @@ public class GlobalExceptionHandler {
                 .build();
     }
 
+    @GraphQlExceptionHandler(UserNotExistsException.class)
+    public GraphQLError handleUserNotExistsExceptionGraphQL(UserNotExistsException ex) {
+        return GraphQLError.newError()
+                .errorType(ErrorType.BAD_REQUEST)
+                .message(ex.getMessage() != null && !ex.getMessage().isEmpty() ? ex.getMessage() : "User not found")
+                .build();
+    }
+
     @ExceptionHandler(UserNotExistsException.class)
     public ResponseEntity<Map<String, String>> handleUserNotExistsException(UserNotExistsException ex) {
         return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));

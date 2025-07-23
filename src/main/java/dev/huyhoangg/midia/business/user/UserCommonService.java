@@ -47,4 +47,6 @@ public interface UserCommonService {
     dev.huyhoangg.midia.codegen.types.User toggleUserStatus(String userId);
 
     dev.huyhoangg.midia.codegen.types.User adminAddUser(dev.huyhoangg.midia.codegen.types.AdminAddUserInput input);
+
+    List<dev.huyhoangg.midia.domain.model.user.User> getActiveUsers();
 }

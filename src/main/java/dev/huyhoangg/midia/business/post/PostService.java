@@ -15,7 +15,7 @@ public interface PostService {
 
     Post getPost(String postId);
 
-    Connection<Post> getNewsFeedByUserId(String userId, Integer first, String after);
+    Connection<Post> getNewsFeedByUserId(String userId, Integer first, Integer offset);
 
     DeletePostResp deletePost(String id);
 }

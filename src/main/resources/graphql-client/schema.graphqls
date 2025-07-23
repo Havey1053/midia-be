@@ -115,9 +115,9 @@ type UserStats {
 }
 
 type SocialAccount {
-    provider: String!
-    sub: String!
-    linkedAt: String!
+    provider: String
+    sub: String
+    linkedAt: String
 }
 
 input RegisterUserInput {
