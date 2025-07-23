@@ -97,6 +97,9 @@ public class PostServiceImpl implements PostService {
         var jwt = (Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         var userId = jwt.getSubject();
         User currentUser = userRepository.findById(userId).orElseThrow(UserNotExistsException::new);
+        var currentStats = currentUser.getStats();
+        currentStats.setTotalPosts(currentStats.getTotalPosts() + 1);
+        currentUser.setStats(currentStats);
 
         Post post = Post.builder()
                 .id(UUID.randomUUID().toString())

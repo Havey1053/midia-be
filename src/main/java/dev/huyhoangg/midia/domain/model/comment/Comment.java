@@ -1,6 +1,7 @@
 package dev.huyhoangg.midia.domain.model.comment;
 
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import dev.huyhoangg.midia.codegen.types.User;
 import dev.huyhoangg.midia.dgraph.annotation.DgraphNode;
 import dev.huyhoangg.midia.dgraph.annotation.DgraphPredicate;
@@ -27,6 +28,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 @ToString
 @DgraphNode
 @JsonIgnoreProperties(ignoreUnknown = true)
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class Comment extends DgraphBaseModel {
     @DgraphPredicate("id")
     private String id;
