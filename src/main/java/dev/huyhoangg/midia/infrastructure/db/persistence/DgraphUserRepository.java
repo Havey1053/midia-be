@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.protobuf.ByteString;
 
+import dev.huyhoangg.midia.business.user.UserMapper;
 import dev.huyhoangg.midia.dgraph.processor.DgraphMappingProcessor;
 import dev.huyhoangg.midia.dgraph.query.QueryBuilder;
 import dev.huyhoangg.midia.dgraph.query.QueryParamType;
@@ -19,8 +20,8 @@ import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
 import java.util.*;
-import dev.huyhoangg.midia.business.user.UserMapper;
 
 @Repository
 @RequiredArgsConstructor
@@ -222,7 +223,8 @@ public class DgraphUserRepository implements UserRepository {
                  		second_degree as user.followings @filter(type(User) AND NOT has(deleted_at))
                  	}
 
-                    friends_of_friends(func: uid(second_degree), first: $first, offset: $offset) @filter(not(uid(my_followings))) {
+                    friends_of_friends(func: uid(second_degree), first: $first, offset: $offset)
+                    @filter(not(uid(my_followings)) AND not(eq(id, $userId))) {
                         uid
                         expand(_all_) {
                             expand(Role, UserProfile, UserStats)
@@ -246,13 +248,14 @@ public class DgraphUserRepository implements UserRepository {
 
     @Override
     public List<User> findUsersOrderByTotalFollowersExceptUser(String userId, Integer first, Integer offset) {
-        var query = """
+        var query =
+                """
                 query initial($userId: string, $first: int, $offset: int) {
                     var(func: type(User)) {
                         user.stats {
                           total_follower as user_stats.total_followers\s
                         }
-    
+
                         total_follower_val as max(val(total_follower))
                     }
 
@@ -279,6 +282,48 @@ public class DgraphUserRepository implements UserRepository {
     }
 
     @Override
+    public List<User> findAllUsersHasLastLoginAtAfter(Instant instant) {
+        var query =
+                """
+                query find_all_users_has_last_login_at_after($instant: string) {
+                    q(func: type(User)) @filter(
+                    has(user.last_login_at)
+                    AND gt(user.last_login_at, $instant)
+                    AND not(has(deleted_at)) {
+                        uid
+                        expand(_all_) {
+                            expand(Role, UserProfile, UserStats)
+                        }
+                    }
+                }
+                """;
+        return dgraphTemplate.executeReadOnlyQuery(txn -> {
+            var vars = Collections.singletonMap("$instant", instant.toString());
+            var response = txn.queryWithVars(query, vars);
+            return mappingProcessor.fromDefaultQueryResponse(response.getJson().toStringUtf8(), User.class).stream()
+                    .toList();
+        });
+    }
+
+    @Override
+    public void setLoginAt(String userId, Instant instant) {
+        var query =
+                """
+                query {
+                    user as var(func: type(User)) @filter(eq(id, %s) AND not(has(deleted_at)))
+                }
+                """;
+        var mutation = DgraphProto.Mutation.newBuilder()
+                .setSetNquads(ByteString.copyFromUtf8(String.format(
+                        """
+                        uid(user) <user.last_login_at> "%s" .
+                        """,
+                        instant.toString())))
+                .build();
+        dgraphTemplate.executeUpsert(query, mutation);
+    }
+
+    @Override
     public Optional<User> findUserByUid(String uid) {
         var query = String.format(
                 """
@@ -302,7 +347,6 @@ public class DgraphUserRepository implements UserRepository {
             return result.iterator().next();
         });
     }
-
 
     @Override
     public void updatePassword(String userId, String newPassword) {
@@ -355,9 +399,11 @@ public class DgraphUserRepository implements UserRepository {
     }
 
     @Override
-    public graphql.relay.Connection<dev.huyhoangg.midia.codegen.types.User> findAllPaginated(Integer first, String after) {
+    public graphql.relay.Connection<dev.huyhoangg.midia.codegen.types.User> findAllPaginated(
+            Integer first, String after) {
         // Query for all users, ordered by created_at desc, with cursor-based pagination
-        String baseQuery = """
+        String baseQuery =
+                """
             query all_users_order_by_created_at($first: int = 1000, $after: string) {
                 q(func: type(User), orderdesc: created_at, first: $first)
                 @filter(lt(created_at, $after)) {
@@ -381,16 +427,24 @@ public class DgraphUserRepository implements UserRepository {
             var vars = new java.util.HashMap<String, String>();
             vars.put("$first", String.valueOf(finalFirst));
             if (isAfter) {
-                vars.put("$after", dev.huyhoangg.midia.infrastructure.util.ConnectionUtil.getValueFromConnectionCursor(new graphql.relay.DefaultConnectionCursor(after)));
+                vars.put(
+                        "$after",
+                        dev.huyhoangg.midia.infrastructure.util.ConnectionUtil.getValueFromConnectionCursor(
+                                new graphql.relay.DefaultConnectionCursor(after)));
             }
             var response = txn.queryWithVars(finalQuery, vars);
             var json = objectMapper.readTree(response.getJson().toStringUtf8());
             var userPayload = json.get("q");
-            var users = objectMapper.readValue(userPayload.toString(), new com.fasterxml.jackson.core.type.TypeReference<java.util.List<dev.huyhoangg.midia.domain.model.user.User>>() {});
-            java.util.List<graphql.relay.Edge<dev.huyhoangg.midia.codegen.types.User>> edges = new java.util.ArrayList<>();
+            var users = objectMapper.readValue(
+                    userPayload.toString(),
+                    new com.fasterxml.jackson.core.type.TypeReference<
+                            java.util.List<dev.huyhoangg.midia.domain.model.user.User>>() {});
+            java.util.List<graphql.relay.Edge<dev.huyhoangg.midia.codegen.types.User>> edges =
+                    new java.util.ArrayList<>();
             for (var user : users) {
                 var gqlUser = userMapper.toGraphQLUserType(user);
-                var cursor = dev.huyhoangg.midia.infrastructure.util.ConnectionUtil.connectionCursor(user.getCreatedAt().toString());
+                var cursor = dev.huyhoangg.midia.infrastructure.util.ConnectionUtil.connectionCursor(
+                        user.getCreatedAt().toString());
                 edges.add(new graphql.relay.DefaultEdge<>(gqlUser, cursor));
             }
             boolean hasNextPage = edges.size() > (first != null ? first : 1000);
@@ -398,11 +452,10 @@ public class DgraphUserRepository implements UserRepository {
                 edges.remove(edges.size() - 1);
             }
             graphql.relay.PageInfo pageInfo = new graphql.relay.DefaultPageInfo(
-                edges.isEmpty() ? null : edges.get(0).getCursor(),
-                edges.isEmpty() ? null : edges.get(edges.size() - 1).getCursor(),
-                isAfter,
-                hasNextPage
-            );
+                    edges.isEmpty() ? null : edges.get(0).getCursor(),
+                    edges.isEmpty() ? null : edges.get(edges.size() - 1).getCursor(),
+                    isAfter,
+                    hasNextPage);
             return new graphql.relay.DefaultConnection<>(edges, pageInfo);
         });
     }
