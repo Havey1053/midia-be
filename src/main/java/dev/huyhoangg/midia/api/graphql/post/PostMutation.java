@@ -1,5 +1,7 @@
 package dev.huyhoangg.midia.api.graphql.post;
 
+import org.springframework.security.access.prepost.PreAuthorize;
+
 import com.netflix.graphql.dgs.DgsComponent;
 import com.netflix.graphql.dgs.DgsMutation;
 import com.netflix.graphql.dgs.InputArgument;
@@ -8,6 +10,7 @@ import dev.huyhoangg.midia.domain.model.notification.NotificationType;
 import dev.huyhoangg.midia.business.post.PostService;
 import dev.huyhoangg.midia.codegen.types.CreatePostInput;
 import dev.huyhoangg.midia.codegen.types.CreatePostResp;
+import dev.huyhoangg.midia.codegen.types.DeletePostResp;
 import lombok.RequiredArgsConstructor;
 
 @DgsComponent
@@ -20,5 +23,10 @@ public class PostMutation {
     @PostNotify(type = NotificationType.POST_CREATED)
     public CreatePostResp createPost(@InputArgument CreatePostInput input) {
         return postService.createPost(input);
+    }
+    @DgsMutation
+    @PreAuthorize("isAuthenticated()")
+    public DeletePostResp deletePost(@InputArgument String id) {
+        return postService.deletePost(id);
     }
 }

@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.huyhoangg.midia.business.user.UserNotExistsException;
 import dev.huyhoangg.midia.codegen.types.CreatePostInput;
 import dev.huyhoangg.midia.codegen.types.CreatePostResp;
+import dev.huyhoangg.midia.codegen.types.DeletePostResp;
 import dev.huyhoangg.midia.domain.model.attachment.Attachment;
 import dev.huyhoangg.midia.domain.model.post.Post;
 import dev.huyhoangg.midia.domain.model.post.PostVisibility;
@@ -98,6 +99,23 @@ public class PostServiceImpl implements PostService {
 
         return ConnectionUtil.buildConnectionForOffsetBased(
                 pageSlice, first, offset, postMapper::toGraphQLPostWithAttachments);
+    }
+
+    @Override
+    public DeletePostResp deletePost(String id) {
+        var jwt = (Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        var userId = jwt.getSubject();
+        Post post = postRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Post not found with id: " + id));
+        if (!post.getAuthor().getId().equals(userId)) {
+            throw new IllegalStateException("You don't have permission to delete this post");
+        }
+        postRepository.deleteById(id);
+        return DeletePostResp.newBuilder()
+                .success(true)
+                .message("Post deleted successfully")
+                .post(postMapper.toGraphQLPost(post))
+                .build();
     }
 
     @Override

@@ -13,6 +13,7 @@ type Mutation {
 
     # Post
     createPost(input: CreatePostInput!): CreatePostResp
+    deletePost(id: ID!): DeletePostResp
     # User
     editUserProfile(input: EditUserInput): UserProfile
     editUserRole(userId: ID!, roleName: String!): User
@@ -200,6 +201,12 @@ input CreatePostInput {
 type CreatePostResp {
     post: Post!
     message: String
+}
+
+type DeletePostResp {
+    success: Boolean!
+    message: String
+    post: Post
 }
 
 type SearchUserResp {
